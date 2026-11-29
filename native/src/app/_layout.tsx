@@ -8,9 +8,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DebugConsole } from '@/components/debug-console';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { OfflineBar } from '@/components/offline-bar';
 import { SizePreview } from '@/components/size-preview';
 import { Splash } from '@/components/splash';
 import { UpdateGate } from '@/components/update-gate';
+import { VersionGate } from '@/components/version-gate';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { evt, installDebug, notify, touchStat } from '@/lib/debuglog';
 import { usePrefs } from '@/lib/prefs';
@@ -68,6 +70,8 @@ function Shell() {
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
       </Stack>
       <UpdateGate />
+      <VersionGate />
+      <OfflineBar />
       <SizePreview />
       {splash && <Splash ready={ready && (fonts || !!fontErr)} onDone={() => { evt('splash done'); setSplash(false); }} />}
       <DebugConsole />

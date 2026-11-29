@@ -34,7 +34,6 @@ export default function Home() {
   const [cranes, setCranes] = useState<Crane[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(false);
-  const [offline, setOffline] = useState(false);
   const [onlyFree, setOnlyFree] = useState(false);
   const [type, setType] = useState('');
   const [gov, setGov] = useState('');
@@ -52,9 +51,8 @@ export default function Home() {
       const raw = await AsyncStorage.getItem('sanad_cranes_cache').catch(() => null);
       let cached: Crane[] = [];
       try { cached = raw ? JSON.parse(raw) : []; } catch { /* */ }
-      if (cached.length) { setCranes(cached); setOffline(true); } else setErr(true);
+      if (cached.length) setCranes(cached); else setErr(true);
     } else {
-      setOffline(false);
       setCranes((data ?? []) as Crane[]);
       AsyncStorage.setItem('sanad_cranes_cache', JSON.stringify(data ?? [])).catch(() => {});
     }
@@ -125,7 +123,6 @@ export default function Home() {
         <Select label="اختر محافظتك" value="" allLabel="اختر يدوياً" options={GOVS.map((g) => g.name)} onChange={chooseGov} />
       </View>
 
-      {offline && <Card style={{ borderColor: C.warn, padding: 10 }}><Muted>أنت بدون إنترنت. تظهر آخر قائمة محفوظة وقد لا تكون محدّثة.</Muted></Card>}
       {hasReq && !!session && <Btn label="طلبك الحالي — اضغط للتفاصيل" kind="secondary" onPress={() => router.push('/request')} />}
       <FadeIn>
       <Card style={{ backgroundColor: 'rgba(255,201,60,0.10)', borderColor: 'rgba(255,201,60,0.4)', gap: 8, overflow: 'hidden' }}>

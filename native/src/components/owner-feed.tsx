@@ -50,7 +50,8 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
     } finally { setLoading(false); }
   }, [uid]);
   useLive(() => { load().catch(() => {}); });
-  useEffect(() => { load().catch(() => setLoading(false)); const t = setInterval(() => load().catch(() => {}), 10000); return () => clearInterval(t); }, [load]);
+  // احتياطي فقط: الطلبات القريبة تجي فورياً من realtime (useLive)
+  useEffect(() => { load().catch(() => setLoading(false)); const t = setInterval(() => load().catch(() => {}), 30000); return () => clearInterval(t); }, [load]);
 
   async function take(o: Open) {
     if (!crane || busy) return;

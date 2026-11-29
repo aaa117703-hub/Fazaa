@@ -1,7 +1,7 @@
 import { StarsView } from '@/components/stars';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StripeRing } from '@/components/stripe-ring';
 import { Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +23,7 @@ const FILTERS: [string, string][] = [['all', 'الكل'], ['live', 'جارية']
 type Row = { id: string; number: number | null; issue: string; destination: string | null; status: string; created_at: string; agreed_price: number | null; who: string; reason: string | null; cancelled_by: string | null; stars: number | null; incoming?: boolean; distance?: number | null; role: 'me' | 'job' };
 type Raw = { id: string; number: number | null; issue: string; destination: string | null; status: string; created_at: string; agreed_price: number | null; cancel_reason: string | null; cancelled_by: string | null; accepted_crane_id: string | null; customer_id: string };
 const SEL = 'id,number,issue,destination,status,created_at,agreed_price,cancel_reason,cancelled_by,accepted_crane_id,customer_id';
+const ORD_KEY = (uid: string) => 'sanad_orders_cache_' + uid;
 
 function OrderCard({ o, open, onToggle, onGo }: { o: Row; open: boolean; onToggle: () => void; onGo: () => void }) {
   const [col, lbl] = o.incoming ? [C.accent, 'طلب وارد'] : (ST[o.status] ?? [C.muted, o.status]);
@@ -69,13 +70,30 @@ export default function Orders() {
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
 
+  // أول ما تفتح الشاشة نعرض آخر قائمة محفوظة (حتى بدون إنترنت)، وبعدها نحدّثها من السيرفر
+  useEffect(() => {
+    if (!uid) return;
+    AsyncStorage.getItem(ORD_KEY(uid)).then((raw) => {
+      if (!raw) return;
+      try {
+        const c = JSON.parse(raw) as { mine?: Row[]; jobs?: Row[]; isDriver?: boolean };
+        setMine((x) => (x.length ? x : c.mine ?? []));
+        setJobs((x) => (x.length ? x : c.jobs ?? []));
+        setIsDriver(!!c.isDriver);
+        setLoading(false);
+      } catch { /* نسخة تالفة: نتجاهلها */ }
+    }).catch(() => {});
+  }, [uid]);
+
   const load = useCallback(async () => {
     if (!uid) { setLoading(false); return; }
+    let snap: { mine: Row[]; jobs: Row[]; isDriver: boolean } | null = null;
     try {
       const [rq, cr] = await Promise.all([
         supabase.from('requests').select(SEL).eq('customer_id', uid).order('created_at', { ascending: false }).limit(60),
         supabase.from('cranes').select('id').eq('owner_id', uid).limit(10),
       ]);
+      if (rq.error || cr.error) throw rq.error ?? cr.error; // بدون إنترنت: نبقى على آخر بيانات ظاهرة ولا نمسحها
       const mineRaw = (rq.data ?? []) as Raw[];
       const cids = [...new Set(mineRaw.map((x) => x.accepted_crane_id).filter(Boolean))] as string[];
       const [names, rts] = await Promise.all([
@@ -84,15 +102,19 @@ export default function Orders() {
       ]);
       const nm = new Map(((names.data ?? []) as { id: string; name: string }[]).map((x) => [x.id, x.name]));
       const st = new Map(((rts.data ?? []) as { request_id: string; stars: number }[]).map((x) => [x.request_id, x.stars]));
-      setMine(mineRaw.map((x) => ({ id: x.id, number: x.number, issue: x.issue, destination: x.destination, status: x.status, created_at: x.created_at, agreed_price: x.agreed_price, who: x.accepted_crane_id ? nm.get(x.accepted_crane_id) ?? '' : '', reason: x.cancel_reason, cancelled_by: x.cancelled_by, stars: st.get(x.id) ?? null, role: 'me' as const })));
+      const mineRows: Row[] = mineRaw.map((x) => ({ id: x.id, number: x.number, issue: x.issue, destination: x.destination, status: x.status, created_at: x.created_at, agreed_price: x.agreed_price, who: x.accepted_crane_id ? nm.get(x.accepted_crane_id) ?? '' : '', reason: x.cancel_reason, cancelled_by: x.cancelled_by, stars: st.get(x.id) ?? null, role: 'me' as const }));
+      setMine(mineRows);
 
       const ids = ((cr.data ?? []) as { id: string }[]).map((x) => x.id);
-      setIsDriver(ids.length > 0);
+      const driver = ids.length > 0;
+      setIsDriver(driver);
+      let jobRows: Row[] = [];
       if (ids.length) {
         const [done, inc] = await Promise.all([
           supabase.from('requests').select(SEL).in('accepted_crane_id', ids).order('created_at', { ascending: false }).limit(60),
           supabase.from('request_targets').select('distance_km,requests!inner(' + SEL + ')').in('crane_id', ids).eq('status', 'sent').eq('requests.status', 'open').limit(30),
         ]);
+        if (done.error || inc.error) throw done.error ?? inc.error; // بدون إنترنت: ما نمسح القائمة
         const doneRaw = (done.data ?? []) as Raw[];
         const incRaw = ((inc.data ?? []) as unknown as { distance_km: number; requests: Raw }[]);
         const custIds = [...new Set([...doneRaw.map((x) => x.customer_id), ...incRaw.map((x) => x.requests.customer_id)])].slice(0, 40);
@@ -103,11 +125,17 @@ export default function Orders() {
         const toRow = (x: Raw, extra?: Partial<Row>): Row => ({ id: x.id, number: x.number, issue: x.issue, destination: x.destination, status: x.status, created_at: x.created_at, agreed_price: x.agreed_price, who: pn.get(x.customer_id) ?? '', reason: x.cancel_reason, cancelled_by: x.cancelled_by, stars: rs.get(x.id) ?? null, role: 'job', ...extra });
         const incRows = incRaw.map((x) => toRow(x.requests, { incoming: true, distance: Number(x.distance_km), who: '' }));
         const seen = new Set(incRows.map((x) => x.id));
-        setJobs([...incRows, ...doneRaw.filter((x) => !seen.has(x.id)).map((x) => toRow(x))]);
+        jobRows = [...incRows, ...doneRaw.filter((x) => !seen.has(x.id)).map((x) => toRow(x))];
+        setJobs(jobRows);
       } else setJobs([]);
-    } finally { setLoading(false); }
+      snap = { mine: mineRows, jobs: jobRows, isDriver: driver };
+    } finally {
+      setLoading(false);
+      if (snap && uid) AsyncStorage.setItem(ORD_KEY(uid), JSON.stringify(snap)).catch(() => {});
+    }
   }, [uid]);
-  useFocusEffect(useCallback(() => { load().catch(() => setLoading(false)); const t = setInterval(() => load().catch(() => {}), 15000); return () => clearInterval(t); }, [load]));
+  // احتياطي فقط: التحديث الفوري من realtime (useLive)
+  useFocusEffect(useCallback(() => { load().catch(() => setLoading(false)); const t = setInterval(() => load().catch(() => {}), 30000); return () => clearInterval(t); }, [load]));
 
   useLive(() => { load().catch(() => {}); });
 

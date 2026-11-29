@@ -21,6 +21,8 @@ import { supabase } from '@/lib/supabase';
 import { C, fontFor, R } from '@/lib/theme';
 
 export const AK = 'sanad_active_req';
+// أعمدة صريحة بدل select('*'): الحقول اللي تستخدمها الشاشة بس
+const REQ_COLS = 'id,number,status,issue,lat,lng,destination,accepted_crane_id,agreed_price,arrived_at,cancel_reason,cancelled_by';
 const ISSUES: [string, string][] = [['tow', 'عطل كامل — أحتاج سحب'], ['battery', 'بطارية'], ['tire', 'إطار'], ['fuel', 'وقود'], ['locked', 'مفاتيح داخل السيارة'], ['accident', 'حادث'], ['other', 'شي ثاني']];
 const ISSUE_SHORT: Record<string, string> = { tow: 'سحب', battery: 'بطارية', tire: 'إطار', fuel: 'وقود', locked: 'مفاتيح', accident: 'حادث', other: 'أخرى' };
 const issueName = (k: string) => (ISSUES.find((i) => i[0] === k) ?? [0, k])[1];
@@ -102,7 +104,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
   const prev = useRef('');
   const prevArr = useRef<boolean | null>(null);
   const poll = useCallback(async () => {
-    const { data } = await supabase.from('requests').select('*').eq('id', a.id).maybeSingle();
+    const { data } = await supabase.from('requests').select(REQ_COLS).eq('id', a.id).maybeSingle();
     if (!data) { onReset(); return; }
     const q = data as Req;
     if (q.accepted_crane_id && ['accepted', 'completed'].includes(q.status)) {
@@ -119,10 +121,10 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
     prev.current = q.status;
     setR(q);
   }, [a.id, onReset]);
-  useLive(() => { poll().catch(() => {}); });
-  useEffect(() => { poll().catch(() => {}); const t = setInterval(() => poll().catch(() => {}), 5000); return () => clearInterval(t); }, [poll]);
-
   const accepted = r?.status === 'accepted';
+  useLive(() => { poll().catch(() => {}); });
+  // الاستطلاع احتياطي فقط (التحديث الفوري من realtime). أثناء الطلب المقبول نحدّث موقع الكرين كل 15 ثانية.
+  useEffect(() => { poll().catch(() => {}); const t = setInterval(() => poll().catch(() => {}), accepted ? 15000 : 30000); return () => clearInterval(t); }, [poll, accepted]);
   useEffect(() => { if (accepted) supabase.rpc('make_request_link', { p_request: a.id }).then((x) => { if (typeof x.data === 'string') setShareTok(x.data); }, () => {}); }, [accepted, a.id]);
 
   if (!r) return <ActivityIndicator color={C.accent} style={{ marginTop: 40 }} />;

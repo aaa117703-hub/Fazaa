@@ -45,7 +45,8 @@ function useThread(requestId: string, craneId: string | null) {
     setOffers((data ?? []) as Offer[]);
   }, [requestId, craneId]);
   useLive(() => { load().catch(() => {}); });
-  useEffect(() => { load().catch(() => {}); const t = setInterval(() => load().catch(() => {}), 4000); return () => clearInterval(t); }, [load]);
+  // احتياطي فقط: العروض تجي فورياً من realtime (useLive)
+  useEffect(() => { load().catch(() => {}); const t = setInterval(() => load().catch(() => {}), 30000); return () => clearInterval(t); }, [load]);
   return { offers, reload: load };
 }
 

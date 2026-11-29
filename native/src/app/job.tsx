@@ -53,7 +53,8 @@ export default function Job() {
   useEffect(() => {
     dead.current = false;
     poll().catch(() => {});
-    const t = setInterval(() => poll().catch(() => {}), 5000);
+    // احتياطي فقط: التحديث الفوري من realtime (useLive)
+    const t = setInterval(() => poll().catch(() => {}), 30000);
     return () => { dead.current = true; clearInterval(t); };
   }, [poll]);
 

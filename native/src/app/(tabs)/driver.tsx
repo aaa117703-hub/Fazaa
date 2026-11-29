@@ -6,7 +6,7 @@ import { PulseBtn } from '@/components/pulse-btn';
 import { newRequestAlert } from '@/lib/alerts';
 import { Icon, type IconName } from '@/components/icon';
 import { approxCoord, geoAlert, getApproxFix, getFix } from '@/lib/geo';
-import { shrink } from '@/lib/image';
+import { DOC_MAX_BYTES, isJpeg, shrink } from '@/lib/image';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { dial } from '@/lib/contact';
@@ -45,6 +45,10 @@ type Wk = { locked?: boolean; views: number; calls: number; requests?: number; a
 const inp = { fontFamily: fontFor('400'), backgroundColor: C.surface2, color: C.text, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, textAlign: 'right' as const, borderWidth: 1, borderColor: C.line };
 const cleanPhone = (s: string) => s.replace(/\D/g, '').replace(/^00964/, '0').replace(/^964/, '0');
 const validPhone = (s: string) => /^07\d{9}$/.test(s);
+// أعمدة صريحة بدل select('*'): ما نجيب من الجدول إلا اللي تستخدمه الشاشة (ما نجيب بيانات الوثائق أو الخصوصية)
+const CRANE_COLS = 'id,name,type,status,lat,lng,governorate,listed,verified,tier,sub_expires_at,crane_make,crane_model,updated_at';
+const JOB_COLS = 'id,number,issue,destination,lat,lng,customer_id,accepted_crane_id,accepted_at,arrived_at,agreed_price,status';
+const draftKey = (uid: string) => 'sanad_reg_draft_' + uid;
 
 export default function Driver() {
   const insets = useSafeAreaInsets();
@@ -111,7 +115,7 @@ export default function Driver() {
     if (!uid || busy.current) return;
     busy.current = true;
     try {
-      const { data: rows } = await supabase.from('cranes').select('*').eq('owner_id', uid).order('created_at', { ascending: true }).limit(10);
+      const { data: rows } = await supabase.from('cranes').select(CRANE_COLS).eq('owner_id', uid).order('created_at', { ascending: true }).limit(10);
       const fl = (rows ?? []) as CraneRow[];
       setFleet(fl);
       const c = fl.find((x) => x.id === selId) ?? fl[0] ?? null;
@@ -121,7 +125,7 @@ export default function Driver() {
       cranePid.current = c.id;
       const [tg, jb, dc, ck, hist] = await Promise.all([
         supabase.from('request_targets').select('request_id,crane_id,distance_km,sent_at,requests(id,number,lat,lng,issue,destination,note,status,created_at)').in('crane_id', ids).eq('status', 'sent').order('sent_at', { ascending: false }).limit(20),
-        supabase.from('requests').select('*').in('accepted_crane_id', ids).eq('status', 'accepted').order('accepted_at', { ascending: false }),
+        supabase.from('requests').select(JOB_COLS).in('accepted_crane_id', ids).eq('status', 'accepted').order('accepted_at', { ascending: false }),
         supabase.from('driver_documents').select('id,kind,status,note').eq('crane_id', c.id).is('purged_at', null).order('created_at', { ascending: false }),
         supabase.from('doc_checks').select('status,message').eq('crane_id', c.id).maybeSingle(),
         supabase.from('requests').select('id,number,issue,lat,lng,dest_lat,dest_lng,destination,accepted_crane_id,completed_at,agreed_price').in('accepted_crane_id', ids).eq('status', 'completed').order('completed_at', { ascending: false }).limit(30),
@@ -155,7 +159,8 @@ export default function Driver() {
   useLive(() => { load(); });
   useFocusEffect(useCallback(() => {
     load();
-    const t = setInterval(load, 8000);
+    // احتياطي فقط: التحديث الفوري يجي من realtime (useLive)، وهذا يلتقط أي شي فات
+    const t = setInterval(load, 30000);
     const x = setInterval(() => { const id = cranePid.current; if (id) { extrasAt.current = Date.now(); loadExtras(id).catch(() => {}); } }, 60000);
     return () => { clearInterval(t); clearInterval(x); };
   }, [load, loadExtras]));
@@ -206,14 +211,14 @@ export default function Driver() {
       let p: { latitude: number; longitude: number };
       try { p = await getApproxFix(crane ? { latitude: crane.lat, longitude: crane.lng } : null); } catch (e) { geoAlert(e, 'تحتاج موقعك حتى تظهر للزبائن.'); return; }
       try {
-        const { data, error } = await supabase.from('cranes').update({ status: 'available', lat: approxCoord(p.latitude), lng: approxCoord(p.longitude) }).eq('id', crane!.id).select().single();
+        const { data, error } = await supabase.from('cranes').update({ status: 'available', lat: approxCoord(p.latitude), lng: approxCoord(p.longitude) }).eq('id', crane!.id).select(CRANE_COLS).single();
         if (error) throw error;
         setCrane(data as CraneRow);
       } catch { Alert.alert('تعذّر', 'ما كدرنا نحدّث حالتك. تأكد من الإنترنت وجرّب مرة ثانية.'); }
     } finally { goingRef.current = false; }
   }
   async function goBusy() {
-    const { data, error } = await supabase.from('cranes').update({ status: 'busy' }).eq('id', crane!.id).select().single();
+    const { data, error } = await supabase.from('cranes').update({ status: 'busy' }).eq('id', crane!.id).select(CRANE_COLS).single();
     if (error) Alert.alert('تعذّر', 'جرّب مرة ثانية.'); else setCrane(data as CraneRow);
   }
   async function act(fn: string, id: string, ok?: string) {
@@ -253,6 +258,9 @@ export default function Driver() {
       if (r.canceled || !r.assets[0]) return;
       const small = await shrink(r.assets[0].uri, { width: 1600, quality: 0.7 });
       const buf = await (await fetch(small.uri)).arrayBuffer();
+      // نتأكد إن الملف JPEG فعلاً وحجمه ضمن حد الحاوية قبل ما نرفعه. إذا فشل الضغط، الأصلي ممكن يكون PNG أو HEIC.
+      if (!isJpeg(buf)) { Alert.alert('الصورة ما انقبلت', 'جرّب صورة ثانية، أو صوّر الوثيقة من جديد بالكاميرا.'); return; }
+      if (buf.byteLength > DOC_MAX_BYTES) { Alert.alert('الصورة كبيرة', 'قرّب الكاميرا أو اختر صورة أصغر وجرّب مرة ثانية.'); return; }
       const path = uid + '/' + kind + '-' + Date.now() + '.jpg';
       const up = await supabase.storage.from('driver-docs').upload(path, buf, { contentType: 'image/jpeg' });
       if (up.error) throw up.error;
@@ -475,6 +483,32 @@ function RegForm({ crane, adding, phone, uid, onDone, onCancel }: { crane: Crane
   const [err, setErr] = useState('');
   useEffect(() => { setPh(phone); }, [phone]);
 
+  // مسودة التسجيل: إذا انسكرت الشاشة أو انقفل التطبيق، نرجع الحقول اللي كتبها السائق (التسجيل الجديد فقط)
+  const [draftReady, setDraftReady] = useState(!!crane);
+  useEffect(() => {
+    if (crane) return;
+    let live = true;
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(draftKey(uid));
+        if (raw && live) {
+          const d = JSON.parse(raw) as { make?: CarVal; name?: string; type?: string; gov?: string; ph?: string };
+          if (d.make && typeof d.make === 'object') setMake(d.make);
+          if (typeof d.name === 'string') setName(d.name);
+          if (typeof d.type === 'string' && TYPES.includes(d.type)) setType(d.type);
+          if (typeof d.gov === 'string') setGov(d.gov);
+          if (typeof d.ph === 'string' && d.ph) setPh(d.ph);
+        }
+      } catch { /* مسودة تالفة: نتجاهلها */ }
+      if (live) setDraftReady(true);
+    })();
+    return () => { live = false; };
+  }, [crane, uid]);
+  useEffect(() => {
+    if (crane || !draftReady) return;
+    AsyncStorage.setItem(draftKey(uid), JSON.stringify({ make, name, type, gov, ph })).catch(() => {});
+  }, [make, name, type, gov, ph, crane, uid, draftReady]);
+
   async function save() {
     setErr('');
     const p = cleanPhone(ph);
@@ -498,6 +532,7 @@ function RegForm({ crane, adding, phone, uid, onDone, onCancel }: { crane: Crane
         if (error) throw error;
         const c = await supabase.from('crane_contacts').insert({ crane_id: (data as { id: string }).id, phone: p });
         if (c.error) throw c.error;
+        AsyncStorage.removeItem(draftKey(uid)).catch(() => {});
         Alert.alert('تم التسجيل', 'بانتظار موافقة الإدارة.');
         onDone((data as { id: string }).id); return;
       }
