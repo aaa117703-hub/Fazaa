@@ -18,18 +18,23 @@ const META: Record<string, { label: string; icon: IconName }> = {
   profile: { label: 'حسابي', icon: 'profile' },
 };
 
-function Item({ label, icon, active, onPress, tint, badge }: { label: string; icon: IconName; active: boolean; onPress: () => void; tint?: string; badge?: number }) {
-  const lift = useRef(new Animated.Value(active ? 1 : 0)).current;
+// ترتيب الشريط من اليمين لليسار (الشريط row-reverse): الرئيسية بالنص بدل الطلبات
+const ORDER = ['orders', 'driver', 'index', 'packages', 'profile'];
+
+function Item({ label, icon, active, onPress, tint, badge, center }: { label: string; icon: IconName; active: boolean; onPress: () => void; tint?: string; badge?: number; center?: boolean }) {
+  // زر الوسط (الرئيسية): دائرته ظاهرة دايماً، أكبر وطالعة فوق الشريط
+  const on = active || !!center;
+  const lift = useRef(new Animated.Value(on ? 1 : 0)).current;
   useEffect(() => {
-    Animated.spring(lift, { toValue: active ? 1 : 0, useNativeDriver: true, friction: 6, tension: 120 }).start();
-  }, [active, lift]);
+    Animated.spring(lift, { toValue: on ? 1 : 0, useNativeDriver: true, friction: 6, tension: 120 }).start();
+  }, [on, lift]);
   const y = lift.interpolate({ inputRange: [0, 1], outputRange: [0, -20] });
   const orb = lift.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] });
   return (
     <Pressable onPress={onPress} hitSlop={6} style={s.item} accessibilityRole="button" accessibilityLabel={label}>
-      <Animated.View style={[s.orb, { opacity: lift, transform: [{ translateY: -17 }, { scale: orb }] }]} />
+      <Animated.View style={[center ? s.orbCenter : s.orb, { opacity: lift, transform: [{ translateY: center ? -22 : -17 }, { scale: orb }] }]} />
       <Animated.View style={{ transform: [{ translateY: y }] }}>
-        <Icon name={icon} size={26} {...(active ? { mono: C.onAccent } : tint ? { mono: tint } : { color: '#F5F5F0' })} />
+        <Icon name={icon} size={center ? 28 : 26} {...(on ? { mono: C.onAccent } : tint ? { mono: tint } : { color: '#F5F5F0' })} />
         {!!badge && <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>}
       </Animated.View>
       <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[s.label, { color: active ? C.accent : C.muted, fontWeight: active ? '800' : '600' }]}>{label}</T>
@@ -46,15 +51,18 @@ export function TabBar(props: any) {
   if (!(globalThis as any).__tbLogged) { (globalThis as any).__tbLogged = 1; evt('tabbar props:', Object.keys(props).join(',')); }
   const routes: { key: string; name: string }[] = state.routes;
   const cells: React.ReactNode[] = [];
-  routes.forEach((r, i) => {
+  const sorted = [...routes].sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name));
+  sorted.forEach((r) => {
     const m = META[r.name];
     if (!m) return;
+    const i = routes.indexOf(r);
     cells.push(
       <Item
         key={r.key}
         label={m.label}
         icon={m.icon}
         active={state.index === i}
+        center={r.name === 'index'}
         badge={r.name === 'orders' ? attn : 0}
         onPress={() => {
           evt('tab:', m.label);
@@ -85,6 +93,10 @@ const s = StyleSheet.create({
   orb: {
     position: 'absolute', top: 0, width: 50, height: 50, borderRadius: 25, backgroundColor: C.accent, borderWidth: 5, borderColor: C.bg,
     shadowColor: C.accent, shadowOpacity: 0.7, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+  },
+  orbCenter: {
+    position: 'absolute', top: 0, width: 60, height: 60, borderRadius: 30, backgroundColor: C.accent, borderWidth: 5, borderColor: C.bg,
+    shadowColor: C.accent, shadowOpacity: 0.7, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 10,
   },
   label: { fontSize: 11 },
   badge: { position: 'absolute', top: -6, right: -10, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(28,32,36,0.98)' },

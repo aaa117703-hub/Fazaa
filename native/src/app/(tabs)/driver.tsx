@@ -11,7 +11,7 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { dial } from '@/lib/contact';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CarPicker, carOk, CarVal } from '@/components/car-picker';
@@ -88,7 +88,14 @@ export default function Driver() {
   const known = useRef<Record<string, boolean>>({});
   const busy = useRef(false);
   const fastUntil = useRef(0);
-  const goingRef = useRef(false); // قفل «متاح»: يمنع تكرار الضغط وتراكم التنبيهات
+  // حالة الزر: تتغير بنفس لحظة الضغط، والحفظ بالسيرفر يتأجل ثانيتين ويتجمع آخر ضغطة
+  const [want, setWant] = useState<'available' | 'busy' | null>(null);
+  const wantRef = useRef<'available' | 'busy' | null>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saving = useRef(false);
+  const flushRef = useRef<() => void>(() => {});
+  const craneRef = useRef<CraneRow | null>(null);
+  const localAt = useRef(0); // وقت آخر حفظ من عندنا: أي قراءة بدأت قبله ما تكتب فوق الحالة
   const openedJob = useRef<Set<string>>(new Set());
 
   const extrasAt = useRef(0);
@@ -114,12 +121,14 @@ export default function Driver() {
   const load = useCallback(async () => {
     if (!uid || busy.current) return;
     busy.current = true;
+    const t0 = Date.now();
     try {
       const { data: rows } = await supabase.from('cranes').select(CRANE_COLS).eq('owner_id', uid).order('created_at', { ascending: true }).limit(10);
       const fl = (rows ?? []) as CraneRow[];
       setFleet(fl);
       const c = fl.find((x) => x.id === selId) ?? fl[0] ?? null;
-      setCrane(c);
+      // ما نكتب فوق حالة السائق وهو يحفظ، ولا قراءة بدأت قبل آخر حفظ من عندنا
+      if (!c || (!wantRef.current && t0 >= localAt.current)) { setCrane(c); craneRef.current = c; }
       const ids = fl.map((x) => x.id);
       if (!c) { setIncoming([]); setJobs([]); setTrips([]); return; }
       cranePid.current = c.id;
@@ -178,17 +187,22 @@ export default function Driver() {
         if (perm.status !== 'granted') return;
         sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 10000, distanceInterval: 30 }, (p) => {
           const now = Date.now();
-          if (dead || now - last < (fastUntil.current > now ? 12000 : 45000)) return;
+          if (dead || wantRef.current || now - last < (fastUntil.current > now ? 12000 : 45000)) return;
           last = now;
           supabase.from('cranes').update({ lat: approxCoord(p.coords.latitude), lng: approxCoord(p.coords.longitude), status: 'available' }).eq('id', id).then(() => {});
         });
       } catch { /* */ }
     })();
     // نبض كل نص ساعة حتى ما تتحول حالتك «مشغول» تلقائياً (النظام يطفيها بعد 5 ساعات بدون نشاط)
-    const hb = setInterval(() => { supabase.from('cranes').update({ status: 'available' }).eq('id', id).then(() => {}); }, 30 * 60 * 1000);
+    const hb = setInterval(() => { if (wantRef.current) return; supabase.from('cranes').update({ status: 'available' }).eq('id', id).then(() => {}); }, 30 * 60 * 1000);
     return () => { dead = true; sub?.remove(); clearInterval(hb); };
   }, [crane?.id, crane?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // لما السائق يطلع من التطبيق، نحفظ آخر ضغطة فوراً بدل ما ننتظر المؤقت
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') flushRef.current(); });
+    return () => { sub.remove(); flushRef.current(); };
+  }, []);
   const wrap = (c: React.ReactNode) => (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 130, gap: 12 }} keyboardShouldPersistTaps="handled">
       <T style={{ fontSize: 26, fontWeight: '800' }}>لوحة السائق</T>
@@ -200,27 +214,49 @@ export default function Driver() {
   if (loading) return wrap(<ActivityIndicator color={C.accent} style={{ marginTop: 40 }} />);
   if (!crane || editing || adding) return wrap(<RegForm crane={editing ? crane : null} adding={adding} phone={editing ? phone : ''} uid={uid!} onDone={(id) => { setEditing(false); setAdding(false); if (id) setSelId(id); load(); }} onCancel={editing ? () => setEditing(false) : adding ? () => setAdding(false) : undefined} />);
 
-  const avail = crane.status === 'available';
+  const avail = (want ?? crane.status) === 'available';
+  craneRef.current = crane;
 
   const pkg = tierOf(effTier(crane));
 
-  async function goAvailable() {
-    if (goingRef.current) return;
-    goingRef.current = true;
+  // الضغط يغيّر الشاشة فوراً. الحفظ بالسيرفر يتأجل ثانيتين ويتجمع آخر ضغطة، والزبون يشوف الحالة بعدها
+  function queueStatus(next: 'available' | 'busy') {
+    if (!craneRef.current) return;
+    wantRef.current = next; setWant(next);
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => flushRef.current(), 2000);
+  }
+  async function flushStatus() {
+    if (saveTimer.current) { clearTimeout(saveTimer.current); saveTimer.current = null; }
+    const cur = craneRef.current;
+    const next = wantRef.current;
+    if (saving.current || !cur || !next) return;
+    const done = () => { if (wantRef.current === next) { wantRef.current = null; setWant(null); } };
+    if (next === cur.status) { done(); return; }
+    saving.current = true;
     try {
-      let p: { latitude: number; longitude: number };
-      try { p = await getApproxFix(crane ? { latitude: crane.lat, longitude: crane.lng } : null); } catch (e) { geoAlert(e, 'تحتاج موقعك حتى تظهر للزبائن.'); return; }
-      try {
-        const { data, error } = await supabase.from('cranes').update({ status: 'available', lat: approxCoord(p.latitude), lng: approxCoord(p.longitude) }).eq('id', crane!.id).select(CRANE_COLS).single();
-        if (error) throw error;
-        setCrane(data as CraneRow);
-      } catch { Alert.alert('تعذّر', 'ما كدرنا نحدّث حالتك. تأكد من الإنترنت وجرّب مرة ثانية.'); }
-    } finally { goingRef.current = false; }
+      let patch: { status: 'available' | 'busy'; lat?: number; lng?: number } = { status: next };
+      if (next === 'available') {
+        let p: { latitude: number; longitude: number };
+        try { p = await getApproxFix({ latitude: cur.lat, longitude: cur.lng }); } catch (e) { done(); geoAlert(e, 'تحتاج موقعك حتى تظهر للزبائن.'); return; }
+        patch = { status: 'available', lat: approxCoord(p.latitude), lng: approxCoord(p.longitude) };
+      }
+      const { data, error } = await supabase.from('cranes').update(patch).eq('id', cur.id).select(CRANE_COLS).single();
+      if (error) throw error;
+      done();
+      localAt.current = Date.now();
+      craneRef.current = data as CraneRow;
+      setCrane(data as CraneRow);
+    } catch {
+      done();
+      Alert.alert('تعذّر', 'ما كدرنا نحدّث حالتك. تأكد من الإنترنت وجرّب مرة ثانية.');
+    } finally {
+      saving.current = false;
+      // إذا ضغط السائق وهو يحفظ، نحفظ الحالة الأحدث فوراً
+      if (wantRef.current) flushRef.current();
+    }
   }
-  async function goBusy() {
-    const { data, error } = await supabase.from('cranes').update({ status: 'busy' }).eq('id', crane!.id).select(CRANE_COLS).single();
-    if (error) Alert.alert('تعذّر', 'جرّب مرة ثانية.'); else setCrane(data as CraneRow);
-  }
+  flushRef.current = () => { void flushStatus(); };
   async function act(fn: string, id: string, ok?: string) {
     const { error } = await supabase.rpc(fn, { p_request_id: id });
     if (error) Alert.alert('خطأ', error.message.includes('already') || error.message.includes('not') ? 'الطلب ما عاد متاح.' : 'جرّب مرة ثانية.');
@@ -282,6 +318,7 @@ export default function Driver() {
     <>
       <CancelSheet visible={!!cancelId} title="ليش تلغي الطلب؟" reasons={CRANE_REASONS} onClose={() => setCancelId(null)} onConfirm={cancelJob} />
       <Muted>{crane.name} · {crane.type}{crane.governorate ? ' · ' + crane.governorate : ''}{crane.verified ? ' · موثق ✓' : ''}</Muted>
+      <Btn label="المساعد الذكي" kind="secondary" onPress={() => router.push('/assist')} />
       {!crane.listed && <Card style={{ backgroundColor: 'rgba(255,201,60,0.12)', borderColor: 'rgba(255,201,60,0.4)' }}><T style={{ color: C.warn }}>تسجيلك قيد مراجعة الإدارة. ما يظهر للزبائن لين تتم الموافقة.</T></Card>}
 
       {!welcomed && (() => {
@@ -290,7 +327,7 @@ export default function Driver() {
           ['سجّلت كرينك', true],
           ['رفع الوثائق الأربع (' + have + '/4)', have >= 4],
           ['مراجعة الإدارة والتوثيق', !!crane.listed],
-          ['اضغط «متاح» وابدأ تستلم طلبات', crane.status === 'available'],
+          ['اضغط «متاح» وابدأ تستلم طلبات', avail],
         ];
         return (
           <Card style={{ gap: 10, borderColor: 'rgba(255,201,60,0.5)' }}>
@@ -310,8 +347,8 @@ export default function Driver() {
       <Card style={{ gap: 10 }}>
         <T style={{ fontWeight: '800', fontSize: 17 }}>حالتك الحين</T>
         <View style={[rtl.row, { gap: 8 }]}>
-          <Pressable onPress={() => { if (!avail) goAvailable(); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: avail ? C.ok : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: avail ? C.onAccent : C.muted }}>متاح</T></Pressable>
-          <Pressable onPress={() => { if (avail) goBusy(); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: !avail ? C.danger : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: !avail ? '#fff' : C.muted }}>مشغول</T></Pressable>
+          <Pressable onPress={() => { if (!avail) queueStatus('available'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: avail ? C.ok : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: avail ? C.onAccent : C.muted }}>متاح</T></Pressable>
+          <Pressable onPress={() => { if (avail) queueStatus('busy'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: !avail ? C.danger : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: !avail ? '#fff' : C.muted }}>مشغول</T></Pressable>
         </View>
         <Muted>آخر تحديث: {ago(crane.updated_at)}. {avail ? 'موقعك يتحدّث طول ما التطبيق مفتوح.' : 'موقعك ما يتحدّث وأنت «مشغول».'}</Muted>
         {avail && <Muted>إذا سكّرت التطبيق وانت «متاح»، الزبون يشوف تحذير «آخر تحديث قديم». حوّل «مشغول» إذا طلعت.</Muted>}
