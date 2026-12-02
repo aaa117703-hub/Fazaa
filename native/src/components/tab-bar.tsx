@@ -32,12 +32,12 @@ function Item({ label, icon, active, onPress, badge, center }: { label: string; 
   const orb = lift.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] });
   return (
     <Pressable onPress={onPress} hitSlop={6} style={s.item} accessibilityRole="button" accessibilityLabel={label}>
-      <Animated.View style={[center ? s.orbCenter : s.orb, { opacity: lift, transform: [{ translateY: center ? -22 : -17 }, { scale: orb }] }]} />
+      <Animated.View style={[center ? s.orbCenter : s.orb, { opacity: lift, transform: [{ translateY: center ? -23.5 : -18.5 }, { scale: orb }] }]} />
       <Animated.View style={{ transform: [{ translateY: y }] }}>
-        <TabIcon name={icon} size={center ? 30 : 28} {...(on ? { mono: C.onAccent } : {})} />
+        <TabIcon name={icon} size={center ? 30 : 28} weight={1.2} {...(on ? { mono: C.onAccent } : {})} />
         {!!badge && <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>}
       </Animated.View>
-      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[s.label, { color: active ? C.accent : C.muted, fontWeight: active ? '800' : '600' }]}>{label}</T>
+      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[s.label, { color: active ? C.accent : '#C9CDD2', fontWeight: active ? '800' : '700' }]}>{label}</T>
     </Pressable>
   );
 }
@@ -87,19 +87,20 @@ const s = StyleSheet.create({
   // داخل التدفق (مو absolute) حتى تكون اللمسات داخل حدود الأب بالكامل على iOS
   wrap: { paddingHorizontal: 12, paddingTop: 22, alignItems: 'center', backgroundColor: C.bg },
   bar: {
-    flexDirection: 'row-reverse', width: '100%', maxWidth: 560, height: 66, borderRadius: 26, backgroundColor: 'rgba(28,32,36,0.98)',
+    flexDirection: 'row-reverse', width: '100%', maxWidth: 560, height: 72, borderRadius: 26, backgroundColor: 'rgba(28,32,36,0.98)',
     borderWidth: 1, borderColor: C.line, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 12,
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingTop: 4 },
+  // بدون إطار داكن: الدائرة الصفراء صافية، ومركزها على خط واحد مع الأيقونة المرفوعة
   orb: {
-    position: 'absolute', top: 0, width: 50, height: 50, borderRadius: 25, backgroundColor: C.accent, borderWidth: 5, borderColor: C.bg,
-    shadowColor: C.accent, shadowOpacity: 0.7, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+    position: 'absolute', top: 0, width: 54, height: 54, borderRadius: 27, backgroundColor: C.accent,
+    shadowColor: C.accent, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8,
   },
   orbCenter: {
-    position: 'absolute', top: 0, width: 60, height: 60, borderRadius: 30, backgroundColor: C.accent, borderWidth: 5, borderColor: C.bg,
-    shadowColor: C.accent, shadowOpacity: 0.7, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 10,
+    position: 'absolute', top: 0, width: 64, height: 64, borderRadius: 32, backgroundColor: C.accent,
+    shadowColor: C.accent, shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 10,
   },
-  label: { fontSize: 11 },
+  label: { fontSize: 13 },
   badge: { position: 'absolute', top: -6, right: -10, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(28,32,36,0.98)' },
   badgeTxt: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: 13 },
 });
