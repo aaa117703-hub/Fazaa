@@ -2,7 +2,7 @@ import { router, Stack, usePathname } from 'expo-router';
 import { wasAsked } from '@/lib/permissions';
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold, useFonts } from '@expo-google-fonts/ibm-plex-sans-arabic';
+import { Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, useFonts } from '@expo-google-fonts/cairo';
 import { I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -27,7 +27,7 @@ installDebug();
 
 function Shell() {
   const { ready } = useAuth();
-  const [fonts, fontErr] = useFonts({ IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold });
+  const [fonts, fontErr] = useFonts({ Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold });
   const [splash, setSplash] = useState(true);
   const path = usePathname();
   const prefs = usePrefs();
@@ -61,7 +61,6 @@ function Shell() {
         <Stack.Screen name="route" options={{ presentation: 'modal' }} />
         <Stack.Screen name="job" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="permissions" options={{ presentation: 'modal', gestureEnabled: false }} />
-        <Stack.Screen name="settings" />
         <Stack.Screen name="wallet" />
         <Stack.Screen name="official-data" />
         <Stack.Screen name="my-ratings" />

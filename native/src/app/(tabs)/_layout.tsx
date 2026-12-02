@@ -12,6 +12,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="driver" />
       <Tabs.Screen name="orders" />
       <Tabs.Screen name="packages" />
+      <Tabs.Screen name="settings" />
       <Tabs.Screen name="profile" />
     </Tabs>
   );

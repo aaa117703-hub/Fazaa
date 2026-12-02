@@ -49,6 +49,7 @@ export default function Settings() {
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: 20, paddingBottom: insets.bottom + 40, gap: 12, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
       <BackBar /><T style={{ fontSize: 26, fontWeight: '800' }}>الإعدادات</T>
       <Muted>كل الإعدادات تنحفظ على جهازك فقط.</Muted>
+      <Btn kind="secondary" label="حسابي" onPress={() => router.navigate('/profile')} />
 
       <Card style={{ gap: 14 }}>
         <T style={{ fontWeight: '800', fontSize: 17 }}>حجم الخط والأزرار</T>

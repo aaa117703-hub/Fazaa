@@ -1,4 +1,4 @@
-import { Icon, type IconName } from '@/components/icon';
+import { TabIcon, type TabIconName } from '@/components/tab-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
@@ -10,18 +10,18 @@ import { useAttentionCount } from '@/lib/orders';
 import { tap } from '@/lib/safe';
 import { C } from '@/lib/theme';
 
-const META: Record<string, { label: string; icon: IconName }> = {
+const META: Record<string, { label: string; icon: TabIconName }> = {
   index: { label: 'الرئيسية', icon: 'home' },
   driver: { label: 'سائق', icon: 'driver' },
-  orders: { label: 'الطلبات', icon: 'doc' },
-  packages: { label: 'العضوية', icon: 'diamond' },
-  profile: { label: 'حسابي', icon: 'profile' },
+  orders: { label: 'الطلبات', icon: 'orders' },
+  packages: { label: 'العضوية', icon: 'membership' },
+  settings: { label: 'الإعدادات', icon: 'settings' },
 };
 
-// ترتيب الشريط من اليمين لليسار (الشريط row-reverse): الرئيسية بالنص بدل الطلبات
-const ORDER = ['orders', 'driver', 'index', 'packages', 'profile'];
+// ترتيب الشريط من اليمين لليسار (الشريط row-reverse): الإعدادات بدل حسابي، والرئيسية بالنص
+const ORDER = ['orders', 'driver', 'index', 'packages', 'settings'];
 
-function Item({ label, icon, active, onPress, tint, badge, center }: { label: string; icon: IconName; active: boolean; onPress: () => void; tint?: string; badge?: number; center?: boolean }) {
+function Item({ label, icon, active, onPress, badge, center }: { label: string; icon: TabIconName; active: boolean; onPress: () => void; badge?: number; center?: boolean }) {
   // زر الوسط (الرئيسية): دائرته ظاهرة دايماً، أكبر وطالعة فوق الشريط
   const on = active || !!center;
   const lift = useRef(new Animated.Value(on ? 1 : 0)).current;
@@ -34,7 +34,7 @@ function Item({ label, icon, active, onPress, tint, badge, center }: { label: st
     <Pressable onPress={onPress} hitSlop={6} style={s.item} accessibilityRole="button" accessibilityLabel={label}>
       <Animated.View style={[center ? s.orbCenter : s.orb, { opacity: lift, transform: [{ translateY: center ? -22 : -17 }, { scale: orb }] }]} />
       <Animated.View style={{ transform: [{ translateY: y }] }}>
-        <Icon name={icon} size={center ? 28 : 26} {...(on ? { mono: C.onAccent } : tint ? { mono: tint } : { color: '#F5F5F0' })} />
+        <TabIcon name={icon} size={center ? 30 : 28} {...(on ? { mono: C.onAccent } : {})} />
         {!!badge && <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>}
       </Animated.View>
       <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[s.label, { color: active ? C.accent : C.muted, fontWeight: active ? '800' : '600' }]}>{label}</T>
@@ -51,7 +51,8 @@ export function TabBar(props: any) {
   if (!(globalThis as any).__tbLogged) { (globalThis as any).__tbLogged = 1; evt('tabbar props:', Object.keys(props).join(',')); }
   const routes: { key: string; name: string }[] = state.routes;
   const cells: React.ReactNode[] = [];
-  const sorted = [...routes].sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name));
+  // الصفحات اللي مو بالشريط (مثل حسابي) تبقى متاحة بالتنقل لكن ما تنعرض كزر
+  const sorted = routes.filter((r) => ORDER.includes(r.name)).sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name));
   sorted.forEach((r) => {
     const m = META[r.name];
     if (!m) return;

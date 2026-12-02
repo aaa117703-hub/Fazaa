@@ -133,7 +133,7 @@ export default function Admin() {
               </View>
             )}
             <View style={[rtl.row, { gap: 8 }]}>
-              <TextInput value={qIn} onChangeText={setQIn} onSubmitEditing={() => setQ(qIn.trim())} returnKeyType="search" placeholder="بحث: اسم، إيميل، هاتف" placeholderTextColor={C.muted} style={{ flex: 1, fontFamily: 'IBMPlexSansArabic_400Regular', color: C.text, textAlign: 'right', backgroundColor: C.surface2, borderRadius: 99, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingVertical: 11 }} />
+              <TextInput value={qIn} onChangeText={setQIn} onSubmitEditing={() => setQ(qIn.trim())} returnKeyType="search" placeholder="بحث: اسم، إيميل، هاتف" placeholderTextColor={C.muted} style={{ flex: 1, fontFamily: 'Cairo_400Regular', color: C.text, textAlign: 'right', backgroundColor: C.surface2, borderRadius: 99, borderWidth: 1, borderColor: C.line, paddingHorizontal: 16, paddingVertical: 11 }} />
               <Btn small label="بحث" onPress={() => setQ(qIn.trim())} />
             </View>
             <View style={[rtl.row, { gap: 6, flexWrap: 'wrap' }]}>

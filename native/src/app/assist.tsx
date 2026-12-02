@@ -108,7 +108,7 @@ export default function Assist() {
         <View style={[rtl.row, { gap: 8 }]}>
           <Pressable onPress={photoMenu} accessibilityLabel="صوّر العطل" style={{ width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: R.md, backgroundColor: C.surface2, borderWidth: 1, borderColor: C.line }}><T style={{ fontSize: 22 }}>📷</T></Pressable>
           <TextInput value={text} onChangeText={setText} maxLength={400} placeholder="شنو المشكلة؟" placeholderTextColor={C.muted} onSubmitEditing={() => send(text)} returnKeyType="send"
-            style={{ flex: 1, fontFamily: 'IBMPlexSansArabic_400Regular', backgroundColor: C.surface2, color: C.text, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, textAlign: 'right', borderWidth: 1, borderColor: C.line }} />
+            style={{ flex: 1, fontFamily: 'Cairo_400Regular', backgroundColor: C.surface2, color: C.text, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, textAlign: 'right', borderWidth: 1, borderColor: C.line }} />
           <Btn label="إرسال" disabled={busy} onPress={() => send(text)} />
         </View>
         <View style={[rtl.row, { gap: 8 }]}>

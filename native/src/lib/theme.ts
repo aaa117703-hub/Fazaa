@@ -19,11 +19,11 @@ export const C = {
 
 export const R = { sm: 16, md: 22, lg: 28, pill: 999 } as const;
 
-// خط IBM Plex Sans Arabic: عائلة لكل وزن (RN ما يركّب الأوزان لخط مخصص)
+// خط Cairo (Google Fonts): عائلة لكل وزن (RN ما يركّب الأوزان لخط مخصص)
 export function fontFor(weight?: string | number): string {
   const w = parseInt(String(weight ?? '400').replace('bold', '700').replace('normal', '400'), 10) || 400;
-  if (w >= 700) return 'IBMPlexSansArabic_700Bold';
-  if (w >= 600) return 'IBMPlexSansArabic_600SemiBold';
-  if (w >= 500) return 'IBMPlexSansArabic_500Medium';
-  return 'IBMPlexSansArabic_400Regular';
+  if (w >= 700) return 'Cairo_700Bold';
+  if (w >= 600) return 'Cairo_600SemiBold';
+  if (w >= 500) return 'Cairo_500Medium';
+  return 'Cairo_400Regular';
 }

@@ -23,7 +23,7 @@ function arErr(msg: string): string {
 }
 
 const input = {
-  fontFamily: 'IBMPlexSansArabic_400Regular',
+  fontFamily: 'Cairo_400Regular',
   backgroundColor: C.surface2, color: C.text, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 13, fontSize: 16,
   textAlign: 'right' as const, borderWidth: 1, borderColor: C.line,
 };
