@@ -27,6 +27,7 @@ jobs:
       - name: Build unsigned app
         working-directory: native/ios
         run: |
+          set -o pipefail
           WS=$(ls -d *.xcworkspace | head -1)
           SCHEME="${WS%.xcworkspace}"
           echo "workspace=$WS scheme=$SCHEME"
@@ -40,11 +41,19 @@ jobs:
           mkdir -p Payload && cp -R "$APP" Payload/
           zip -qr sanad-jaik-native.ipa Payload
           ls -lh sanad-jaik-native.ipa
+          # ملف ناقص = فشل البناء: ما نكمل النشر بملف فاضي
+          [ "$(wc -c < sanad-jaik-native.ipa)" -gt 1000000 ] || { echo "IPA too small"; exit 1; }
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "native-ios-${{ github.run_number }}" sanad-jaik-native.ipa --title "سند جايك (التطبيق الحقيقي) IPA #${{ github.run_number }}" --notes "ملف IPA غير موقّع. ثبّته بـ Sideloadly أو AltStore (يوقّعه بحساب Apple المجاني ويصلح 7 أيام)."
+          TAG="native-ios-${{ github.run_number }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # إعادة تشغيل لنفس الرقم: نستبدل الملف بدل ما نفشل
+            gh release upload "$TAG" sanad-jaik-native.ipa --clobber
+          else
+            gh release create "$TAG" sanad-jaik-native.ipa --title "سند جايك (التطبيق الحقيقي) IPA #${{ github.run_number }}" --notes "ملف IPA غير موقّع. ثبّته بـ Sideloadly أو AltStore (يوقّعه بحساب Apple المجاني ويصلح 7 أيام)."
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: sanad-jaik-native-ipa
