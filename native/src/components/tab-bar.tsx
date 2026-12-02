@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { T } from '@/components/ui';
 import { evt } from '@/lib/debuglog';
+import { type CraneStatus, useCraneSwitch } from '@/lib/crane-switch';
 import { useAttentionCount } from '@/lib/orders';
 import { tap } from '@/lib/safe';
 import { C } from '@/lib/theme';
@@ -18,26 +19,58 @@ const META: Record<string, { label: string; icon: TabIconName }> = {
   settings: { label: 'الإعدادات', icon: 'settings' },
 };
 
-// ترتيب الشريط من اليمين لليسار (الشريط row-reverse): الإعدادات بدل حسابي، والرئيسية بالنص
+// ترتيب الشريط من اليمين لليسار (الشريط row-reverse): الإعدادات | العضوية | الرئيسية | سائق | الطلبات
 const ORDER = ['orders', 'driver', 'index', 'packages', 'settings'];
 
-function Item({ label, icon, active, onPress, badge, center }: { label: string; icon: TabIconName; active: boolean; onPress: () => void; badge?: number; center?: boolean }) {
-  // زر الوسط (الرئيسية): دائرته ظاهرة دايماً، أكبر وطالعة فوق الشريط
-  const on = active || !!center;
-  const lift = useRef(new Animated.Value(on ? 1 : 0)).current;
+// مفتاح صغير بشكل زر الآيفون: أخضر = متاح، أحمر = مشغول
+function StatusSwitch({ status, onChange }: { status: CraneStatus; onChange: (n: CraneStatus) => void }) {
+  const on = status === 'available';
+  const x = useRef(new Animated.Value(on ? 1 : 0)).current;
   useEffect(() => {
-    Animated.spring(lift, { toValue: on ? 1 : 0, useNativeDriver: true, friction: 6, tension: 120 }).start();
-  }, [on, lift]);
-  const y = lift.interpolate({ inputRange: [0, 1], outputRange: [0, -20] });
-  const orb = lift.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] });
+    Animated.spring(x, { toValue: on ? 1 : 0, useNativeDriver: true, friction: 7, tension: 180 }).start();
+  }, [on, x]);
+  const tx = x.interpolate({ inputRange: [0, 1], outputRange: [0, 18] });
   return (
-    <Pressable onPress={onPress} hitSlop={6} style={s.item} accessibilityRole="button" accessibilityLabel={label}>
-      <Animated.View style={[center ? s.orbCenter : s.orb, { opacity: lift, transform: [{ translateY: center ? -23.5 : -18.5 }, { scale: orb }] }]} />
-      <Animated.View style={{ transform: [{ translateY: y }] }}>
-        <TabIcon name={icon} size={center ? 30 : 28} weight={1.2} {...(on ? { mono: C.onAccent } : {})} />
+    <Pressable
+      onPress={() => { tap(); onChange(on ? 'busy' : 'available'); }}
+      hitSlop={8}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={on ? 'متاح' : 'مشغول'}
+      style={[s.sw, { backgroundColor: on ? '#34C759' : '#FF453A' }]}>
+      <Animated.View style={[s.swKnob, { transform: [{ translateX: tx }] }]} />
+    </Pressable>
+  );
+}
+
+function Item({ label, icon, active, onPress, badge, sw }: {
+  label: string; icon: TabIconName; active: boolean; onPress: () => void; badge?: number;
+  sw?: { status: CraneStatus; onChange: (n: CraneStatus) => void };
+}) {
+  // ضغطة ناعمة: الزر يصغر شوي ويرجع بنابض
+  const press = useRef(new Animated.Value(1)).current;
+  const pressIn = () => Animated.spring(press, { toValue: 0.9, useNativeDriver: true, friction: 6, tension: 300 }).start();
+  const pressOut = () => Animated.spring(press, { toValue: 1, useNativeDriver: true, friction: 5, tension: 220 }).start();
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={pressIn}
+      onPressOut={pressOut}
+      hitSlop={6}
+      style={s.item}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={label}>
+      <Animated.View style={[s.itemInner, { transform: [{ scale: press }] }]}>
+        <TabIcon name={icon} size={26} weight={1.2} mono={active ? C.accent : undefined} />
+        <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[s.label, { color: active ? C.accent : '#9AA1A8', fontWeight: active ? '700' : '600' }]}>{label}</T>
         {!!badge && <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>}
       </Animated.View>
-      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[s.label, { color: active ? C.accent : '#C9CDD2', fontWeight: active ? '800' : '700' }]}>{label}</T>
+      {sw && (
+        <View style={s.swWrap}>
+          <StatusSwitch status={sw.status} onChange={sw.onChange} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -46,9 +79,9 @@ function Item({ label, icon, active, onPress, badge, center }: { label: string; 
 export function TabBar(props: any) {
   const { state } = props;
   const attn = useAttentionCount();
+  const crane = useCraneSwitch();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const insets = useSafeAreaInsets();
-  if (!(globalThis as any).__tbLogged) { (globalThis as any).__tbLogged = 1; evt('tabbar props:', Object.keys(props).join(',')); }
   const routes: { key: string; name: string }[] = state.routes;
   const cells: React.ReactNode[] = [];
   // الصفحات اللي مو بالشريط (مثل حسابي) تبقى متاحة بالتنقل لكن ما تنعرض كزر
@@ -57,20 +90,21 @@ export function TabBar(props: any) {
     const m = META[r.name];
     if (!m) return;
     const i = routes.indexOf(r);
+    const isHome = r.name === 'index';
     cells.push(
       <Item
         key={r.key}
         label={m.label}
         icon={m.icon}
         active={state.index === i}
-        center={r.name === 'index'}
         badge={r.name === 'orders' ? attn : 0}
+        sw={isHome && crane.row && crane.shown ? { status: crane.shown, onChange: crane.toggle } : undefined}
         onPress={() => {
           evt('tab:', m.label);
           tap();
           // التنقل عبر expo-router مباشرة (بعض إصدارات React Navigation ما تمرّر navigation لشريط مخصص)
           if (state.index === i) return;
-          try { router.navigate((r.name === 'index' ? '/' : '/' + r.name) as never); }
+          try { router.navigate((isHome ? '/' : '/' + r.name) as never); }
           catch (e) { evt('tab nav failed', e); props.navigation?.navigate?.(r.name); }
         }}
       />,
@@ -87,20 +121,16 @@ const s = StyleSheet.create({
   // داخل التدفق (مو absolute) حتى تكون اللمسات داخل حدود الأب بالكامل على iOS
   wrap: { paddingHorizontal: 12, paddingTop: 22, alignItems: 'center', backgroundColor: C.bg },
   bar: {
-    flexDirection: 'row-reverse', width: '100%', maxWidth: 560, height: 72, borderRadius: 26, backgroundColor: 'rgba(28,32,36,0.98)',
+    flexDirection: 'row-reverse', width: '100%', maxWidth: 560, height: 64, borderRadius: 24, backgroundColor: 'rgba(28,32,36,0.98)',
     borderWidth: 1, borderColor: C.line, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 12,
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingTop: 4 },
-  // بدون إطار داكن: الدائرة الصفراء صافية، ومركزها على خط واحد مع الأيقونة المرفوعة
-  orb: {
-    position: 'absolute', top: 0, width: 54, height: 54, borderRadius: 27, backgroundColor: C.accent,
-    shadowColor: C.accent, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8,
-  },
-  orbCenter: {
-    position: 'absolute', top: 0, width: 64, height: 64, borderRadius: 32, backgroundColor: C.accent,
-    shadowColor: C.accent, shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 10,
-  },
-  label: { fontSize: 13 },
-  badge: { position: 'absolute', top: -6, right: -10, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(28,32,36,0.98)' },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  itemInner: { alignItems: 'center', justifyContent: 'center', gap: 3 },
+  label: { fontSize: 11 },
+  badge: { position: 'absolute', top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(28,32,36,0.98)' },
   badgeTxt: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: 13 },
+  // المفتاح فوق طرف زر الرئيسية، يطلع فوق حافة الشريط شوي
+  swWrap: { position: 'absolute', top: -14, left: 0, right: 0, alignItems: 'center' },
+  sw: { width: 44, height: 26, borderRadius: 13, padding: 2, justifyContent: 'center' },
+  swKnob: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
 });

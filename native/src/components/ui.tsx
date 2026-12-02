@@ -20,8 +20,11 @@ function trChildren(c: React.ReactNode, lang: 'ar' | 'en' | 'ckb'): React.ReactN
   return c;
 }
 
+// خط Cairo يطلع أكبر بالعين من نفس الرقم، فنصغّره شوي حتى «صغير» و«عادي» يطلعون بحجمهم الصحيح
+const CAIRO_ADJ = 0.9;
+
 export function T({ style, children, ...p }: TextProps) {
-  const pr = usePrefs(), k = fontScale(pr);
+  const pr = usePrefs(), k = fontScale(pr) * CAIRO_ADJ;
   const f = StyleSheet.flatten(style) as TextStyle | undefined;
   const size = (f?.fontSize ?? 15) * k;
   const lh = f?.lineHeight ? f.lineHeight * k : undefined;
