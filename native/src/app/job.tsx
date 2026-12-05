@@ -54,7 +54,7 @@ export default function Job() {
     dead.current = false;
     poll().catch(() => {});
     // احتياطي فقط: التحديث الفوري من realtime (useLive)
-    const t = setInterval(() => poll().catch(() => {}), 30000);
+    const t = setInterval(() => poll().catch(() => {}), 120000);
     return () => { dead.current = true; clearInterval(t); };
   }, [poll]);
 

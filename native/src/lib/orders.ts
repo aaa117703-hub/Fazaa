@@ -43,7 +43,7 @@ export function useAttentionCount() {
     let live = true;
     const run = () => countAttention(uid).then((v) => { if (live) { setN(v); setIconBadge(v); } }).catch(() => {});
     run();
-    const t = setInterval(run, 30000); // احتياطي فقط: التحديث الفوري من realtime (useLive) وعند رجوع التطبيق
+    const t = setInterval(run, 120000); // احتياطي فقط: التحديث الفوري من realtime (useLive) وعند رجوع التطبيق
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') run(); });
     return () => { live = false; clearInterval(t); sub.remove(); };
   }, [uid]);
