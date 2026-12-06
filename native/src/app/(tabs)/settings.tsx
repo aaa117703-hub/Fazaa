@@ -23,12 +23,13 @@ function Row({ label, value, onPress }: { label: string; value?: string; onPress
 }
 
 // مجموعة صفوف داخل بطاقة واحدة، وخط فاصل بين كل صف والثاني
-function Group({ title, children }: { title?: string; children: React.ReactNode[] }) {
+function Group({ title, children }: { title?: string; children: React.ReactNode }) {
+  const items = React.Children.toArray(children);
   return (
     <View style={{ gap: 6 }}>
       {!!title && <Muted style={{ fontSize: 12.5, fontWeight: '700', paddingHorizontal: 6 }}>{title}</Muted>}
       <Card style={{ padding: 0, overflow: 'hidden' }}>
-        {children.map((c, i) => (
+        {items.map((c, i) => (
           <View key={i} style={i > 0 ? { borderTopWidth: 1, borderTopColor: C.line } : undefined}>{c}</View>
         ))}
       </Card>
