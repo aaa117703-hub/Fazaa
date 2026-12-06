@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Alert, View, type ViewStyle } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -171,7 +171,7 @@ export default function Job() {
           ) : <View style={[rtl.row, { gap: 8 }]}><ActivityIndicator color={C.accent} /><Muted>جاري تحديد موقعك…</Muted></View>}
           <View style={[rtl.row, { gap: 8 }]}>
             {!!cust?.phone && <Btn small label="اتصل" style={{ flex: 1, backgroundColor: C.ok }} onPress={() => dial(name, cust.phone ?? '')} />}
-            <Btn small kind="secondary" label="خرائط" style={{ flex: 1 }} onPress={() => Linking.openURL('https://www.google.com/maps/dir/?api=1&destination=' + r.lat + ',' + r.lng).catch(() => {})} />
+            <Btn small kind="secondary" label="المسار" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/route', params: { lat: String(r.lat), lng: String(r.lng), name: 'الزبون' } })} />
             <Btn small kind="ghost" label="إلغاء" style={{ flex: 1 }} onPress={() => setAskCancel(true)} />
           </View>
           {r.arrived_at

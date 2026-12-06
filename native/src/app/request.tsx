@@ -45,12 +45,16 @@ export default function Request() {
   return wrap(<Track a={active} onReset={() => { AsyncStorage.removeItem(AK).catch(() => {}); setActive(null); }} />);
 }
 
+// مفتاح تكرار لكل نموذج: إذا ضغط الزبون مرتين أو انقطع الاتصال وأعاد المحاولة، السيرفر يرجّع نفس الطلب بدل ما ينشئ ثاني
+const newKey = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); });
+
 function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string; targets: number | null }) => void }) {
   const [issue, setIssue] = useState('tow');
   const [dest, setDest] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const clientKey = useRef(newKey());
   const [guide, setGuide] = useState<{ min: number; max: number } | null>(null);
   useEffect(() => { let off = false; setGuide(null); supabase.rpc('price_guide', { p_issue: issue }).then((x) => { if (!off && x.data && (x.data as { min?: number }).min) setGuide(x.data as { min: number; max: number }); }, () => {}); return () => { off = true; }; }, [issue]);
   const send = async () => {
@@ -58,10 +62,11 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
     try {
       let p: { latitude: number; longitude: number };
       try { p = await getFix(); } catch (e) { setBusy(false); setErr('ما كدرنا نحدد موقعك. فعّل الموقع من إعدادات الجهاز وجرّب مرة ثانية.'); geoAlert(e, 'الطلب يحتاج موقعك حتى يوصل لأقرب سائق.'); return; }
-      const { data, error } = await supabase.rpc('create_request', { p_lat: p.latitude, p_lng: p.longitude, p_issue: issue, p_destination: dest.trim() || null, p_note: note.trim() || null, p_crane_id: craneId || null });
+      const { data, error } = await supabase.rpc('create_request_once', { p_client_key: clientKey.current, p_lat: p.latitude, p_lng: p.longitude, p_issue: issue, p_destination: dest.trim() || null, p_note: note.trim() || null, p_crane_id: craneId || null });
       if (error) throw error;
-      const r = data as { request_id: string; targets: number };
-      supabase.functions.invoke('notify', { body: { kind: 'new_request', request_id: r.request_id } }).catch(() => {});
+      const r = data as { request_id: string; targets: number | null; duplicate?: boolean };
+      // إذا كان الطلب مكرراً (نفس المفتاح)، الإشعار والمعالجة سبق تنفيذها: ما نرسلها مرة ثانية
+      if (!r.duplicate) supabase.functions.invoke('notify', { body: { kind: 'new_request', request_id: r.request_id } }).catch(() => {});
       // الوجهة نص: نحوّلها لإحداثيات بالخلفية (إذا فشل، الطلب يمشي عادي والمسافة تبين «—»)
       if (dest.trim()) {
         supabase.functions.invoke('geocode', { body: { text: dest.trim() } })

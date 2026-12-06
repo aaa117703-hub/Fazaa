@@ -67,6 +67,11 @@ function Shell() {
         <Stack.Screen name="legal" />
         <Stack.Screen name="admin" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="settings-size" />
+        <Stack.Screen name="settings-account" />
+        <Stack.Screen name="settings-permissions" />
+        <Stack.Screen name="settings-general" />
+        <Stack.Screen name="settings-about" />
       </Stack>
       <UpdateGate />
       <VersionGate />
