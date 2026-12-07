@@ -39,7 +39,7 @@ function Field({ icon, children }: { icon: IconName; children: React.ReactNode }
 
 export default function Login() {
   const insets = useSafeAreaInsets();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<any>(null);
   const [mode, setMode] = useState<'in' | 'up' | 'forgot'>('in');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

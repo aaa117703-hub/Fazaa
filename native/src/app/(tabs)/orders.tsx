@@ -164,7 +164,7 @@ export default function Orders() {
 
   return (
     <>
-    <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" style={{ backgroundColor: C.bg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={doRefresh} tintColor="transparent" colors={['transparent']} progressBackgroundColor="transparent" />}
+    <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: C.bg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={doRefresh} tintColor="transparent" colors={['transparent']} progressBackgroundColor="transparent" />}
       contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 16, paddingBottom: 40, gap: 10 }} keyboardShouldPersistTaps="handled">
       <T style={{ fontSize: 26, fontWeight: '800', color: C.accent }}>الطلبات</T>
       {isDriver && (
