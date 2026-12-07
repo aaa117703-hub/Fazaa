@@ -48,7 +48,7 @@ export default function OfficialData() {
   }
 
   return (
-    <ScrollView style={{ backgroundColor: C.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 60, gap: 12 }}>
+    <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: C.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 60, gap: 12 }}>
       <BackBar /><T style={{ fontSize: 26, fontWeight: '800' }}>بياناتي الرسمية</T>
       <Muted>اكتب اسمك الثلاثي مثل إجازة السوق ورقم لوحة السيارة مثل السنوية. نستخدمها فقط لمطابقة وثائقك، وما تظهر لأحد.</Muted>
       {loading ? <ActivityIndicator color={C.accent} style={{ marginTop: 30 }} /> : rows.length === 0 ? (

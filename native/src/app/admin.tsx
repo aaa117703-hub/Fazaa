@@ -107,7 +107,7 @@ export default function Admin() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 14, paddingBottom: insets.bottom + 40, gap: 10, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingTop: insets.top + 14, paddingBottom: insets.bottom + 40, gap: 10, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
         <BackBar />
         <T style={{ fontSize: 26, fontWeight: '800' }}>لوحة الإدارة</T>
         <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>

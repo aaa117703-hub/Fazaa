@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -39,6 +39,7 @@ function Field({ icon, children }: { icon: IconName; children: React.ReactNode }
 
 export default function Login() {
   const insets = useSafeAreaInsets();
+  const scroll = useRef<ScrollView>(null);
   const [mode, setMode] = useState<'in' | 'up' | 'forgot'>('in');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,6 +50,9 @@ export default function Login() {
   const [showPass, setShowPass] = useState(false);
   const [acct, setAcct] = useState<'customer' | 'owner'>('customer');
   const [intro, setIntro] = useState(false);
+
+  // لما يفتح الكيبورد، ننزل الشاشة لأسفل حتى يبقى الحقل والزر فوقه
+  const toEnd = () => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 250);
 
   async function submit() {
     setErr(''); setInfo('');
@@ -85,16 +89,29 @@ export default function Login() {
   const title = mode === 'in' ? 'أهلاً بعودتك' : mode === 'up' ? 'حساب جديد' : 'نسيت كلمة المرور';
   const sub = mode === 'in' ? 'سجّل دخولك حتى تكمل.' : mode === 'up' ? 'أنشئ حسابك بدقيقة.' : 'اكتب إيميلك وراح نرسل لك رابط لتغيير كلمة المرور.';
   const bare = { ...input, flex: 1, backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 0 };
+  const tabOn = mode !== 'forgot';
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: C.bg }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, backgroundColor: C.bg }}>
       <AuthBg />
       <OwnerIntro visible={intro} onAccept={() => { setAcct('owner'); setIntro(false); }} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24, paddingHorizontal: 18 }}>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24, paddingHorizontal: 18 }}>
         <View style={{ gap: 14, maxWidth: 480, width: '100%', alignSelf: 'center' }}>
-          <View style={[glass, { gap: 12 }]}>
-            <AuthBrand />
-            <T style={{ fontSize: 28, fontWeight: '800', marginTop: 10 }}>{title}</T>
-            <Muted>{sub}</Muted>
+          <View style={{ alignItems: 'center', paddingBottom: 4 }}><AuthBrand /></View>
+          <View style={[glass, { gap: 14 }]}>
+            {tabOn && (
+              <View style={{ flexDirection: 'row-reverse', backgroundColor: 'rgba(37,42,47,0.85)', borderRadius: 99, padding: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' }}>
+                {([['in', 'تسجيل الدخول'], ['up', 'حساب جديد']] as const).map(([k, l]) => {
+                  const on = mode === k;
+                  return (
+                    <Pressable key={k} onPress={() => { setMode(k); setErr(''); setInfo(''); }} style={{ flex: 1, alignItems: 'center', paddingVertical: 11, borderRadius: 99, backgroundColor: on ? C.accent : 'transparent' }}>
+                      <T style={{ fontWeight: '800', color: on ? C.onAccent : C.muted }}>{l}</T>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+            <T style={{ fontSize: 24, fontWeight: '800', textAlign: 'center' }}>{title}</T>
+            <Muted style={{ textAlign: 'center' }}>{sub}</Muted>
             {mode === 'up' && (
               <View style={{ gap: 8 }}>
                 <Muted>نوع الحساب</Muted>
@@ -111,20 +128,18 @@ export default function Login() {
                 </View>
               </View>
             )}
-            {mode === 'up' && <Field icon="profile"><TextInput value={name} onChangeText={setName} placeholder="الاسم الثلاثي" placeholderTextColor={C.muted} style={bare} /></Field>}
-            <Field icon="mail"><TextInput value={email} onChangeText={setEmail} placeholder="الإيميل" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" autoComplete="email" style={[bare, { writingDirection: 'ltr' }]} /></Field>
+            {mode === 'up' && <Field icon="profile"><TextInput value={name} onChangeText={setName} onFocus={toEnd} placeholder="الاسم الثلاثي" placeholderTextColor={C.muted} style={bare} /></Field>}
+            <Field icon="mail"><TextInput value={email} onChangeText={setEmail} onFocus={toEnd} placeholder="الإيميل" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" autoComplete="email" style={[bare, { writingDirection: 'ltr' }]} /></Field>
             {mode !== 'forgot' && (
               <Field icon="lock">
-                <TextInput value={pass} onChangeText={setPass} placeholder="كلمة المرور (8 أحرف أو أكثر)" placeholderTextColor={C.muted} secureTextEntry={!showPass} autoCapitalize="none" style={bare} />
+                <TextInput value={pass} onChangeText={setPass} onFocus={toEnd} placeholder="كلمة المرور (8 أحرف أو أكثر)" placeholderTextColor={C.muted} secureTextEntry={!showPass} autoCapitalize="none" style={bare} />
                 <Pressable onPress={() => setShowPass((v) => !v)} hitSlop={8}><Icon name={showPass ? 'eyeoff' : 'eye'} size={20} /></Pressable>
               </Field>
             )}
-            {mode === 'in' && <Pressable onPress={() => { setMode('forgot'); setErr(''); setInfo(''); }}><T style={{ color: C.accent, fontWeight: '700' }}>نسيت كلمة المرور؟</T></Pressable>}
-            {!!err && <T style={{ color: C.danger }}>{err}</T>}
-            {!!info && <T style={{ color: C.ok }}>{info}</T>}
+            {mode === 'in' && <Pressable onPress={() => { setMode('forgot'); setErr(''); setInfo(''); }}><T style={{ color: C.accent, fontWeight: '700', textAlign: 'center' }}>نسيت كلمة المرور؟</T></Pressable>}
+            {!!err && <T style={{ color: C.danger, textAlign: 'center' }}>{err}</T>}
+            {!!info && <T style={{ color: C.ok, textAlign: 'center' }}>{info}</T>}
             {busy ? <ActivityIndicator color={C.accent} /> : <Btn label={mode === 'in' ? 'دخول' : mode === 'forgot' ? 'أرسل الرابط' : 'إنشاء الحساب'} onPress={submit} style={{ minHeight: 54 }} />}
-            {mode === 'in' && <Pressable onPress={() => { setMode('up'); setErr(''); }}><T style={{ textAlign: 'center', color: C.muted }}>ما عندك حساب؟ <T style={{ color: C.accent, fontWeight: '800' }}>أنشئ حساب</T></T></Pressable>}
-            {mode === 'up' && <Pressable onPress={() => { setMode('in'); setErr(''); }}><T style={{ textAlign: 'center', color: C.muted }}>عندك حساب؟ <T style={{ color: C.accent, fontWeight: '800' }}>سجّل دخول</T></T></Pressable>}
             {mode === 'forgot' && <Pressable onPress={() => { setMode('in'); setErr(''); setInfo(''); }}><T style={{ color: C.accent, fontWeight: '700', textAlign: 'center' }}>رجوع للدخول</T></Pressable>}
           </View>
           <Muted style={{ textAlign: 'center', fontSize: 12 }}>رقمك يظهر فقط للسائق اللي يقبل طلبك. بالتسجيل أنت توافق على الشروط وسياسة الخصوصية (من «حسابي»).</Muted>

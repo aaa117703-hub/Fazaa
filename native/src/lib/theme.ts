@@ -21,9 +21,9 @@ const DARK = {
 };
 
 const LIGHT: typeof DARK = {
-  bg: '#F4F5F7',
-  surface: '#FFFFFF',
-  surface2: '#EDEFF2',
+  bg: '#EEF0F3',
+  surface: '#F7F8FA',
+  surface2: '#E6E9EE',
   bar: '#FFFFFF',
   line: '#D5DAE0',
   text: '#14171A',
