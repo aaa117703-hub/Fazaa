@@ -1,7 +1,9 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import React from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Updates from 'expo-updates';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackBar } from '@/components/back-bar';
@@ -24,6 +26,8 @@ export default function SettingsAbout() {
       </Card>
       <Card style={{ gap: 8 }}>
         {admin && <Btn label="لوحة الإدارة" onPress={() => router.push('/admin')} />}
+        <Btn kind="secondary" label="مسح الكاش" onPress={async () => { try { await AsyncStorage.removeItem('sanad_cranes_cache'); Alert.alert('تم', 'تم مسح الكاش المؤقت.'); } catch { Alert.alert('خطأ', 'ما قدرنا نمسح الكاش، جرّب مرة ثانية.'); } }} />
+        <Btn kind="secondary" label="تحديث التطبيق" onPress={async () => { try { await Updates.reloadAsync(); } catch { Alert.alert('تحديث', 'التطبيق محدّث أو التحديث ما يتوفر الحين.'); } }} />
         <Btn kind="secondary" label="دليل «سيارتي تعطلت»" onPress={() => router.push('/guide')} />
         <Btn kind="secondary" label="الإحصائيات" onPress={() => router.push('/stats')} />
         <Btn kind="secondary" label="سياسة الخصوصية" onPress={() => router.push('/legal?k=privacy')} />

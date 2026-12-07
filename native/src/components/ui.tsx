@@ -5,7 +5,7 @@ import { tr } from '@/lib/i18n';
 import { btnScale, fontScale, usePrefs } from '@/lib/prefs';
 import { evt } from '@/lib/debuglog';
 import { tap } from '@/lib/safe';
-import { C, R, fontFor } from '@/lib/theme';
+import { C, lazyStyles, R, fontFor } from '@/lib/theme';
 
 // تخطيط عربي ثابت (من اليمين لليسار) بغضّ النظر عن لغة الجهاز.
 export const rtl = StyleSheet.create({
@@ -78,7 +78,7 @@ export function Btn({ label, onPress, kind = 'primary', disabled, style, textSty
   );
 }
 
-const s = StyleSheet.create({
+const s = lazyStyles(() => ({
   card: { backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: 14 },
   btn: { borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-});
+}));

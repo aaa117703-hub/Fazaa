@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
-import { C } from '@/lib/theme';
+import { C, lazyStyles } from '@/lib/theme';
 
 /** true إذا الإصدار a أقل من b (مثال: 1.0.2 أقل من 1.1.0) */
 export function versionLower(a: string, b: string): boolean {
@@ -52,9 +52,9 @@ export function VersionGate() {
   );
 }
 
-const s = StyleSheet.create({
+const s = lazyStyles(() => ({
   back: { flex: 1, backgroundColor: 'rgba(6,8,10,0.85)', alignItems: 'center', justifyContent: 'center', padding: 18 },
   card: { width: '100%', maxWidth: 400, borderRadius: 24, padding: 20, gap: 12, backgroundColor: C.surface, borderWidth: 1, borderColor: 'rgba(255,201,60,0.35)' },
   h: { color: C.text, fontSize: 20, fontWeight: '800', textAlign: 'right' },
   p: { color: C.muted, fontSize: 15, lineHeight: 24, textAlign: 'right' },
-});
+}));

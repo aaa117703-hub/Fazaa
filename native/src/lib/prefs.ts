@@ -5,10 +5,10 @@ import { useSyncExternalStore } from 'react';
 export const FONT_STEPS: [number, string][] = [[0.88, 'صغير'], [1, 'عادي'], [1.14, 'كبير'], [1.3, 'كبير جداً'], [1.5, 'ضخم']];
 export const BTN_STEPS: [number, string][] = [[0.9, 'صغير'], [1, 'عادي'], [1.15, 'كبير'], [1.3, 'كبير جداً']];
 export type Lang = 'ar' | 'en' | 'ckb';
-export type Prefs = { fontStep: number; btnStep: number; lang: Lang; reduceMotion: boolean; onboarded: boolean; loaded: boolean };
+export type Prefs = { fontStep: number; btnStep: number; lang: Lang; reduceMotion: boolean; onboarded: boolean; loaded: boolean; theme: 'auto' | 'dark' | 'light'; showAvailOnly: boolean; hideTrial: boolean; notifyOn: boolean };
 
 const KEY = 'sanad_prefs_v1';
-let state: Prefs = { fontStep: 1, btnStep: 1, lang: 'ar', reduceMotion: false, onboarded: false, loaded: false };
+let state: Prefs = { fontStep: 1, btnStep: 1, lang: 'ar', reduceMotion: false, onboarded: false, loaded: false, theme: 'dark', showAvailOnly: false, hideTrial: false, notifyOn: true };
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 

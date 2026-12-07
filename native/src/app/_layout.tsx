@@ -3,7 +3,7 @@ import { wasAsked } from '@/lib/permissions';
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, useFonts } from '@expo-google-fonts/cairo';
-import { I18nManager, View } from 'react-native';
+import { Appearance, I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DebugConsole } from '@/components/debug-console';
@@ -16,7 +16,7 @@ import { VersionGate } from '@/components/version-gate';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { evt, installDebug, notify, touchStat } from '@/lib/debuglog';
 import { usePrefs } from '@/lib/prefs';
-import { C } from '@/lib/theme';
+import { applyTheme, C } from '@/lib/theme';
 
 // نثبّت اتجاه التخطيط ونرسم RTL يدوياً حتى يكون السلوك واحداً على كل الأجهزة.
 I18nManager.allowRTL(false);
@@ -31,6 +31,9 @@ function Shell() {
   const [splash, setSplash] = useState(true);
   const path = usePathname();
   const prefs = usePrefs();
+  // الوضع الداكن/الفاتح: نطبّق الألوان قبل الرسم، والمفتاح يعيد رسم الشاشات بالألوان الجديدة (المسار الحالي يبقى)
+  const resolvedTheme: 'dark' | 'light' = prefs.theme === 'auto' ? (Appearance.getColorScheme() === 'light' ? 'light' : 'dark') : prefs.theme;
+  applyTheme(resolvedTheme);
   // أول تشغيل: اختيار اللغة ثم تسجيل الدخول
   useEffect(() => {
     if (!splash && prefs.loaded && !prefs.onboarded && path !== '/onboarding') router.push('/onboarding');
@@ -44,12 +47,13 @@ function Shell() {
   useEffect(() => { evt('auth ready =', ready); }, [ready]);
   return (
     <View
+      key={resolvedTheme}
       style={{ flex: 1 }}
       onTouchStart={(e) => {
         touchStat.n += 1; touchStat.x = Math.round(e.nativeEvent.pageX); touchStat.y = Math.round(e.nativeEvent.pageY);
         notify();
       }}>
-      <StatusBar style="light" />
+      <StatusBar style={resolvedTheme === 'light' ? 'dark' : 'light'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="login" options={{ presentation: 'modal' }} />

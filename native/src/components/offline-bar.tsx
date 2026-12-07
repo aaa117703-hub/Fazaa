@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOffline } from '@/lib/net';
-import { C } from '@/lib/theme';
+import { C, lazyStyles } from '@/lib/theme';
 
 /** شريط صغير فوق كل الشاشات لما ما في اتصال: يعرف المستخدم إن البيانات المعروضة ممكن تكون قديمة. */
 export function OfflineBar() {
@@ -16,7 +16,7 @@ export function OfflineBar() {
   );
 }
 
-const s = StyleSheet.create({
+const s = lazyStyles(() => ({
   bar: { position: 'absolute', left: 0, right: 0, zIndex: 999, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: C.warn },
   t: { color: '#1B1E21', fontSize: 12.5, fontWeight: '700', textAlign: 'center' },
-});
+}));

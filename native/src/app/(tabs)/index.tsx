@@ -1,3 +1,4 @@
+import { getPrefs, usePrefs } from '@/lib/prefs';
 import { OwnerFeed } from '@/components/owner-feed';
 import { useIsOwner } from '@/lib/owner';
 import { SkeletonList } from '@/components/skeleton';
@@ -34,7 +35,8 @@ export default function Home() {
   const [cranes, setCranes] = useState<Crane[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(false);
-  const [onlyFree, setOnlyFree] = useState(false);
+  const prefsNow = usePrefs();
+  const [onlyFree, setOnlyFree] = useState(() => getPrefs().showAvailOnly);
   const [type, setType] = useState('');
   const [gov, setGov] = useState('');
   const [hasReq, setHasReq] = useState(false);
@@ -90,12 +92,13 @@ export default function Home() {
   const list = useMemo(() => {
     const me = pos ?? BAGHDAD;
     let a = cranes.filter((c) => !blocks[c.id]).map((c) => ({ c, d: distKm(me, c) }));
+    if (prefsNow.hideTrial) a = a.filter((x) => !x.c.is_demo);
     if (onlyFree) a = a.filter((x) => x.c.status === 'available');
     if (type) a = a.filter((x) => x.c.type === type);
     if (gov) a = a.filter((x) => x.c.governorate === gov);
     a.sort((x, y) => ((x.c.status === 'available' ? 0 : 1) - (y.c.status === 'available' ? 0 : 1)) || x.d - y.d);
     return a;
-  }, [cranes, pos, onlyFree, type, gov, blocks]);
+  }, [cranes, pos, onlyFree, type, gov, blocks, prefsNow.hideTrial]);
 
   const go = () => router.push('/login');
   const call = (c: Crane, how: 'tel' | 'wa') => contact(c, how, src === 'default' ? null : pos, !!session, go);

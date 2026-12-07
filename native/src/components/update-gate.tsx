@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { HookLoader } from '@/components/logo-mark';
-import { C, R } from '@/lib/theme';
+import { C, lazyStyles, R } from '@/lib/theme';
 
 const TIPS = [
   'إذا تعطلت سيارتك شغّل إشارات الطوارئ (الفلاشر) فوراً.',
@@ -114,7 +114,7 @@ export function UpdateGate() {
   );
 }
 
-const s = StyleSheet.create({
+const s = lazyStyles(() => ({
   back: { flex: 1, backgroundColor: 'rgba(6,8,10,0.78)', alignItems: 'center', justifyContent: 'center', padding: 18 },
   card: { width: '100%', maxWidth: 400, borderRadius: 24, padding: 20, backgroundColor: C.surface, borderWidth: 1, borderColor: 'rgba(255,201,60,0.35)' },
   badge: { alignSelf: 'flex-end', paddingHorizontal: 12, paddingVertical: 4, borderRadius: R.pill, backgroundColor: 'rgba(255,201,60,0.16)' },
@@ -141,4 +141,4 @@ const s = StyleSheet.create({
   bar: { width: '100%', height: 10, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.09)', overflow: 'hidden', marginTop: 8 },
   fill: { height: '100%', borderRadius: 9, backgroundColor: C.accent },
   msg: { color: C.muted, fontSize: 13.5, marginTop: 10 },
-});
+}));

@@ -53,7 +53,7 @@ export default function Settings() {
 
       <Group title="العرض">
         <Row label="حجم الخط والأزرار" value={`${FONT_STEPS[p.fontStep]?.[1] ?? 'عادي'} · ${BTN_STEPS[p.btnStep]?.[1] ?? 'عادي'}`} onPress={() => router.push('/settings-size' as never)} />
-        <Row label="اللغة والحركة" value={LANG_NAME[p.lang]} onPress={() => router.push('/settings-general' as never)} />
+        <Row label="اللغة والمظهر" value={LANG_NAME[p.lang]} onPress={() => router.push('/settings-general' as never)} />
       </Group>
 
       <Group title="الجهاز">

@@ -8,7 +8,7 @@ import { T } from '@/components/ui';
 import { evt } from '@/lib/debuglog';
 import { useAttentionCount } from '@/lib/orders';
 import { tap } from '@/lib/safe';
-import { C } from '@/lib/theme';
+import { C, lazyStyles } from '@/lib/theme';
 
 const META: Record<string, { label: string; icon: TabIconName }> = {
   index: { label: 'الرئيسية', icon: 'home' },
@@ -85,16 +85,16 @@ export function TabBar(props: any) {
   );
 }
 
-const s = StyleSheet.create({
+const s = lazyStyles(() => ({
   // داخل التدفق (مو absolute) حتى تكون اللمسات داخل حدود الأب بالكامل على iOS
   wrap: { paddingHorizontal: 12, paddingTop: 10, alignItems: 'center', backgroundColor: C.bg },
   bar: {
-    flexDirection: 'row-reverse', width: '100%', maxWidth: 560, height: 64, borderRadius: 24, backgroundColor: 'rgba(28,32,36,0.98)',
+    flexDirection: 'row-reverse', width: '100%', maxWidth: 560, height: 64, borderRadius: 24, backgroundColor: C.bar,
     borderWidth: 1, borderColor: C.line, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 12,
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   itemInner: { alignItems: 'center', justifyContent: 'center', gap: 3 },
   label: { fontSize: 11 },
-  badge: { position: 'absolute', top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'rgba(28,32,36,0.98)' },
+  badge: { position: 'absolute', top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.bar },
   badgeTxt: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: 13 },
-});
+}));

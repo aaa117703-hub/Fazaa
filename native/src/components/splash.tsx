@@ -4,7 +4,7 @@ import Svg, { Rect } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 
 import { Diamond, Hook } from '@/components/logo-mark';
-import { C, fontFor } from '@/lib/theme';
+import { C, lazyStyles, fontFor } from '@/lib/theme';
 
 // افتتاحية سند جايك، قصة الخدمة بثلاث ثوانٍ:
 // موقعك (الألماسة) ينبض → الخطاف ينزل على سلسلة ويتأرجح → يلتقطك بضربة (اهتزاز + موجة)
@@ -180,6 +180,6 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
   );
 }
 
-const s = StyleSheet.create({
+const s = lazyStyles(() => ({
   root: { alignItems: 'center', justifyContent: 'center', zIndex: 100, backgroundColor: C.bg },
-});
+}));
