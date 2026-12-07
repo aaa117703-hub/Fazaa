@@ -85,7 +85,7 @@ export function TabBar(props: any) {
   );
 }
 
-const s = lazyStyles(() => ({
+const s = lazyStyles(() => StyleSheet.create({
   // داخل التدفق (مو absolute) حتى تكون اللمسات داخل حدود الأب بالكامل على iOS
   wrap: { paddingHorizontal: 12, paddingTop: 10, alignItems: 'center', backgroundColor: C.bg },
   bar: {

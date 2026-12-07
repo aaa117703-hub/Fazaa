@@ -114,7 +114,7 @@ export function UpdateGate() {
   );
 }
 
-const s = lazyStyles(() => ({
+const s = lazyStyles(() => StyleSheet.create({
   back: { flex: 1, backgroundColor: 'rgba(6,8,10,0.78)', alignItems: 'center', justifyContent: 'center', padding: 18 },
   card: { width: '100%', maxWidth: 400, borderRadius: 24, padding: 20, backgroundColor: C.surface, borderWidth: 1, borderColor: 'rgba(255,201,60,0.35)' },
   badge: { alignSelf: 'flex-end', paddingHorizontal: 12, paddingVertical: 4, borderRadius: R.pill, backgroundColor: 'rgba(255,201,60,0.16)' },

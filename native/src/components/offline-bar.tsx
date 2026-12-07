@@ -16,7 +16,7 @@ export function OfflineBar() {
   );
 }
 
-const s = lazyStyles(() => ({
+const s = lazyStyles(() => StyleSheet.create({
   bar: { position: 'absolute', left: 0, right: 0, zIndex: 999, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: C.warn },
   t: { color: '#1B1E21', fontSize: 12.5, fontWeight: '700', textAlign: 'center' },
 }));

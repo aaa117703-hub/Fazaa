@@ -78,7 +78,7 @@ export function Btn({ label, onPress, kind = 'primary', disabled, style, textSty
   );
 }
 
-const s = lazyStyles(() => ({
+const s = lazyStyles(() => StyleSheet.create({
   card: { backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: 14 },
   btn: { borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
 }));

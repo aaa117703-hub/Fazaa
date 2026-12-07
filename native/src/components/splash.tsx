@@ -180,6 +180,6 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
   );
 }
 
-const s = lazyStyles(() => ({
+const s = lazyStyles(() => StyleSheet.create({
   root: { alignItems: 'center', justifyContent: 'center', zIndex: 100, backgroundColor: C.bg },
 }));

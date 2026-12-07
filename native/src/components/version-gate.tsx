@@ -52,7 +52,7 @@ export function VersionGate() {
   );
 }
 
-const s = lazyStyles(() => ({
+const s = lazyStyles(() => StyleSheet.create({
   back: { flex: 1, backgroundColor: 'rgba(6,8,10,0.85)', alignItems: 'center', justifyContent: 'center', padding: 18 },
   card: { width: '100%', maxWidth: 400, borderRadius: 24, padding: 20, gap: 12, backgroundColor: C.surface, borderWidth: 1, borderColor: 'rgba(255,201,60,0.35)' },
   h: { color: C.text, fontSize: 20, fontWeight: '800', textAlign: 'right' },

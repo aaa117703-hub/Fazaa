@@ -47,10 +47,10 @@ export function applyTheme(mode: 'dark' | 'light') {
   Object.assign(C, mode === 'light' ? LIGHT : DARK);
 }
 
-// أنماط StyleSheet تقرأ الألوان من C عند كل وصول، فتتبدّل مع الوضع بدون إعادة تحميل التطبيق
-export function lazyStyles<T extends Record<string, unknown>>(make: () => T): T {
+// أنماط StyleSheet تُعاد حسابها عند كل وصول، فتقرأ الألوان الحالية من C بدون إعادة تحميل التطبيق
+export function lazyStyles<T extends object>(make: () => T): T {
   return new Proxy({} as T, {
-    get: (_t, k) => (StyleSheet.create(make() as never) as Record<string, unknown>)[k as string],
+    get: (_t, k) => (make() as Record<string | symbol, unknown>)[k],
   });
 }
 
