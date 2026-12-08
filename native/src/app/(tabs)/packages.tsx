@@ -1,5 +1,6 @@
 import { Icon, type IconName } from '@/components/icon';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Easing } from 'react-native';
 import { useFocusEffect, router } from 'expo-router';
 import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +14,28 @@ import { supabase } from '@/lib/supabase';
 import { C } from '@/lib/theme';
 
 const PRIO = ['عادية', 'أعلى قليلاً', 'عالية', 'الأعلى'];
+
+// ألوان الأسماء تكون واضحة على الخلفية الفاتحة (الألوان الفاتحة للداكن تبين باهتة)
+const LIGHT_INK: Record<string, string> = { bronze: '#5E6670', silver: '#3E444C', gold: '#A87700', diamond: '#1F6FCC' };
+const inkFor = (id: string, color: string) => (C.bg === '#14171A' ? color : LIGHT_INK[id] ?? color);
+
+// صف ميزة مميز: خلفية متحركة بحواف هلالية وعلامة صح خضراء
+function ShineRow({ children }: { children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      Animated.timing(v, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [v]);
+  return (
+    <Animated.View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: v.interpolate({ inputRange: [0, 1], outputRange: ['rgba(61,214,140,0.10)', 'rgba(61,214,140,0.30)'] }) }}>
+      {children}
+    </Animated.View>
+  );
+}
 
 export default function Membership() {
   const insets = useSafeAreaInsets();
@@ -42,7 +65,7 @@ export default function Membership() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={[rtl.row, { gap: 8 }]}>
-                    <T style={{ fontSize: 20, fontWeight: '800', color: p.color }}>{p.name}</T>
+                    <T style={{ fontSize: 20, fontWeight: '800', color: inkFor(p.id, p.color) }}>{p.name}</T>
                     {current && <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: C.accent }}><T style={{ color: C.onAccent, fontSize: 11, fontWeight: '800' }}>عضويتك</T></View>}
                   </View>
                   <Muted style={{ fontSize: 12.5 }}>{p.tag}</Muted>
@@ -50,12 +73,15 @@ export default function Membership() {
                 {/* آبل: ما نعرض أسعار داخل تطبيق iOS */}
                 <T style={{ fontSize: 18, fontWeight: '800', color: C.accent }}>{ios ? (p.price ? '' : 'مجاناً') : p.price ? p.price.toLocaleString('en-US') + ' د.ع/شهر' : 'مجاناً'}</T>
               </View>
-              {p.features.map((f) => (
-                <View key={f} style={[rtl.row, { gap: 8 }]}>
-                  <Icon name="check-circle" size={19} mono={C.ok} />
-                  <T style={{ flex: 1 }}>{f}</T>
-                </View>
-              ))}
+              {p.features.map((f) => {
+                const row = (
+                  <>
+                    <Icon name="check-circle" size={19} mono={C.ok} />
+                    <T style={{ flex: 1 }}>{f}</T>
+                  </>
+                );
+                return /طلبات مكتملة/.test(f) ? <ShineRow key={f}>{row}</ShineRow> : <View key={f} style={[rtl.row, { gap: 8 }]}>{row}</View>;
+              })}
               {mine ? (
                 <Btn label={current ? 'عضويتك الحالية' : p.price ? 'اطلب عبر واتساب' : 'المجانية'} kind={current || !p.price ? 'secondary' : 'primary'} disabled={current}
                   onPress={() => { supabase.from('subscription_requests').insert({ crane_id: mine.id, tier: p.id, period: 'monthly' }).then(() => {}, () => {}); supportWa('مرحباً، أريد الاشتراك بعضوية «' + p.name + '» بتطبيق سند جايك' + (mine.id ? ' (رقم الكرين: ' + mine.id + ')' : '')); }} />

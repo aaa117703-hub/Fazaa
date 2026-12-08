@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -50,6 +50,7 @@ export default function Login() {
   const [showPass, setShowPass] = useState(false);
   const [acct, setAcct] = useState<'customer' | 'owner'>('customer');
   const [intro, setIntro] = useState(false);
+  const [keep, setKeep] = useState(true);
 
   // لما يفتح الكيبورد، ننزل الشاشة لأسفل حتى يبقى الحقل والزر فوقه
   const toEnd = () => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 250);
@@ -136,10 +137,36 @@ export default function Login() {
                 <Pressable onPress={() => setShowPass((v) => !v)} hitSlop={8}><Icon name={showPass ? 'eyeoff' : 'eye'} size={20} /></Pressable>
               </Field>
             )}
-            {mode === 'in' && <Pressable onPress={() => { setMode('forgot'); setErr(''); setInfo(''); }}><T style={{ color: C.accent, fontWeight: '700', textAlign: 'center' }}>نسيت كلمة المرور؟</T></Pressable>}
+            {mode === 'in' && (
+              <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Pressable onPress={() => setKeep((v) => !v)} hitSlop={8} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }} accessibilityRole="checkbox" accessibilityState={{ checked: keep }}>
+                  <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: keep ? C.ok : 'rgba(255,255,255,0.25)', backgroundColor: keep ? C.ok : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                    {keep && <T style={{ color: '#fff', fontWeight: '800', fontSize: 13, lineHeight: 16 }}>✓</T>}
+                  </View>
+                  <T style={{ fontSize: 14 }}>تذكّرني</T>
+                </Pressable>
+                <Pressable onPress={() => { setMode('forgot'); setErr(''); setInfo(''); }}><T style={{ color: C.accent, fontWeight: '700' }}>نسيت كلمة المرور؟</T></Pressable>
+              </View>
+            )}
             {!!err && <T style={{ color: C.danger, textAlign: 'center' }}>{err}</T>}
             {!!info && <T style={{ color: C.ok, textAlign: 'center' }}>{info}</T>}
             {busy ? <ActivityIndicator color={C.accent} /> : <Btn label={mode === 'in' ? 'دخول' : mode === 'forgot' ? 'أرسل الرابط' : 'إنشاء الحساب'} onPress={submit} style={{ minHeight: 54 }} />}
+            {mode !== 'forgot' && (
+              <View style={{ gap: 12 }}>
+                <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10 }}>
+                  <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+                  <Muted style={{ fontSize: 12 }}>أو كمّل بـ</Muted>
+                  <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+                </View>
+                <View style={{ flexDirection: 'row-reverse', gap: 10 }}>
+                  {(['Google', 'Apple'] as const).map((n) => (
+                    <Pressable key={n} onPress={() => Alert.alert('قريباً', 'الدخول بحساب ' + n + ' بيتفعّل قريباً.')} style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 99, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(37,42,47,0.85)' }}>
+                      <T style={{ fontWeight: '800' }}>{n}</T>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            )}
             {mode === 'forgot' && <Pressable onPress={() => { setMode('in'); setErr(''); setInfo(''); }}><T style={{ color: C.accent, fontWeight: '700', textAlign: 'center' }}>رجوع للدخول</T></Pressable>}
           </View>
           <Muted style={{ textAlign: 'center', fontSize: 12 }}>رقمك يظهر فقط للسائق اللي يقبل طلبك. بالتسجيل أنت توافق على الشروط وسياسة الخصوصية (من «حسابي»).</Muted>

@@ -168,7 +168,7 @@ export default function Profile() {
     <Card style={{ gap: 12 }}>
       <T style={{ fontWeight: '800', fontSize: 17 }}>تعديل بياناتي</T>
       <View style={{ gap: 6 }}><Muted>الاسم الثلاثي</Muted><TextInput value={name} onChangeText={setName} style={inp} /></View>
-      <View style={{ gap: 6 }}><Muted>رقم الهاتف</Muted><TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={16} style={[inp, { writingDirection: 'ltr' }]} /></View>
+      <View style={{ gap: 6 }}><Muted>رقم الهاتف</Muted><TextInput value={phone} onChangeText={setPhone} keyboardType="number-pad" maxLength={16} style={[inp, { writingDirection: 'ltr' }]} /></View>
       <View style={{ gap: 6 }}><Muted>المحافظة</Muted><Select full label="المحافظة" value={gov} options={GOVS.map((g) => g.name)} onChange={setGov} allLabel="اختر المحافظة" /></View>
       <CarPicker data={CARS} makeLabel="شركة سيارتك" modelLabel="نوع السيارة" value={car} onChange={onCar} />
       <View style={{ gap: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: C.line, borderRadius: R.md, padding: 12 }}>

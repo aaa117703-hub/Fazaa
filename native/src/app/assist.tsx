@@ -1,3 +1,5 @@
+import Svg, { Circle, Path } from 'react-native-svg';
+import { useCameraLead } from '@/components/camera-lead';
 import * as ImagePicker from 'expo-image-picker';
 import { shrink } from '@/lib/image';
 import { Image } from 'expo-image';
@@ -24,6 +26,15 @@ function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress: ()
   );
 }
 
+function CameraGlyph() {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={C.accent} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H7l1.5-2h7L17 6h1.5A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z" />
+      <Circle cx="12" cy="12.5" r="3.6" />
+    </Svg>
+  );
+}
+
 export default function Assist() {
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
@@ -35,13 +46,14 @@ export default function Assist() {
   const [pic, setPic] = useState<{ uri: string; b64: string } | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const scroll = useRef<any>(null);
+  const camLead = useCameraLead();
 
   async function pick(cam: boolean) {
     try {
       const perm = cam ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) { Alert.alert(cam ? 'الكاميرا مغلقة' : 'الصور مغلقة', 'فعّل الوصول من إعدادات الجهاز.'); return; }
       const opt: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.8 };
-      const r = cam ? await ImagePicker.launchCameraAsync(opt) : await ImagePicker.launchImageLibraryAsync(opt);
+      const r = cam ? await camLead.run(() => ImagePicker.launchCameraAsync(opt)) : await ImagePicker.launchImageLibraryAsync(opt);
       if (r.canceled || !r.assets[0]) return;
       const small = await shrink(r.assets[0].uri, { width: 1024, quality: 0.6, base64: true });
       if (!small.base64) { setErr('تعذّر تجهيز الصورة. جرّب صورة ثانية.'); return; }
@@ -106,7 +118,7 @@ export default function Assist() {
           </View>
         )}
         <View style={[rtl.row, { gap: 8 }]}>
-          <Pressable onPress={photoMenu} accessibilityLabel="صوّر العطل" style={{ width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: R.md, backgroundColor: C.surface2, borderWidth: 1, borderColor: C.line }}><T style={{ fontSize: 22 }}>📷</T></Pressable>
+          <Pressable onPress={photoMenu} accessibilityLabel="صوّر العطل" style={{ width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: R.md, backgroundColor: C.surface2, borderWidth: 1, borderColor: C.line }}><CameraGlyph /></Pressable>
           <TextInput value={text} onChangeText={setText} maxLength={400} placeholder="شنو المشكلة؟" placeholderTextColor={C.muted} onSubmitEditing={() => send(text)} returnKeyType="send"
             style={{ flex: 1, fontFamily: 'Cairo_400Regular', backgroundColor: C.surface2, color: C.text, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, textAlign: 'right', borderWidth: 1, borderColor: C.line }} />
           <Btn label="إرسال" disabled={busy} onPress={() => send(text)} />
@@ -116,6 +128,7 @@ export default function Assist() {
           <Btn label="طوارئ SOS" kind="danger" small style={{ flex: 1 }} onPress={() => router.push('/sos')} />
         </View>
       </View>
+      {camLead.node}
     </KeyboardAvoidingView>
   );
 }

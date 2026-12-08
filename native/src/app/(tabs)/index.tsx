@@ -27,6 +27,15 @@ import { C, R } from '@/lib/theme';
 type Pos = { latitude: number; longitude: number };
 const BAGHDAD: Pos = { latitude: 33.3152, longitude: 44.3661 };
 
+const KIT_FILTERS: [string, string][] = [['all', 'الكل'], ['tow', 'سحب'], ['battery', 'بطارية'], ['tire', 'إطار'], ['fuel', 'وقود'], ['locked', 'مفتاح مقفل']];
+const KITS: { id: string; cat: string; title: string; desc: string }[] = [
+  { id: 'k1', cat: 'tow', title: 'سحب السيارة', desc: 'سطحة أو هيدروليك لأي سيارة على الطريق.' },
+  { id: 'k2', cat: 'battery', title: 'بطارية فارغة', desc: 'شحن أو تبديل البطارية بمكانك.' },
+  { id: 'k3', cat: 'tire', title: 'بنشر أو إطار', desc: 'تغيير الإطار أو تصليح البنشر.' },
+  { id: 'k4', cat: 'fuel', title: 'خلص البنزين', desc: 'توصيل وقود لحد ما توصل المحطة.' },
+  { id: 'k5', cat: 'locked', title: 'مفتاح مقفل', desc: 'فتح السيارة المقفلة بأمان.' },
+];
+
 export default function Home() {
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
@@ -111,6 +120,7 @@ export default function Home() {
     Share.share({ message: 'موقعي: https://maps.google.com/?q=' + pos.latitude.toFixed(6) + ',' + pos.longitude.toFixed(6) + '\n(من تطبيق سند جايك)' }).catch(() => {});
   };
 
+  const [kitFilter, setKitFilter] = useState<string>('all');
   const header = (
     <View style={{ gap: 12 }}>
       <View style={[rtl.row, { gap: 8 }]}>
@@ -124,6 +134,28 @@ export default function Home() {
         <Btn label="مساعد ذكي" small onPress={() => router.push('/assist')} />
         <Btn label="حدّد موقعي" kind="secondary" small onPress={useGps} />
         <Select label="اختر محافظتك" value="" allLabel="اختر يدوياً" options={GOVS.map((g) => g.name)} onChange={chooseGov} />
+      </View>
+      <View style={{ gap: 10 }}>
+        <T style={{ fontSize: 18, fontWeight: '800' }}>خدماتنا</T>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>
+          {KIT_FILTERS.map(([k, l]) => {
+            const on = kitFilter === k;
+            return (
+              <Pressable key={k} onPress={() => setKitFilter(k)} style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 99, borderWidth: 1, borderColor: on ? C.accent : C.line, backgroundColor: on ? C.accent : C.surface2 }}>
+                <T style={{ fontWeight: '700', fontSize: 13, color: on ? C.onAccent : C.text }}>{l}</T>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, flexDirection: 'row-reverse' }}>
+          {KITS.filter((x) => kitFilter === 'all' || x.cat === kitFilter).map((x) => (
+            <Pressable key={x.id} onPress={() => router.push('/request')} accessibilityRole="button" style={{ width: 200, gap: 6, padding: 14, borderRadius: 22, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
+              <T style={{ fontWeight: '800', fontSize: 16 }}>{x.title}</T>
+              <Muted style={{ fontSize: 12.5, lineHeight: 19 }}>{x.desc}</Muted>
+              <T style={{ color: C.accent, fontWeight: '800', fontSize: 13, marginTop: 4 }}>اطلب الحين</T>
+            </Pressable>
+          ))}
+        </ScrollView>
       </View>
 
       {hasReq && !!session && <Btn label="طلبك الحالي — اضغط للتفاصيل" kind="secondary" onPress={() => router.push('/request')} />}

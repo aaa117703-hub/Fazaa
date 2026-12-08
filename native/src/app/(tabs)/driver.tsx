@@ -318,7 +318,7 @@ export default function Driver() {
     <>
       <CancelSheet visible={!!cancelId} title="ليش تلغي الطلب؟" reasons={CRANE_REASONS} onClose={() => setCancelId(null)} onConfirm={cancelJob} />
       <Muted>{crane.name} · {crane.type}{crane.governorate ? ' · ' + crane.governorate : ''}{crane.verified ? ' · موثق ✓' : ''}</Muted>
-      <Btn label="المساعد الذكي" kind="secondary" onPress={() => router.push('/assist')} />
+      <Btn label="المساعد الذكي" onPress={() => router.push('/assist')} style={{ backgroundColor: C.ok }} />
       {!crane.listed && <Card style={{ backgroundColor: 'rgba(255,201,60,0.12)', borderColor: 'rgba(255,201,60,0.4)' }}><T style={{ color: C.warn }}>تسجيلك قيد مراجعة الإدارة. ما يظهر للزبائن لين تتم الموافقة.</T></Card>}
 
       {!welcomed && (() => {
@@ -478,25 +478,6 @@ export default function Driver() {
                 <T style={{ fontSize: 13, lineHeight: 21 }}>{chk.message}</T>
               </View>
             )}
-            {!crane.verified && done === 4 && <Btn small kind="secondary" label={scanning ? 'جاري الفحص…' : 'افحص وثائقي الحين'} onPress={() => scan()} />}
-            <View style={{ gap: 8, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
-              <T style={{ fontWeight: '700' }}>الوثائق ({done}/4)</T>
-              {GROUPS.map(([title, slots]) => (
-                <View key={title} style={{ gap: 6 }}>
-                  <T style={{ fontWeight: '700', color: C.accent }}>{title}</T>
-                  {slots.map(([k, l]) => {
-                    const mine = docs.find((x) => x.kind === k); const st = mine ? DST[mine.status] : null;
-                    return (
-                      <View key={k} style={[rtl.row, { gap: 8, backgroundColor: C.surface2, borderRadius: R.sm, padding: 10 }]}>
-                        <View style={{ flex: 1 }}><T style={{ fontWeight: '700' }}>{l}</T>{mine?.status === 'rejected' && !!mine.note && <Muted>السبب: {mine.note}</Muted>}</View>
-                        {st ? <T style={{ color: st[0], fontWeight: '800', fontSize: 13 }}>{st[1]}</T> : <Muted>ما انرفع</Muted>}
-                        {(!mine || mine.status === 'rejected') && <Btn small kind="secondary" label="رفع" onPress={() => pickDoc(k)} />}
-                      </View>
-                    );
-                  })}
-                </View>
-              ))}
-            </View>
           </Card>
         );
       })()}
@@ -585,7 +566,7 @@ function RegForm({ crane, adding, phone, uid, onDone, onCancel }: { crane: Crane
         <View style={{ gap: 6 }}><Muted>اسم الكرين الظاهر للزبائن</Muted><TextInput value={name} onChangeText={setName} maxLength={40} placeholder="مثال: كرين أبو علي" placeholderTextColor={C.muted} style={inp} /></View>
         <View style={{ gap: 6 }}><Muted>نوع الخدمة</Muted><Select full label="نوع الخدمة" value={type} options={TYPES} onChange={setType} /></View>
         <View style={{ gap: 6 }}><Muted>المحافظة اللي تشتغل بيها</Muted><Select full label="المحافظة" value={gov} options={GOVS.map((g) => g.name)} onChange={setGov} allLabel="اختر المحافظة" /></View>
-        <View style={{ gap: 6 }}><Muted>رقم الاتصال للزبائن</Muted><TextInput value={ph} onChangeText={setPh} keyboardType="phone-pad" maxLength={16} placeholder="07xxxxxxxxx" placeholderTextColor={C.muted} style={[inp, { writingDirection: 'ltr' }]} /><Muted style={{ fontSize: 12 }}>يظهر فقط للزبائن المسجّلين.</Muted></View>
+        <View style={{ gap: 6 }}><Muted>رقم الاتصال للزبائن</Muted><TextInput value={ph} onChangeText={setPh} keyboardType="number-pad" maxLength={16} placeholder="07xxxxxxxxx" placeholderTextColor={C.muted} style={[inp, { writingDirection: 'ltr' }]} /><Muted style={{ fontSize: 12 }}>يظهر فقط للزبائن المسجّلين.</Muted></View>
         {!crane && (
           <>
             <Card style={{ backgroundColor: 'rgba(255,201,60,0.12)', borderColor: 'rgba(255,201,60,0.35)' }}><T style={{ color: C.accent2 }}>أول 20 سائق: 3 أشهر مجاناً بدون أي التزام.</T></Card>

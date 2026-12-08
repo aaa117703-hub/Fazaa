@@ -49,6 +49,7 @@ export default function Settings() {
       <Group title="الحساب">
         <Row label="حسابي" onPress={() => router.navigate('/profile')} />
         <Row label="نوع الحساب" value={acct.type === 'owner' ? 'صاحب كرين' : 'زبون'} onPress={() => router.push('/settings-account' as never)} />
+        <Row label="الوثائق الرسمية" onPress={() => router.push('/documents' as never)} />
       </Group>
 
       <Group title="العرض">
