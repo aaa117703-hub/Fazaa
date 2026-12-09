@@ -80,7 +80,7 @@ export default function Membership() {
                     <T style={{ flex: 1 }}>{f}</T>
                   </>
                 );
-                return /طلبات مكتملة/.test(f) ? <ShineRow key={f}>{row}</ShineRow> : <View key={f} style={[rtl.row, { gap: 8 }]}>{row}</View>;
+                return <ShineRow key={f}>{row}</ShineRow>;
               })}
               {mine ? (
                 <Btn label={current ? 'عضويتك الحالية' : p.price ? 'اطلب عبر واتساب' : 'المجانية'} kind={current || !p.price ? 'secondary' : 'primary'} disabled={current}

@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -83,6 +83,22 @@ export default function Documents() {
     } catch { Alert.alert('تعذّر الرفع', 'جرّب صورة ثانية أو أعد المحاولة.'); }
   }
 
+  function removeCrane() {
+    if (!craneId) return;
+    Alert.alert('حذف تسجيلك كسائق؟', 'راح يختفي كرينك من القائمة والخريطة.', [
+      { text: 'إلغاء', style: 'cancel' },
+      {
+        text: 'نعم، احذف',
+        style: 'destructive',
+        onPress: async () => {
+          const { error } = await supabase.from('cranes').delete().eq('id', craneId);
+          if (error) Alert.alert('تعذّر الحذف', 'جرّب مرة ثانية.');
+          else { setCraneId(null); router.back(); }
+        },
+      },
+    ]);
+  }
+
   function chooseSource(kind: string) {
     Alert.alert('رفع الوثيقة', 'شلون تريد تضيفها؟', [
       { text: 'الكاميرا', onPress: () => pickDoc(kind, true) },
@@ -127,6 +143,7 @@ export default function Documents() {
             {!verified && done === 4 && <Btn label={scanning ? 'جاري الفحص…' : 'افحص وثائقي الحين'} kind="secondary" onPress={() => scan()} />}
           </Card>
         )}
+        {!!craneId && <Btn label="حذف تسجيلي كسائق" kind="danger" onPress={removeCrane} />}
       </ScrollView>
       {camLead.node}
     </View>

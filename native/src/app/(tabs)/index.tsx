@@ -125,13 +125,15 @@ export default function Home() {
     <View style={{ gap: 12 }}>
       <View style={[rtl.row, { gap: 8 }]}>
         <T style={{ fontSize: 26, fontWeight: '800', color: C.accent, flex: 1 }}>سند جايك</T>
+        <Pressable onPress={() => router.push('/assist')} accessibilityLabel="المساعد AQ" style={{ height: 42, paddingHorizontal: 14, borderRadius: 21, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
+          <T style={{ color: '#fff', fontWeight: '800' }}>AQ</T>
+        </Pressable>
         <Pressable onPress={() => router.push('/settings')} accessibilityLabel="الإعدادات" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface2, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="settings" size={24} />
         </Pressable>
       </View>
       <Muted>{src === 'gps' ? 'موقعك: من الجهاز' : src === 'manual' ? 'موقعك: يدوي (حسب المحافظة)' : 'موقعك غير محدد — اضغط «حدّد موقعي» أو «اختر يدوياً».'}</Muted>
       <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>
-        <Btn label="مساعد ذكي" small onPress={() => router.push('/assist')} />
         <Btn label="حدّد موقعي" kind="secondary" small onPress={useGps} />
         <Select label="اختر محافظتك" value="" allLabel="اختر يدوياً" options={GOVS.map((g) => g.name)} onChange={chooseGov} />
       </View>

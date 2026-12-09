@@ -318,7 +318,6 @@ export default function Driver() {
     <>
       <CancelSheet visible={!!cancelId} title="ليش تلغي الطلب؟" reasons={CRANE_REASONS} onClose={() => setCancelId(null)} onConfirm={cancelJob} />
       <Muted>{crane.name} · {crane.type}{crane.governorate ? ' · ' + crane.governorate : ''}{crane.verified ? ' · موثق ✓' : ''}</Muted>
-      <Btn label="المساعد الذكي" onPress={() => router.push('/assist')} style={{ backgroundColor: C.ok }} />
       {!crane.listed && <Card style={{ backgroundColor: 'rgba(255,201,60,0.12)', borderColor: 'rgba(255,201,60,0.4)' }}><T style={{ color: C.warn }}>تسجيلك قيد مراجعة الإدارة. ما يظهر للزبائن لين تتم الموافقة.</T></Card>}
 
       {!welcomed && (() => {
@@ -485,7 +484,6 @@ export default function Driver() {
       <Card style={[rtl.row, { gap: 8 }]}><View style={{ flex: 1 }}><Muted>عضويتك</Muted><T style={{ fontWeight: '800', fontSize: 17 }}>{pkg.name}</T></View><Btn small kind="ghost" label="العضوية" onPress={() => router.push('/packages')} /></Card>
 
       <Btn label="تعديل بياناتي" kind="secondary" onPress={() => setEditing(true)} />
-      <Btn label="حذف تسجيلي كسائق" kind="danger" onPress={remove} />
     </>,
   );
 }
