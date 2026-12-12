@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-// إطارات افتتاحية التطبيق (24 إطار بالثانية، 3.5 ثانية) مصدّرة من أنيميشن HTML بالحرف
+// إطارات الافتتاحية (24 إطار بالثانية، 4.5 ثانية) من أنيميشن الخطاف والموقع
 export const SPLASH_FRAMES: ImageSourcePropType[] = [
   require('../../assets/splash/f000.jpg'),
   require('../../assets/splash/f001.jpg'),
@@ -87,4 +87,28 @@ export const SPLASH_FRAMES: ImageSourcePropType[] = [
   require('../../assets/splash/f082.jpg'),
   require('../../assets/splash/f083.jpg'),
   require('../../assets/splash/f084.jpg'),
+  require('../../assets/splash/f085.jpg'),
+  require('../../assets/splash/f086.jpg'),
+  require('../../assets/splash/f087.jpg'),
+  require('../../assets/splash/f088.jpg'),
+  require('../../assets/splash/f089.jpg'),
+  require('../../assets/splash/f090.jpg'),
+  require('../../assets/splash/f091.jpg'),
+  require('../../assets/splash/f092.jpg'),
+  require('../../assets/splash/f093.jpg'),
+  require('../../assets/splash/f094.jpg'),
+  require('../../assets/splash/f095.jpg'),
+  require('../../assets/splash/f096.jpg'),
+  require('../../assets/splash/f097.jpg'),
+  require('../../assets/splash/f098.jpg'),
+  require('../../assets/splash/f099.jpg'),
+  require('../../assets/splash/f100.jpg'),
+  require('../../assets/splash/f101.jpg'),
+  require('../../assets/splash/f102.jpg'),
+  require('../../assets/splash/f103.jpg'),
+  require('../../assets/splash/f104.jpg'),
+  require('../../assets/splash/f105.jpg'),
+  require('../../assets/splash/f106.jpg'),
+  require('../../assets/splash/f107.jpg'),
+  require('../../assets/splash/f108.jpg'),
 ];

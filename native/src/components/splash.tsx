@@ -3,7 +3,7 @@ import { Animated, Image, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { SPLASH_FRAMES } from '@/components/splash-frames';
 
-// افتتاحية 3.5 ثانية: إطارات مصدّرة بالحرف من أنيميشن الكرين (24 إطار بالثانية).
+// افتتاحية 4.5 ثانية: إطارات مصدّرة من أنيميشن الخطاف والموقع (24 إطار بالثانية).
 // الخلفية فحمية ثابتة. الإطار الأخير يبقى ظاهر لحد ما التطبيق يجهز.
 const BG = '#14171A';
 const FPS = 24;

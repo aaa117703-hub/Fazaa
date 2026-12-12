@@ -75,12 +75,27 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
     return () => { off = true; sub?.remove(); };
   }, [speedOn]);
 
+  // اتجاه الجهاز من البوصلة: يدوّر سهم موقعك على الخريطة
+  const [heading, setHeading] = useState(0);
+  useEffect(() => {
+    if (src !== 'gps') return;
+    let sub: Location.LocationSubscription | null = null, off = false;
+    (async () => {
+      try {
+        const p = await Location.requestForegroundPermissionsAsync();
+        if (p.status !== 'granted' || off) return;
+        sub = await Location.watchHeadingAsync((h) => setHeading(h.trueHeading >= 0 ? h.trueHeading : h.magHeading));
+      } catch { /* بدون البوصلة يبقى السهم بالشمال */ }
+    })();
+    return () => { off = true; sub?.remove(); };
+  }, [src]);
+
   return (
     <View style={{ height, borderRadius: R.lg, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>
       <MapView
         key={src + (pos.latitude + pos.longitude).toFixed(2)} style={{ flex: 1 }}
         initialRegion={{ ...pos, latitudeDelta: src === 'default' ? 4 : 0.4, longitudeDelta: src === 'default' ? 4 : 0.4 }}
-        showsUserLocation={src === 'gps'}
+        showsUserLocation={false}
         onRegionChangeComplete={(rg) => {
           region.current = rg;
           if (!shopsOn) return;
@@ -97,6 +112,13 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
             </Marker>
           );
         })}
+        {src === 'gps' && (
+          <Marker coordinate={pos} anchor={{ x: 0.5, y: 0.5 }} flat rotation={heading} tracksViewChanges={false} title="موقعك">
+            <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,201,60,0.22)' }}>
+              <View style={{ width: 0, height: 0, borderLeftWidth: 9, borderRightWidth: 9, borderBottomWidth: 20, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: C.accent, marginBottom: 6 }} />
+            </View>
+          </Marker>
+        )}
         {cranes.map((c) => {
           const sz = c.tier === 'diamond' ? 34 : c.tier === 'gold' ? 28 : 20;
           return (
