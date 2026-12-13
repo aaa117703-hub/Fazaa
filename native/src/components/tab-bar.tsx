@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { T } from '@/components/ui';
 import { evt } from '@/lib/debuglog';
 import { useAttentionCount } from '@/lib/orders';
+import { useAccount } from '@/lib/owner';
 import { tap } from '@/lib/safe';
 import { C, lazyStyles } from '@/lib/theme';
 
@@ -16,10 +17,13 @@ const META: Record<string, { label: string; icon: TabIconName }> = {
   orders: { label: 'الطلبات', icon: 'orders' },
   packages: { label: 'العضوية', icon: 'membership' },
   settings: { label: 'الإعدادات', icon: 'settings' },
+  sos: { label: 'SOS', icon: 'sos' },
 };
 
-// ترتيب الشريط من اليمين لليسار (الشريط row-reverse): الإعدادات | العضوية | الرئيسية | سائق | الطلبات
+// ترتيب الشريط من اليمين لليسار (الشريط row-reverse). من اليسار: الإعدادات | العضوية | الرئيسية | السائق | الطلبات
 const ORDER = ['orders', 'driver', 'index', 'packages', 'settings'];
+// الزبون: نفس الترتيب بس العضوية تنشال وينزل مكانها زر SOS
+const CUSTOMER_ORDER = ['orders', 'driver', 'index', 'sos', 'settings'];
 
 function Item({ label, icon, active, onPress, badge }: {
   label: string; icon: TabIconName; active: boolean; onPress: () => void; badge?: number;
@@ -51,13 +55,21 @@ function Item({ label, icon, active, onPress, badge }: {
 export function TabBar(props: any) {
   const { state } = props;
   const attn = useAttentionCount();
+  const acct = useAccount();
+  const order = acct.type === 'owner' ? ORDER : CUSTOMER_ORDER;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const insets = useSafeAreaInsets();
   const routes: { key: string; name: string }[] = state.routes;
   const cells: React.ReactNode[] = [];
   // الصفحات اللي مو بالشريط (مثل حسابي) تبقى متاحة بالتنقل لكن ما تنعرض كزر
-  const sorted = routes.filter((r) => ORDER.includes(r.name)).sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name));
-  sorted.forEach((r) => {
+  const sorted = routes.filter((r) => order.includes(r.name)).sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  // زر SOS ما هو صفحة تبويب، ينفتح مباشرة كصفحة طوارئ
+  const sosItem = order.includes('sos') ? (
+    <Item key="sos" label="SOS" icon="sos" active={false} onPress={() => { tap(); router.push('/sos' as never); }} />
+  ) : null;
+  const ordered = order.map((name) => (name === 'sos' ? null : sorted.find((r) => r.name === name)));
+  ordered.forEach((r, idx) => {
+    if (!r) { if (order[idx] === 'sos') cells.push(sosItem); return; }
     const m = META[r.name];
     if (!m) return;
     const i = routes.indexOf(r);

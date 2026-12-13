@@ -3,7 +3,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 // أيقونات شريط التنقل: من ملف الأيقونات المعتمد (خطوط 2px على شبكة 24×24).
 // العادي: الخطوط الخارجية رمادية والتفاصيل بيضاء. المفعّل: كله بلون واحد (mono).
-export type TabIconName = 'settings' | 'membership' | 'home' | 'driver' | 'orders';
+export type TabIconName = 'settings' | 'membership' | 'home' | 'driver' | 'orders' | 'sos';
 
 const OUTLINE = '#8C949B';
 const DETAIL = '#F5F5F0';
@@ -48,6 +48,15 @@ export function TabIcon({ name, size, mono }: { name: TabIconName; size: number;
           <Circle cx={12} cy={12} r={9} fill="none" stroke={O} strokeWidth={sw} {...cap} />
           <Circle cx={12} cy={12} r={2.25} fill="none" stroke={D} strokeWidth={sw} {...cap} />
           <Path d="M3.5 10.5H9.75M14.25 10.5H20.5M12 14.25V21" fill="none" stroke={O} strokeWidth={sw} {...cap} />
+        </>
+      );
+      break;
+    case 'sos':
+      body = (
+        <>
+          <Path d="M12 3.5L21.5 20H2.5Z" fill="none" stroke={O} strokeWidth={sw} {...cap} />
+          <Path d="M12 9.5V14" fill="none" stroke={D} strokeWidth={sw} {...cap} />
+          <Path d="M12 17.2H12.01" fill="none" stroke={D} strokeWidth={sw + 1} {...cap} />
         </>
       );
       break;
