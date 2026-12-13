@@ -31,7 +31,7 @@ type Req = { cancel_reason?: string | null; cancelled_by?: string | null; arrive
 type Info = { id: string; name: string; type: string; verified: boolean; phone: string };
 type Trk = { lat: number | null; lng: number | null } | null;
 
-const inp = { fontFamily: fontFor('400'), backgroundColor: C.surface2, color: C.text, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, textAlign: 'right' as const, borderWidth: 1, borderColor: C.line };
+const inp = { fontFamily: fontFor('400'), backgroundColor: C.surface2, color: C.text, borderRadius: 13, height: 42, paddingHorizontal: 14, paddingVertical: 0, fontSize: 15, textAlign: 'right' as const, borderWidth: 1, borderColor: C.line };
 const waNum = (p: string) => { let d = p.replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('964')) return d; if (d.startsWith('0')) d = d.slice(1); return '964' + d; };
 
 export default function Request() {
@@ -83,8 +83,8 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
       <View style={{ gap: 8 }}><Muted>شنو المشكلة؟</Muted>
         <View style={[rtl.row, { flexWrap: 'wrap', gap: 8 }]}>
           {ISSUES.map(([k]) => (
-            <Pressable key={k} onPress={() => setIssue(k)} accessibilityRole="button" accessibilityLabel={ISSUE_SHORT[k]} style={{ width: '23.5%', minWidth: 74, flexGrow: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: R.md, backgroundColor: issue === k ? 'rgba(255,201,60,0.16)' : C.surface2, borderWidth: 1.5, borderColor: issue === k ? C.accent : C.line }}>
-              <Icon name={k as IconName} size={34} />
+            <Pressable key={k} onPress={() => setIssue(k)} accessibilityRole="button" accessibilityLabel={ISSUE_SHORT[k]} style={{ height: 36, flexDirection: 'row-reverse', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 18, backgroundColor: issue === k ? 'rgba(255,201,60,0.16)' : C.surface2, borderWidth: 1, borderColor: issue === k ? C.accent : C.line }}>
+              <Icon name={k as IconName} size={15} />
               <T style={{ fontSize: 12.5, fontWeight: issue === k ? '800' : '600', color: issue === k ? C.accent : C.text }}>{ISSUE_SHORT[k]}</T>
             </Pressable>
           ))}

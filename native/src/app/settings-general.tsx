@@ -63,7 +63,6 @@ export default function SettingsGeneral() {
       <Card style={{ gap: 14 }}>
         <Toggle title="إشعارات الطلبات" sub="تنبيه الطلب الجديد حتى والتطبيق مو مفتوح." value={p.notifyOn} onChange={setNotify} />
         <Toggle title="إظهار المتاح فقط" sub="يفعّل فلتر «متاح فقط» تلقائياً عند فتح التطبيق." value={p.showAvailOnly} onChange={(v) => setPrefs({ showAvailOnly: v })} />
-        <Toggle title="إخفاء الكرينات التجريبية" sub="الكرينات اللي بشارة «تجريبي» ما عندها أرقام حقيقية." value={p.hideTrial} onChange={(v) => setPrefs({ hideTrial: v })} />
         <Toggle title="تقليل الحركة" sub="يوقّف الحركات والانتقالات المتحركة." value={p.reduceMotion} onChange={(v) => setPrefs({ reduceMotion: v })} />
       </Card>
     </ScrollView>

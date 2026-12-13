@@ -69,7 +69,7 @@ export function Btn({ label, onPress, kind = 'primary', disabled, style, textSty
       }}
       style={({ pressed }) => [
         s.btn,
-        small ? { paddingVertical: 8 * bk, paddingHorizontal: 16 * bk, minHeight: 38 * bk } : { paddingVertical: 13 * bk, paddingHorizontal: 20 * bk, minHeight: 48 * bk },
+        small ? { paddingVertical: 6 * bk, paddingHorizontal: 14 * bk, minHeight: 34 * bk } : { paddingVertical: 10 * bk, paddingHorizontal: 18 * bk, minHeight: 46 * bk },
         { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
         style,
       ]}>
@@ -80,5 +80,5 @@ export function Btn({ label, onPress, kind = 'primary', disabled, style, textSty
 
 const s = lazyStyles(() => StyleSheet.create({
   card: { backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: 14 },
-  btn: { borderRadius: R.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  btn: { borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
 }));

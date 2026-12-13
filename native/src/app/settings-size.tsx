@@ -41,6 +41,11 @@ export default function SettingsSize() {
         <Stepper label="حجم الأزرار" steps={BTN_STEPS} value={p.btnStep} onChange={(n) => setPrefs({ btnStep: n })} />
         <Btn small kind="secondary" label="إعادة للحجم العادي" onPress={() => { setPrefs({ fontStep: 1, btnStep: 1 }); showSizePreview(); }} />
       </Card>
+      <Card style={{ gap: 10, borderStyle: 'dashed', borderColor: C.accent }}>
+        <Muted style={{ fontSize: 12 }}>معاينة حية</Muted>
+        <T style={{ fontSize: 15, fontWeight: '600' }}>أقرب سطحة متاحة تبعد 4 كم عن موقعك</T>
+        <Btn label="بحث عن سيارات بحاجة إلى سحب" />
+      </Card>
     </ScrollView>
   );
 }

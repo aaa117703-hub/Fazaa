@@ -31,7 +31,7 @@ function ShineRow({ children }: { children: React.ReactNode }) {
     return () => loop.stop();
   }, [v]);
   return (
-    <Animated.View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: v.interpolate({ inputRange: [0, 1], outputRange: ['rgba(61,214,140,0.10)', 'rgba(61,214,140,0.30)'] }) }}>
+    <Animated.View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: v.interpolate({ inputRange: [0, 1], outputRange: ['rgba(61,214,140,0.10)', 'rgba(61,214,140,0.30)'] }) }}>
       {children}
     </Animated.View>
   );
@@ -51,14 +51,16 @@ export default function Membership() {
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 130, gap: 12 }}>
       <T style={{ fontSize: 26, fontWeight: '800' }}>العضوية</T>
       <Muted>للسائقين فقط. الزبون يستخدم سند جايك مجاناً دائماً.</Muted>
-      <Card style={{ backgroundColor: 'rgba(61,214,140,0.10)', borderColor: 'rgba(61,214,140,0.35)' }}>
-        <T style={{ color: C.ok, fontSize: 14 }}>كل ترقية تعطيك طلبات أكثر وظهور أكبر. خلال فترة الإطلاق كل السائقين على الباقة المجانية بـ10 طلبات مكتملة بالشهر، وشارة «موثّق» مجانية لمن يرفع وثائقه.</T>
+      <Card style={{ backgroundColor: 'rgba(61,214,140,0.10)', borderColor: 'rgba(61,214,140,0.35)', paddingVertical: 10 }}>
+        <T style={{ color: C.ok, fontSize: 13 }}>★ عرض الإطلاق: كل السائقين على الباقة المجانية بـ10 طلبات بالشهر، وشارة «موثّق» مجانية لمن يرفع وثائقه.</T>
       </Card>
       {TIERS.map((p, i) => {
         const current = cur === p.id;
+        const featured = p.id === 'gold';
         return (
           <FadeIn key={p.id} delay={i * 90}>
-            <Card style={{ borderColor: current ? p.color : p.color + '59', borderWidth: current ? 2 : 1, gap: 8 }}>
+            <Card style={{ borderColor: current || featured ? p.color : p.color + '59', borderWidth: current || featured ? 2 : 1, gap: 8, backgroundColor: featured ? 'rgba(255,201,60,0.06)' : undefined }}>
+              {featured && <View style={{ alignSelf: 'flex-start', marginTop: -22, marginBottom: 2, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99, backgroundColor: C.accent }}><T style={{ color: C.onAccent, fontSize: 11, fontWeight: '800' }}>الأفضل للسائق النشط</T></View>}
               <View style={[rtl.row, { gap: 12 }]}>
                 <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: p.color, backgroundColor: p.color + '24', alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="diamond" size={22} mono={p.color} />
@@ -76,7 +78,7 @@ export default function Membership() {
               {p.features.map((f) => {
                 const row = (
                   <>
-                    <Icon name="check-circle" size={19} mono={C.ok} />
+                    <Icon name="check-circle" size={16} mono={C.ok} />
                     <T style={{ flex: 1 }}>{f}</T>
                   </>
                 );
