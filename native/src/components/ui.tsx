@@ -20,8 +20,8 @@ function trChildren(c: React.ReactNode, lang: 'ar' | 'en' | 'ckb'): React.ReactN
   return c;
 }
 
-// خط Cairo يطلع أكبر بالعين من نفس الرقم، فنصغّره شوي حتى «صغير» و«عادي» يطلعون بحجمهم الصحيح
-const CAIRO_ADJ = 0.9;
+// خط Tajawal بنفس الرقم يطلع أصغر من Cairo، فما نحتاج تصغير إضافي
+const CAIRO_ADJ = 1;
 
 export function T({ style, children, ...p }: TextProps) {
   const pr = usePrefs(), k = fontScale(pr) * CAIRO_ADJ;
@@ -69,7 +69,7 @@ export function Btn({ label, onPress, kind = 'primary', disabled, style, textSty
       }}
       style={({ pressed }) => [
         s.btn,
-        small ? { paddingVertical: 6 * bk, paddingHorizontal: 14 * bk, minHeight: 34 * bk } : { paddingVertical: 10 * bk, paddingHorizontal: 18 * bk, minHeight: 46 * bk },
+        small ? { paddingVertical: 6 * bk, paddingHorizontal: 14 * bk, minHeight: 40 * bk } : { paddingVertical: 10 * bk, paddingHorizontal: 18 * bk, minHeight: 42 * bk },
         { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
         style,
       ]}>
@@ -80,5 +80,5 @@ export function Btn({ label, onPress, kind = 'primary', disabled, style, textSty
 
 const s = lazyStyles(() => StyleSheet.create({
   card: { backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: 14 },
-  btn: { borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  btn: { borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
 }));
