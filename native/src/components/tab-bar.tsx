@@ -27,10 +27,10 @@ const THEME = {
   dark: { barBg: '#1C2026', barBorder: 'rgba(255,255,255,0.08)', inactive: '#94A3B8', active: '#FFC93C', shadow: '#000000', shadowOpacity: 0.45 },
 };
 
-// أيقونات خطية 20pt بسمك 1.6
+// أيقونات خطية 24pt بسمك 1.6
 function TabIconSvg({ name, color }: { name: string; color: string }) {
   const p = { stroke: color, strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
-  const box = { width: 20, height: 20, viewBox: '0 0 24 24' };
+  const box = { width: 24, height: 24, viewBox: '0 0 24 24' };
   switch (name) {
     case 'index':
       return (<Svg {...box}><Path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5z" {...p} /><Path d="M9.5 21.5V14h5v7.5" {...p} /></Svg>);

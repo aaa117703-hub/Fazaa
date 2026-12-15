@@ -18,7 +18,7 @@ import { C, fontFor, R } from '@/lib/theme';
 const AK = 'sanad_active_req';
 const ISSUE: Record<string, string> = { tow: 'سحب', battery: 'بطارية', tire: 'إطار', fuel: 'وقود', locked: 'مفاتيح مقفلة', accident: 'حادث', other: 'أخرى' };
 const ST: Record<string, [string, string]> = { open: [C.warn, 'قيد البحث'], accepted: [C.ok, 'مؤكد'], completed: ['#60A5FA', 'مكتمل'], cancelled: [C.danger, 'ملغي'], expired: [C.muted, 'منتهي'] };
-const FILTERS: [string, string][] = [['all', 'الكل'], ['live', 'جارية'], ['completed', 'مكتملة'], ['cancelled', 'ملغية']];
+const FILTERS: [string, string][] = [['live', 'النشطة'], ['past', 'السابقة']];
 
 type Row = { id: string; number: number | null; issue: string; destination: string | null; status: string; created_at: string; agreed_price: number | null; who: string; reason: string | null; cancelled_by: string | null; stars: number | null; incoming?: boolean; distance?: number | null; role: 'me' | 'job' };
 type Raw = { id: string; number: number | null; issue: string; destination: string | null; status: string; created_at: string; agreed_price: number | null; cancel_reason: string | null; cancelled_by: string | null; accepted_crane_id: string | null; customer_id: string };
@@ -64,7 +64,7 @@ export default function Orders() {
   const { session } = useAuth();
   const uid = session?.user.id;
   const [tab, setTab] = useState<'me' | 'job'>('me');
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState('live');
   const [q, setQ] = useState('');
   const [mine, setMine] = useState<Row[]>([]);
   const [jobs, setJobs] = useState<Row[]>([]);
@@ -146,8 +146,7 @@ export default function Orders() {
     const n = q.replace(/\D/g, '');
     return src.filter((o) => {
       if (filter === 'live' && !(o.incoming || o.status === 'open' || o.status === 'accepted')) return false;
-      if (filter === 'completed' && o.status !== 'completed') return false;
-      if (filter === 'cancelled' && !['cancelled', 'expired'].includes(o.status)) return false;
+      if (filter === 'past' && (o.incoming || o.status === 'open' || o.status === 'accepted')) return false;
       if (n && !String(o.number ?? '').includes(n)) return false;
       return true;
     });

@@ -137,6 +137,19 @@ export default function Home() {
         <Btn label="حدّد موقعي" kind="secondary" small onPress={useGps} />
         <Select label="اختر محافظتك" value="" allLabel="اختر يدوياً" options={GOVS.map((g) => g.name)} onChange={chooseGov} />
       </View>
+      <View style={{ gap: 8 }}>
+        <Muted>نوع السطحة اللي تحتاجها</Muted>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>
+          {TYPES.map((t) => {
+            const on = type === t;
+            return (
+              <Pressable key={t} onPress={() => setType(on ? '' : t)} accessibilityRole="button" style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 99, borderWidth: 1, borderColor: on ? C.accent : C.line, backgroundColor: on ? C.accent : C.surface }}>
+                <T style={{ fontWeight: '700', fontSize: 13, color: on ? C.onAccent : C.text }}>{t}</T>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
       <View style={{ gap: 10 }}>
         <T style={{ fontSize: 18, fontWeight: '800' }}>خدماتنا</T>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>

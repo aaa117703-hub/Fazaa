@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/icon';
 import { Btn, Card, Muted, T, rtl } from '@/components/ui';
 import { askBlock } from '@/lib/blocks';
-import { distKm } from '@/lib/data';
+import { distKm, GOVS } from '@/lib/data';
 import { report } from '@/lib/report';
 import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
@@ -136,6 +136,13 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
           </View>
         </View>
         <Muted style={{ fontSize: 12.5 }}>{locNote}</Muted>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>
+          {GOVS.map((g) => (
+            <Pressable key={g.name} accessibilityRole="button" onPress={() => { const c = { latitude: g.lat, longitude: g.lng }; setPin(c); setPinOk(false); setLocNote('الدبوس على ' + g.name + '. حرّكه لمكانك الدقيق ثم أكّد.'); mapRef.current?.animateToRegion({ ...c, latitudeDelta: 0.05, longitudeDelta: 0.05 }, 400); }} style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
+              <T style={{ fontSize: 12.5, fontWeight: '700' }}>{g.name}</T>
+            </Pressable>
+          ))}
+        </ScrollView>
         <Btn label={pinOk ? 'تم تأكيد الموقع ✓' : 'تأكيد الموقع'} kind="secondary" onPress={() => setPinOk(true)} />
       </View>
       <View style={{ gap: 6 }}><Muted>وين تريد توصل؟ (اختياري)</Muted><TextInput value={dest} onChangeText={setDest} maxLength={80} placeholder="مثال: ورشة بالحي الصناعي" placeholderTextColor={C.muted} style={inp} /></View>
@@ -203,7 +210,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
   const confirmDone = async (id: string, done: boolean) => { const { error } = await supabase.rpc('customer_confirm', { p_request_id: id, p_done: done }); if (error) Alert.alert('خطأ', 'تعذّر تأكيد الطلب.'); };
   const sheet = <CancelSheet visible={askCancel} title="ليش تلغي الطلب؟" reasons={CUSTOMER_REASONS} onClose={() => setAskCancel(false)} onConfirm={cancel} />;
 
-  if (r.status === 'open') return (<>{head}<Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>نبحث لك عن كرين…</T><Muted>أرسلنا طلبك إلى {a.targets ?? 'أقرب'} كرين. الطلب ينتهي بعد 15 دقيقة إذا ما انقبل.</Muted><ActivityIndicator color={C.accent} /></Card><CustomerOffers requestId={r.id} onAccepted={() => { poll().catch(() => {}); }} /><OrderChat requestId={r.id} role="customer" /><Btn label="إلغاء الطلب" kind="danger" onPress={() => setAskCancel(true)} />{sheet}<Btn label="إخفاء (الطلب يبقى شغال)" kind="secondary" onPress={() => router.back()} /></>);
+  if (r.status === 'open') return (<>{head}<CustomerOffers requestId={r.id} onAccepted={() => { poll().catch(() => {}); }} /><OrderChat requestId={r.id} role="customer" /><Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>نبحث لك عن كرين…</T><Muted>أرسلنا طلبك إلى {a.targets ?? 'أقرب'} كرين. الطلب ينتهي بعد 15 دقيقة إذا ما انقبل.</Muted><ActivityIndicator color={C.accent} /></Card><Btn label="إلغاء الطلب" kind="danger" onPress={() => setAskCancel(true)} />{sheet}<Btn label="إخفاء (الطلب يبقى شغال)" kind="secondary" onPress={() => router.back()} /></>);
   if (r.status === 'accepted') {
     const me = { latitude: r.lat, longitude: r.lng };
     const has = trk && trk.lat != null && trk.lng != null;
