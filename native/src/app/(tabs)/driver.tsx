@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CancelSheet, CRANE_REASONS } from '@/components/cancel-reason';
 import { DriverBid } from '@/components/bidding';
+import { OrderChat } from '@/components/order-chat';
 import { PulseBtn } from '@/components/pulse-btn';
 import { newRequestAlert } from '@/lib/alerts';
 import { Icon, type IconName } from '@/components/icon';
@@ -203,9 +204,10 @@ export default function Driver() {
     const sub = AppState.addEventListener('change', (st) => { if (st !== 'active') flushRef.current(); });
     return () => { sub.remove(); flushRef.current(); };
   }, []);
-  const wrap = (c: React.ReactNode) => (
-    <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 130, gap: 12 }} keyboardShouldPersistTaps="handled">
+  const wrap = (c: React.ReactNode, sticky?: React.ReactNode) => (
+    <ScrollView automaticallyAdjustKeyboardInsets stickyHeaderIndices={sticky ? [1] : undefined} style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 130, gap: 12 }} keyboardShouldPersistTaps="handled">
       <T style={{ fontSize: 26, fontWeight: '800' }}>لوحة السائق</T>
+      {sticky ?? null}
       {c}
     </ScrollView>
   );
@@ -314,6 +316,18 @@ export default function Driver() {
     ]);
   }
 
+  // شريط الحالة المثبت أعلى لوحة السائق (متاح / مشغول)
+  const statusBar = (
+    <Card style={{ gap: 10 }}>
+        <T style={{ fontWeight: '800', fontSize: 17 }}>حالتك الحين</T>
+        <View style={[rtl.row, { gap: 8 }]}>
+          <Pressable onPress={() => { if (!avail) queueStatus('available'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: avail ? C.ok : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: avail ? C.onAccent : C.muted }}>متاح</T></Pressable>
+          <Pressable onPress={() => { if (avail) queueStatus('busy'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: !avail ? C.danger : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: !avail ? '#fff' : C.muted }}>مشغول</T></Pressable>
+        </View>
+        <Muted>آخر تحديث: {ago(crane.updated_at)}. {avail ? 'موقعك يتحدّث طول ما التطبيق مفتوح.' : 'موقعك ما يتحدّث وأنت «مشغول».'}</Muted>
+        {avail && <Muted>إذا سكّرت التطبيق وانت «متاح»، الزبون يشوف تحذير «آخر تحديث قديم». حوّل «مشغول» إذا طلعت.</Muted>}
+      </Card>
+  );
   return wrap(
     <>
       <CancelSheet visible={!!cancelId} title="ليش تلغي الطلب؟" reasons={CRANE_REASONS} onClose={() => setCancelId(null)} onConfirm={cancelJob} />
@@ -343,15 +357,6 @@ export default function Driver() {
           </Card>
         );
       })()}
-      <Card style={{ gap: 10 }}>
-        <T style={{ fontWeight: '800', fontSize: 17 }}>حالتك الحين</T>
-        <View style={[rtl.row, { gap: 8 }]}>
-          <Pressable onPress={() => { if (!avail) queueStatus('available'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: avail ? C.ok : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: avail ? C.onAccent : C.muted }}>متاح</T></Pressable>
-          <Pressable onPress={() => { if (avail) queueStatus('busy'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: !avail ? C.danger : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: !avail ? '#fff' : C.muted }}>مشغول</T></Pressable>
-        </View>
-        <Muted>آخر تحديث: {ago(crane.updated_at)}. {avail ? 'موقعك يتحدّث طول ما التطبيق مفتوح.' : 'موقعك ما يتحدّث وأنت «مشغول».'}</Muted>
-        {avail && <Muted>إذا سكّرت التطبيق وانت «متاح»، الزبون يشوف تحذير «آخر تحديث قديم». حوّل «مشغول» إذا طلعت.</Muted>}
-      </Card>
 
       {crane.listed && (
         <Card style={{ gap: 10 }}>
@@ -365,6 +370,7 @@ export default function Driver() {
               {!openReq[r.id] ? <PulseBtn label="تابع وقبول الطلب" onPress={() => setOpenReq((o) => ({ ...o, [r.id]: true }))} /> : (
                 <>
                   <DriverBid requestId={r.id} craneId={t.crane_id} onAccepted={() => { fastUntil.current = Date.now() + 2 * 3600000; load(); }} />
+                  <OrderChat requestId={r.id} role="crane" />
                   <View style={[rtl.row, { gap: 8 }]}><Btn label="قبول بدون سعر (نتفق بالاتصال)" kind="secondary" style={{ flex: 1 }} onPress={() => act('accept_request', r.id, 'قبلت الطلب. تواصل مع الزبون.')} /><Btn label="تجاهل" kind="secondary" onPress={() => act('decline_request', r.id)} /></View>
                 </>
               )}
@@ -485,6 +491,7 @@ export default function Driver() {
 
       <Btn label="تعديل بياناتي" kind="secondary" onPress={() => setEditing(true)} />
     </>,
+    statusBar,
   );
 }
 

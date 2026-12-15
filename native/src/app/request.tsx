@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CustomerOffers } from '@/components/bidding';
+import { OrderChat } from '@/components/order-chat';
 import { StarPicker } from '@/components/stars';
 import { CancelSheet, CUSTOMER_REASONS } from '@/components/cancel-reason';
 import { geoAlert, getFix } from '@/lib/geo';
@@ -156,7 +157,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
   const confirmDone = async (id: string, done: boolean) => { const { error } = await supabase.rpc('customer_confirm', { p_request_id: id, p_done: done }); if (error) Alert.alert('خطأ', 'تعذّر تأكيد الطلب.'); };
   const sheet = <CancelSheet visible={askCancel} title="ليش تلغي الطلب؟" reasons={CUSTOMER_REASONS} onClose={() => setAskCancel(false)} onConfirm={cancel} />;
 
-  if (r.status === 'open') return (<>{head}<Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>نبحث لك عن كرين…</T><Muted>أرسلنا طلبك إلى {a.targets ?? 'أقرب'} كرين. الطلب ينتهي بعد 15 دقيقة إذا ما انقبل.</Muted><ActivityIndicator color={C.accent} /></Card><CustomerOffers requestId={r.id} onAccepted={() => { poll().catch(() => {}); }} /><Btn label="إلغاء الطلب" kind="danger" onPress={() => setAskCancel(true)} />{sheet}<Btn label="إخفاء (الطلب يبقى شغال)" kind="secondary" onPress={() => router.back()} /></>);
+  if (r.status === 'open') return (<>{head}<Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>نبحث لك عن كرين…</T><Muted>أرسلنا طلبك إلى {a.targets ?? 'أقرب'} كرين. الطلب ينتهي بعد 15 دقيقة إذا ما انقبل.</Muted><ActivityIndicator color={C.accent} /></Card><CustomerOffers requestId={r.id} onAccepted={() => { poll().catch(() => {}); }} /><OrderChat requestId={r.id} role="customer" /><Btn label="إلغاء الطلب" kind="danger" onPress={() => setAskCancel(true)} />{sheet}<Btn label="إخفاء (الطلب يبقى شغال)" kind="secondary" onPress={() => router.back()} /></>);
   if (r.status === 'accepted') {
     const me = { latitude: r.lat, longitude: r.lng };
     const has = trk && trk.lat != null && trk.lng != null;
@@ -192,6 +193,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
             </>
           )}
         </Card>
+        <OrderChat requestId={r.id} role="customer" />
         <Btn label="تمت الخدمة ✓" onPress={() => confirmDone(r.id, true)} />
         <Btn label="إبلاغ عن مشكلة" kind="secondary" onPress={() => report({ craneId: r.accepted_crane_id, requestId: r.id })} />
         <Btn label="حظر هذا السائق" kind="secondary" onPress={() => r.accepted_crane_id && askBlock(r.accepted_crane_id, crane?.name ?? 'السائق')} />

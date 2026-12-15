@@ -7,16 +7,16 @@ import { supabase } from '@/lib/supabase';
 import { C, fontFor, R } from '@/lib/theme';
 
 // ===== مزايدة السعر =====
-// الكرين يبدأ بعرض، والطرفان يتناوبان، 6 عروض كحد أقصى، لكل عرض دقيقة.
+// الكرين يبدأ بعرض، والطرفان يتناوبان، 3 جولات كحد أقصى (كرين ← زبون ← كرين نهائي)، ولكل عرض 5 دقائق.
 // الطرف الثاني: موافق أو زايد أو رفض. العرض الأخير (السادس): موافق أو رفض فقط.
 export type Offer = { id: string; request_id: string; crane_id: string; seq: number; by_role: 'crane' | 'customer'; amount: number; status: 'pending' | 'countered' | 'accepted' | 'rejected' | 'expired'; created_at: string; expires_at: string };
-const MAX_SEQ = 6, STEP = 5000, MIN = 1000, MAX = 100000000;
+const MAX_SEQ = 3, STEP = 5000, MIN = 1000, MAX = 100000000;
 
 export const fmtIQD = (n: number) => n.toLocaleString('en-US') + ' د.ع';
 const snap = (n: number) => Math.min(MAX, Math.max(MIN, Math.round(n / 250) * 250));
 
 const ERR: Record<string, string> = {
-  'offer expired': 'انتهت مهلة العرض (دقيقة).',
+  'offer expired': 'انتهت مهلة العرض (5 دقائق).',
   'request is no longer open': 'الطلب ما عاد متاح.',
   'wait for the other side': 'انتظر رد الطرف الثاني.',
   'bad amount': 'المبلغ لازم يكون من 1,000 وبمضاعفات 250.',
@@ -133,7 +133,7 @@ function Negotiation({ role, requestId, craneId, offers, reload, onDone, default
                 <Btn label={busy ? '…' : 'أرسل العرض'} style={{ flex: 1 }} disabled={busy} onPress={send} />
                 <Btn kind="secondary" label="رجوع" onPress={() => setOpen(false)} />
               </View>
-              <Muted>للزبون دقيقة واحدة حتى يرد. المفاوضة 3 جولات كحد أقصى.</Muted>
+              <Muted>للزبون 5 دقائق حتى يرد. المفاوضة 3 جولات كحد أقصى.</Muted>
             </>
           ) : <Btn kind="ghost" label="اعرض سعرك" onPress={() => setOpen(true)} />}
         </>
