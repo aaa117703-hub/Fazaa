@@ -7,6 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { BrandMark } from '@/components/brand-mark';
 import { T } from '@/components/ui';
 import { evt } from '@/lib/debuglog';
+import { useAccount } from '@/lib/owner';
 import { useAttentionCount } from '@/lib/orders';
 import { tap } from '@/lib/safe';
 import { C, isDarkTheme, lazyStyles } from '@/lib/theme';
@@ -56,14 +57,14 @@ function SideTab({ name, label, active, badge, onPress }: { name: string; label:
 }
 
 // زر الوسط: دائرة صفراء 54pt بارزة 12pt فوق الشريط، والشعار الداكن الرسمي بحجم 28pt
-function CenterTab({ active, onPress }: { active: boolean; onPress: () => void }) {
+function CenterTab({ active, onPress, driver }: { active: boolean; onPress: () => void; driver: boolean }) {
   const t = isDarkTheme() ? THEME.dark : THEME.light;
   return (
     <Pressable onPress={onPress} hitSlop={6} style={s.centerSlot} accessibilityRole="button" accessibilityLabel="اطلب سحب" accessibilityState={{ selected: active }}>
       <View style={[s.centerCircle, { borderColor: C.bg }]}>
         <BrandMark size={28} dark />
       </View>
-      <T numberOfLines={1} style={[s.tabLabel, { color: isDarkTheme() ? '#FFC93C' : t.active, fontWeight: '700' }]}>اطلب سحب</T>
+      <T numberOfLines={1} style={[s.tabLabel, { color: isDarkTheme() ? '#FFC93C' : t.active, fontWeight: '700' }]}>{driver ? 'لوحة السائق' : 'اطلب سحب'}</T>
     </Pressable>
   );
 }
@@ -72,6 +73,8 @@ function CenterTab({ active, onPress }: { active: boolean; onPress: () => void }
 export function TabBar(props: any) {
   const { state } = props;
   const attn = useAttentionCount();
+  const acct = useAccount();
+  const driver = acct.type === 'owner';
   const insets = useSafeAreaInsets();
   const routes: { key: string; name: string }[] = state.routes;
   const activeName = routes[state.index]?.name;
@@ -79,7 +82,7 @@ export function TabBar(props: any) {
   const bottomPad = Math.max(insets.bottom, 10);
 
   const go = (name: string) => {
-    if (name === CENTER) { tap(); router.push('/request' as never); return; }
+    if (name === CENTER) { tap(); if (driver) router.navigate('/driver' as never); else router.push('/request' as never); return; }
     const i = routes.findIndex((r) => r.name === name);
     evt('tab:', name);
     tap();
@@ -93,7 +96,7 @@ export function TabBar(props: any) {
       <View style={[s.bar, { height: 60 + bottomPad, paddingBottom: bottomPad, backgroundColor: t.barBg, borderTopColor: t.barBorder, shadowColor: t.shadow, shadowOpacity: t.shadowOpacity }]}>
         {TABS.map((tab) =>
           tab.name === CENTER ? (
-            <CenterTab key={tab.name} active={activeName === CENTER} onPress={() => go(CENTER)} />
+            <CenterTab key={tab.name} active={activeName === CENTER} driver={driver} onPress={() => go(CENTER)} />
           ) : (
             <SideTab key={tab.name} name={tab.name} label={tab.label} active={activeName === tab.name} badge={tab.name === 'orders' ? attn : 0} onPress={() => go(tab.name)} />
           ),

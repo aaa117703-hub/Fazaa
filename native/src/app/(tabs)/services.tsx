@@ -1,10 +1,11 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
 import { Card, Muted, T, rtl } from '@/components/ui';
+import { useAccount } from '@/lib/owner';
 import { C } from '@/lib/theme';
 
 // خدمات الطريق: كل خدمة تفتح شاشة طلب السحب (الخدمة المختارة تنعبى بالشاشة نفسها)
@@ -49,6 +50,9 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export default function Services() {
+  const acct = useAccount();
+  // السائق: تبويب الخدمات يوديه مباشرة للوحة السائق
+  if (acct.type === 'owner') return <Redirect href="/driver" />;
   const insets = useSafeAreaInsets();
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: 20, paddingBottom: insets.bottom + 120, gap: 18, maxWidth: 640, width: '100%', alignSelf: 'center' }}>

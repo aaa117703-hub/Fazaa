@@ -114,7 +114,7 @@ export default function Orders() {
       if (ids.length) {
         const [done, inc] = await Promise.all([
           supabase.from('requests').select(SEL).in('accepted_crane_id', ids).order('created_at', { ascending: false }).limit(60),
-          supabase.from('request_targets').select('distance_km,requests!inner(' + SEL + ')').in('crane_id', ids).eq('status', 'sent').eq('requests.status', 'open').limit(30),
+          Promise.resolve({ data: [] as unknown[], error: null }), // القائمة العامة للطلبات القريبة تنعرض بلوحة السائق فقط
         ]);
         if (done.error || inc.error) throw done.error ?? inc.error; // بدون إنترنت: ما نمسح القائمة
         const doneRaw = (done.data ?? []) as Raw[];

@@ -67,7 +67,6 @@ export default function Settings() {
       </Group>
 
       <Group title="السائق والعضوية">
-        <Row label="لوحة السائق" icon="driver" onPress={() => router.navigate('/driver')} />
         <Row label="العضوية" icon="star" onPress={() => router.navigate('/packages')} />
       </Group>
 
