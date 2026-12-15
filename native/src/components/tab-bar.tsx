@@ -1,8 +1,8 @@
-import { TabIcon, type TabIconName } from '@/components/tab-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { BrandMark } from '@/components/brand-mark';
 import { T } from '@/components/ui';
@@ -11,54 +11,59 @@ import { useAttentionCount } from '@/lib/orders';
 import { tap } from '@/lib/safe';
 import { C, isDarkTheme, lazyStyles } from '@/lib/theme';
 
-// الترتيب من اليمين لليسار (الشريط row-reverse): الرئيسية | الطلبات | اطلب سحب | الخدمات | الإعدادات
-const TABS: { name: string; label: string; icon: TabIconName }[] = [
-  { name: 'index', label: 'الرئيسية', icon: 'home' },
-  { name: 'orders', label: 'الطلبات', icon: 'orders' },
-  { name: 'request', label: 'اطلب سحب', icon: 'request' },
-  { name: 'services', label: 'الخدمات', icon: 'services' },
-  { name: 'settings', label: 'الإعدادات', icon: 'settings' },
+// الشريط المثبت بالأسفل (Docked). الترتيب RTL من اليمين: الرئيسية | الطلبات | اطلب سحب | الخدمات | الإعدادات
+const TABS: { name: string; label: string }[] = [
+  { name: 'index', label: 'الرئيسية' },
+  { name: 'orders', label: 'الطلبات' },
+  { name: 'request', label: 'اطلب سحب' },
+  { name: 'services', label: 'الخدمات' },
+  { name: 'settings', label: 'الإعدادات' },
 ];
 const CENTER = 'request';
 
-function Item({ label, icon, active, onPress, badge }: {
-  label: string; icon: TabIconName; active: boolean; onPress: () => void; badge?: number;
-}) {
-  // ضغطة ناعمة: الزر يصغر شوي ويرجع بنابض
-  const press = useRef(new Animated.Value(1)).current;
-  const pressIn = () => Animated.spring(press, { toValue: 0.9, useNativeDriver: true, friction: 6, tension: 300 }).start();
-  const pressOut = () => Animated.spring(press, { toValue: 1, useNativeDriver: true, friction: 5, tension: 220 }).start();
-  const dark = isDarkTheme();
-  const inactive = dark ? '#94A3B8' : '#6B7280';
-  const activeColor = dark ? '#FFC93C' : '#111827';
+const THEME = {
+  light: { barBg: '#FFFFFF', barBorder: '#E5E7EB', inactive: '#6B7280', active: '#111827', shadow: '#111827', shadowOpacity: 0.06 },
+  dark: { barBg: '#1C2026', barBorder: 'rgba(255,255,255,0.08)', inactive: '#94A3B8', active: '#FFC93C', shadow: '#000000', shadowOpacity: 0.45 },
+};
+
+// أيقونات خطية 20pt بسمك 1.6
+function TabIconSvg({ name, color }: { name: string; color: string }) {
+  const p = { stroke: color, strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
+  const box = { width: 20, height: 20, viewBox: '0 0 24 24' };
+  switch (name) {
+    case 'index':
+      return (<Svg {...box}><Path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5z" {...p} /><Path d="M9.5 21.5V14h5v7.5" {...p} /></Svg>);
+    case 'orders':
+      return (<Svg {...box}><Path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z" {...p} /><Path d="M9 8.5h6M9 12.5h6M9 16.5h4" {...p} /></Svg>);
+    case 'services':
+      return (<Svg {...box}><Path d="M4 4h6.5v6.5H4V4zm9.5 0H20v6.5h-6.5V4zM4 13.5h6.5V20H4v-6.5zm9.5 0H20V20h-6.5v-6.5z" {...p} /></Svg>);
+    default:
+      return (<Svg {...box}><Circle cx="12" cy="12" r="3" {...p} /><Path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" {...p} /></Svg>);
+  }
+}
+
+function SideTab({ name, label, active, badge, onPress }: { name: string; label: string; active: boolean; badge?: number; onPress: () => void }) {
+  const t = isDarkTheme() ? THEME.dark : THEME.light;
+  const color = active ? t.active : t.inactive;
   return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={pressIn}
-      onPressOut={pressOut}
-      hitSlop={6}
-      style={s.item}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      accessibilityLabel={label}>
-      <Animated.View style={[s.itemInner, { transform: [{ scale: press }] }]}>
-        <TabIcon name={icon} size={20} sw={1.6} mono={active ? activeColor : inactive} />
-        <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.label, { color: active ? activeColor : inactive }]}>{label}</T>
-        {!!badge && <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>}
-      </Animated.View>
+    <Pressable onPress={onPress} hitSlop={6} style={s.tabItem} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={label}>
+      {active && <View style={s.topActiveLine} />}
+      <TabIconSvg name={name} color={color} />
+      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.tabLabel, { color }]}>{label}</T>
+      {!!badge && <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>}
     </Pressable>
   );
 }
 
-// زر الوسط: دائرة صفراء 54pt بارزة 12pt فوق الشريط، والشعار الداكن داخلها بحجم 28pt
-function CenterButton({ onPress }: { onPress: () => void }) {
-  const dark = isDarkTheme();
+// زر الوسط: دائرة صفراء 54pt بارزة 12pt فوق الشريط، والشعار الداكن الرسمي بحجم 28pt
+function CenterTab({ active, onPress }: { active: boolean; onPress: () => void }) {
+  const t = isDarkTheme() ? THEME.dark : THEME.light;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="اطلب سحب" style={s.centerWrap} hitSlop={6}>
-      <View style={[s.center, { borderColor: C.bg }]}>
+    <Pressable onPress={onPress} hitSlop={6} style={s.centerSlot} accessibilityRole="button" accessibilityLabel="اطلب سحب" accessibilityState={{ selected: active }}>
+      <View style={[s.centerCircle, { borderColor: C.bg }]}>
         <BrandMark size={28} dark />
       </View>
-      <T style={[s.label, { color: dark ? '#FFC93C' : '#111827', fontWeight: '700' }]}>اطلب سحب</T>
+      <T numberOfLines={1} style={[s.tabLabel, { color: isDarkTheme() ? '#FFC93C' : t.active, fontWeight: '700' }]}>اطلب سحب</T>
     </Pressable>
   );
 }
@@ -67,25 +72,11 @@ function CenterButton({ onPress }: { onPress: () => void }) {
 export function TabBar(props: any) {
   const { state } = props;
   const attn = useAttentionCount();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const insets = useSafeAreaInsets();
   const routes: { key: string; name: string }[] = state.routes;
-  // زر الوسط ما هو تبويب حقيقي، فيظهر دائماً
-  const shown = TABS.filter((t) => t.name === CENTER || routes.some((r) => r.name === t.name));
-  const count = shown.length;
-
-  const [barW, setBarW] = useState(0);
-  const onLayout = (e: LayoutChangeEvent) => setBarW(e.nativeEvent.layout.width);
-  const itemW = count ? (barW - 12) / count : 0;
-
-  // المؤشر: كبسولة تنزلق بين التبويبات (زر الوسط ما له مؤشر)
   const activeName = routes[state.index]?.name;
-  const activeSlot = Math.max(0, shown.findIndex((t) => t.name === activeName));
-  const visualSlot = count - 1 - activeSlot;
-  const slide = useRef(new Animated.Value(visualSlot)).current;
-  useEffect(() => {
-    Animated.spring(slide, { toValue: visualSlot, useNativeDriver: true, friction: 9, tension: 120 }).start();
-  }, [visualSlot, slide]);
+  const t = isDarkTheme() ? THEME.dark : THEME.light;
+  const bottomPad = Math.max(insets.bottom, 10);
 
   const go = (name: string) => {
     if (name === CENTER) { tap(); router.push('/request' as never); return; }
@@ -98,26 +89,13 @@ export function TabBar(props: any) {
   };
 
   return (
-    <View style={[s.wrap, { paddingBottom: Math.max(insets.bottom, 8) }]}>
-      <View style={s.bar} onLayout={onLayout}>
-        {count > 0 && itemW > 0 && activeName !== CENTER && (
-          <Animated.View
-            pointerEvents="none"
-            style={[s.indicator, { width: itemW - 14, transform: [{ translateX: Animated.multiply(slide, itemW) }] }]}
-          />
-        )}
-        {shown.map((t) =>
-          t.name === CENTER ? (
-            <CenterButton key={t.name} onPress={() => go(t.name)} />
+    <View pointerEvents="box-none" style={s.wrapper}>
+      <View style={[s.bar, { height: 60 + bottomPad, paddingBottom: bottomPad, backgroundColor: t.barBg, borderTopColor: t.barBorder, shadowColor: t.shadow, shadowOpacity: t.shadowOpacity }]}>
+        {TABS.map((tab) =>
+          tab.name === CENTER ? (
+            <CenterTab key={tab.name} active={activeName === CENTER} onPress={() => go(CENTER)} />
           ) : (
-            <Item
-              key={t.name}
-              label={t.label}
-              icon={t.icon}
-              active={activeName === t.name}
-              badge={t.name === 'orders' ? attn : 0}
-              onPress={() => go(t.name)}
-            />
+            <SideTab key={tab.name} name={tab.name} label={tab.label} active={activeName === tab.name} badge={tab.name === 'orders' ? attn : 0} onPress={() => go(tab.name)} />
           ),
         )}
       </View>
@@ -126,27 +104,23 @@ export function TabBar(props: any) {
 }
 
 const s = lazyStyles(() => StyleSheet.create({
-  wrap: { paddingHorizontal: 14, paddingTop: 8, alignItems: 'center', backgroundColor: C.bg },
+  wrapper: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 50 },
   bar: {
-    flexDirection: 'row-reverse', width: '100%', maxWidth: 560, height: 64, borderRadius: 24, paddingHorizontal: 6, paddingVertical: 4,
-    backgroundColor: C.bar, borderWidth: 1, borderColor: C.line,
-    shadowColor: '#111827', shadowOpacity: isDarkTheme() ? 0.45 : 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+    borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1,
+    flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-around', paddingHorizontal: 8,
+    shadowRadius: 20, shadowOffset: { width: 0, height: -6 }, elevation: 12,
+    overflow: 'visible',
   },
-  // تمييز ناعم ومضغوط للتبويب المفعّل (ما يلامس الحواف)
-  indicator: {
-    position: 'absolute', top: 10, bottom: 10, left: 13, borderRadius: 14,
-    backgroundColor: 'rgba(255,201,60,0.18)',
+  tabItem: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 2, position: 'relative' },
+  topActiveLine: { position: 'absolute', top: 0, width: 24, height: 3, backgroundColor: '#FFC93C', borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
+  tabLabel: { fontSize: 11, fontWeight: '600', lineHeight: 14, marginTop: 4, textAlign: 'center' },
+  centerSlot: { flex: 1.15, height: 60, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 2, overflow: 'visible' },
+  // الدائرة تبرز 12pt فوق الحافة العلوية: أسفلها 2pt فوق التسمية
+  centerCircle: {
+    width: 54, height: 54, borderRadius: 27, borderWidth: 3, backgroundColor: '#FFC93C',
+    alignItems: 'center', justifyContent: 'center', marginBottom: 2,
+    shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6,
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8, zIndex: 1 },
-  itemInner: { alignItems: 'center', justifyContent: 'flex-end', gap: 3 },
-  label: { fontSize: 11, fontWeight: '600', lineHeight: 14, textAlign: 'center' },
-  // زر الوسط: بارز 12pt فوق الشريط، والتسمية على نفس خط باقي التبويبات
-  centerWrap: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8, zIndex: 2 },
-  center: {
-    position: 'absolute', top: -12, width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFC93C',
-    alignItems: 'center', justifyContent: 'center', borderWidth: 3,
-    shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6,
-  },
-  badge: { position: 'absolute', top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.bar },
+  badge: { position: 'absolute', top: -2, right: 8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.bar },
   badgeTxt: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: 13 },
 }));
