@@ -172,7 +172,7 @@ export default function Profile() {
       <View style={{ gap: 6 }}><Muted>المحافظة</Muted><Select full label="المحافظة" value={gov} options={GOVS.map((g) => g.name)} onChange={setGov} allLabel="اختر المحافظة" /></View>
       <CarPicker data={CARS} makeLabel="شركة سيارتك" modelLabel="نوع السيارة" value={car} onChange={onCar} />
       <View style={{ gap: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: C.line, borderRadius: R.md, padding: 12 }}>
-        <T style={{ fontWeight: '700' }}>🚗 مواصفات السيارة التقريبية</T>
+        <View style={[rtl.row, { gap: 6, alignItems: 'center' }]}><Icon name="tow" size={16} mono={C.accent} /><T style={{ fontWeight: '700' }}>مواصفات السيارة التقريبية</T></View>
         <Muted style={{ fontSize: 12 }}>تساعد سائق الكرين يجهّز المعدة المناسبة. عدّلها إذا تعرف الأرقام.</Muted>
         <View style={[rtl.row, { gap: 8 }]}>
           <View style={{ flex: 1, gap: 4 }}><Muted>الوزن (كغم)</Muted><TextInput value={kg} onChangeText={(t) => { setKg(t); setTouched(true); }} keyboardType="number-pad" maxLength={5} style={[inp, { writingDirection: 'ltr' }]} /></View>
@@ -207,8 +207,8 @@ export default function Profile() {
         </Pressable>
         <T style={{ fontSize: 22, fontWeight: '700' }}>{p.full_name || 'مستخدم سند جايك'}</T>
         <View style={[rtl.row, { gap: 8, flexWrap: 'wrap', justifyContent: 'center' }]}>
-          <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line }}><T style={{ color: C.ok, fontSize: 13, fontWeight: '600' }}>📍 {p.governorate || 'المحافظة غير محددة'}</T></View>
-          {!!p.car && <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: 'rgba(255,201,60,0.08)', borderWidth: 1, borderColor: 'rgba(255,201,60,0.4)' }}><T style={{ color: C.accent, fontSize: 13, fontWeight: '600' }}>🚗 {p.car}</T></View>}
+          <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line }}><View style={[rtl.row, { gap: 4, alignItems: 'center' }]}><Icon name="pin" size={13} mono={C.ok} /><T style={{ color: C.ok, fontSize: 13, fontWeight: '600' }}>{p.governorate || 'المحافظة غير محددة'}</T></View></View>
+          {!!p.car && <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: 'rgba(255,201,60,0.08)', borderWidth: 1, borderColor: 'rgba(255,201,60,0.4)' }}><View style={[rtl.row, { gap: 4, alignItems: 'center' }]}><Icon name="tow" size={13} mono={C.accent} /><T style={{ color: C.accent, fontSize: 13, fontWeight: '600' }}>{p.car}</T></View></View>}
         </View>
         {(() => {
           const mk = p.car ? Object.keys(CARS).find((m) => p.car!.startsWith(m + ' ')) : undefined, sp = mk ? carSpec(mk, p.car!.slice(mk.length + 1)) : null;
@@ -216,7 +216,7 @@ export default function Profile() {
           return line ? <Muted style={{ fontSize: 12.5 }}>{line}</Muted> : null;
         })()}
         <View style={{ alignSelf: 'stretch', gap: 8, marginTop: 6 }}>
-          <View style={[rtl.row, { justifyContent: 'space-between', padding: 12, borderRadius: R.md, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line }]}><Muted style={{ fontSize: 12 }}>رقم الهاتف</Muted><T style={{ color: C.info, fontWeight: '700', writingDirection: 'ltr' }}>{p.phone || '—'}</T></View>
+          <View style={[rtl.row, { justifyContent: 'space-between', padding: 12, borderRadius: R.md, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line }]}><Muted style={{ fontSize: 12 }}>رقم الهاتف</Muted><T style={{ color: C.text, fontWeight: '700', writingDirection: 'ltr' }}>{p.phone || '—'}</T></View>
           <View style={[rtl.row, { justifyContent: 'space-between', padding: 12, borderRadius: R.md, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line, gap: 10 }]}><Muted style={{ fontSize: 12 }}>الإيميل</Muted><T style={{ fontSize: 13, flexShrink: 1, writingDirection: 'ltr' }} numberOfLines={1}>{session.user.email}</T></View>
         </View>
         {(!p.full_name || !p.phone || !p.car) && <T style={{ color: C.warn, fontSize: 13 }}>كمّل بياناتك حتى يتعرف عليك السائق بسرعة.</T>}
@@ -304,7 +304,6 @@ function Legal() {
   const open = (u: string) => Linking.openURL(u).catch(() => Alert.alert('تعذّر فتح الرابط'));
   return (
     <Card style={{ gap: 8 }}>
-      <Btn label="الإعدادات (الخط والأزرار واللغة)" kind="secondary" onPress={() => router.push('/settings')} />
       <Btn label="تواصل مع الدعم" kind="secondary" onPress={() => open(PAGES.support)} />
       <Btn label="سياسة الخصوصية" kind="secondary" onPress={() => open(PAGES.privacy)} />
       <Btn label="شروط الاستخدام" kind="secondary" onPress={() => open(PAGES.terms)} />

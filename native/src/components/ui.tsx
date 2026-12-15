@@ -57,7 +57,7 @@ type BtnProps = {
 export function Btn({ label, onPress, kind = 'primary', disabled, style, textStyle, small }: BtnProps) {
   const bg = kind === 'primary' ? C.accent : kind === 'danger' ? C.danger : kind === 'secondary' ? C.surface2 : 'transparent';
   const border = kind === 'ghost' ? C.accent : kind === 'secondary' ? C.line : 'transparent';
-  const fg = kind === 'primary' ? C.onAccent : kind === 'ghost' ? C.accent : '#fff';
+  const fg = kind === 'primary' ? C.onAccent : kind === 'ghost' ? C.accent : kind === 'secondary' ? C.text : '#fff';
   const bk = btnScale(usePrefs());
   return (
     <Pressable

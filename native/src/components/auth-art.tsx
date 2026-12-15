@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { Mark } from '@/components/logo-mark';
+import { BrandTile } from '@/components/brand-mark';
 import { T } from '@/components/ui';
 import { C } from '@/lib/theme';
 
@@ -48,11 +48,7 @@ export function AuthBg() {
 }
 
 export function LogoMark({ size = 46 }: { size?: number }) {
-  return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: '#14171A', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
-      <Mark size={size - 2} />
-    </View>
-  );
+  return <BrandTile size={size} />;
 }
 
 export function AuthBrand() {

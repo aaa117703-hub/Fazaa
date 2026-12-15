@@ -35,9 +35,11 @@ function OrderCard({ o, open, onToggle, onGo }: { o: Row; open: boolean; onToggl
           <Icon name={(ISSUE[o.issue] ? o.issue : 'other') as IconName} size={30} />
           <View style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', flexWrap: 'wrap', columnGap: 8 }}>
             <T style={{ fontWeight: '800', fontSize: 16 }}>{ISSUE[o.issue] ?? o.issue}</T>
+            {!!o.number && <T style={{ fontSize: 12, fontWeight: '700', color: C.muted }}>#{o.number}</T>}
             <T style={{ fontSize: 11.5, fontWeight: '500', color: C.accent }}>{ago(o.created_at)}{o.who ? ' · ' + o.who : ''}</T>
           </View>
           <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: col + '29' }}><T style={{ color: col, fontWeight: '800', fontSize: 12.5 }}>{lbl}</T></View>
+          <T style={{ color: C.muted, fontSize: 22, lineHeight: 24, transform: [{ rotate: open ? '-90deg' : '0deg' }] }}>‹</T>
         </View>
         {!!o.agreed_price && <T style={{ color: C.ok, fontWeight: '800' }}>السعر المتفق: {o.agreed_price.toLocaleString('en-US')} د.ع</T>}
         {open && (

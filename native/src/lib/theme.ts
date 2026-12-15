@@ -46,6 +46,10 @@ export type ThemeMode = 'auto' | 'dark' | 'light';
 export function applyTheme(mode: 'dark' | 'light') {
   Object.assign(C, mode === 'light' ? LIGHT : DARK);
 }
+// هل الوضع الحالي داكن (للشاشات اللي تحتاج قيم مختلفة للنص على الأصفر أو الخلفية)
+export function isDarkTheme(): boolean {
+  return C.bg === DARK.bg;
+}
 
 // أنماط StyleSheet تُعاد حسابها عند كل وصول، فتقرأ الألوان الحالية من C بدون إعادة تحميل التطبيق
 export function lazyStyles<T extends object>(make: () => T): T {

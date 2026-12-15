@@ -44,7 +44,7 @@ export default function SettingsSize() {
       <Card style={{ gap: 10, borderStyle: 'dashed', borderColor: C.accent }}>
         <Muted style={{ fontSize: 12 }}>معاينة حية</Muted>
         <T style={{ fontSize: 15, fontWeight: '600' }}>أقرب سطحة متاحة تبعد 4 كم عن موقعك</T>
-        <Btn label="بحث عن سيارات بحاجة إلى سحب" />
+        <Btn label="أرسل طلب لأقرب كرين" />
       </Card>
     </ScrollView>
   );

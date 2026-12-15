@@ -1,4 +1,5 @@
 import { router, Stack, usePathname } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { wasAsked } from '@/lib/permissions';
 import React, { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
@@ -17,6 +18,9 @@ import { AuthProvider, useAuth } from '@/lib/auth';
 import { evt, installDebug, notify, touchStat } from '@/lib/debuglog';
 import { usePrefs } from '@/lib/prefs';
 import { applyTheme, C } from '@/lib/theme';
+
+// الشاشة الأصلية تبقى ظاهرة لحد ما تبدأ الافتتاحية المتحركة (بدون ومضة)
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // نثبّت اتجاه التخطيط ونرسم RTL يدوياً حتى يكون السلوك واحداً على كل الأجهزة.
 I18nManager.allowRTL(false);

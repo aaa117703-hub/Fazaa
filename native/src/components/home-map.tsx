@@ -16,14 +16,6 @@ import { C, R } from '@/lib/theme';
 type Pos = { latitude: number; longitude: number };
 const K_SHOPS = 'sanad_map_shops', K_SPEED = 'sanad_map_speed';
 
-function Fab({ icon, on, onPress, label }: { icon: IconName; on: boolean; onPress: () => void; label: string }) {
-  return (
-    <Pressable onPress={onPress} accessibilityLabel={label} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.accent : 'rgba(20,23,26,0.88)', borderWidth: 1, borderColor: on ? C.accent : C.line }}>
-      <Icon name={icon} size={24} {...(on ? { mono: C.onAccent } : {})} />
-    </Pressable>
-  );
-}
-
 // الخريطة الرئيسية: الكرينات + طبقة المحلات + عداد السرعة (نفس الموقع).
 export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'default' | 'gps' | 'manual'; cranes: Crane[]; height?: number }) {
   const [shopsOn, setShopsOn] = useState(false);
@@ -37,9 +29,8 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
   // زر تحديد الموقع: يرجّع الخريطة لموقعك بسرعة
   const locateMe = () => mapRef.current?.animateToRegion({ ...pos, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 450);
 
-  useEffect(() => {
-    AsyncStorage.multiGet([K_SHOPS, K_SPEED]).then((r) => { setShopsOn(r[0][1] === '1'); setSpeedOn(r[1][1] === '1'); }).catch(() => {});
-  }, []);
+  // الأزرار العائمة (محلات التصليح وعداد السرعة) أُزيلت من الخريطة، فالطبقتان مطفأتان دائماً
+  useEffect(() => { setShopsOn(false); setSpeedOn(false); }, []);
 
   const loadShops = useCallback((rg: Region | null) => {
     if (!rg) return;
@@ -133,16 +124,6 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
           );
         })}
       </MapView>
-      <View style={{ position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 8 }}>
-        <Fab icon="mechanic" on={shopsOn} onPress={toggleShops} label="محلات التصليح" />
-        <Fab icon="speed" on={speedOn} onPress={toggleSpeed} label="عداد السرعة" />
-      </View>
-      {speedOn && (
-        <View pointerEvents="none" style={{ position: 'absolute', left: 10, bottom: 10, minWidth: 78, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 24, alignItems: 'center', backgroundColor: 'rgba(20,23,26,0.9)', borderWidth: 2, borderColor: kmh >= 120 ? C.danger : kmh < 2 ? C.line : C.accent }}>
-          <T style={{ fontSize: 28, fontWeight: '800', color: kmh >= 120 ? C.danger : C.text, lineHeight: 32 }}>{kmh}</T>
-          <T style={{ fontSize: 11, color: C.muted }}>كم/س</T>
-        </View>
-      )}
       <Pressable onPress={locateMe} accessibilityRole="button" accessibilityLabel="موقعي" hitSlop={6}
         style={{ position: 'absolute', bottom: 10, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
         <Svg width={22} height={22} viewBox="0 0 24 24">
@@ -152,8 +133,8 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
         </Svg>
       </Pressable>
       {!!hint && (
-        <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 66, padding: 8, borderRadius: 14, backgroundColor: 'rgba(20,23,26,0.9)' }}>
-          <T style={{ fontSize: 12, color: C.muted }}>{hint}</T>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 66, padding: 8, borderRadius: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line }}>
+          <T style={{ fontSize: 12, color: C.text }}>{hint}</T>
         </View>
       )}
     </View>

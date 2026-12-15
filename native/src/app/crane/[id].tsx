@@ -7,6 +7,7 @@ import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar, Badge } from '@/components/crane-card';
+import { Icon } from '@/components/icon';
 import { Btn, Card, Muted, T, rtl } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { askBlock } from '@/lib/blocks';
@@ -46,7 +47,7 @@ export default function CraneProfile() {
       <T style={{ fontSize: 22, fontWeight: '800' }}>{p.name}</T>
       <View style={[rtl.row, { gap: 8 }]}>{p.verified && <Badge txt="موثق" color={C.ok} />}<Badge txt={t.name} color={t.color} /></View>
       <Muted>{p.type}{p.governorate ? ' · ' + p.governorate : ''}</Muted>
-      {!!p.crane_make && <Muted>🚛 {[p.crane_make === 'غير مذكور' ? '' : p.crane_make, p.crane_model].filter(Boolean).join(' ')}</Muted>}
+      {!!p.crane_make && <View style={[rtl.row, { gap: 6, alignItems: 'center' }]}><Icon name="heavy" size={16} mono={C.muted} /><Muted>{[p.crane_make === 'غير مذكور' ? '' : p.crane_make, p.crane_model].filter(Boolean).join(' ')}</Muted></View>}
       {p.verified && (!!p.owner_name || !!p.plate) && (
         <View style={{ alignSelf: 'stretch', gap: 8 }}>
           {!!p.owner_name && <View style={[rtl.row, { justifyContent: 'space-between', padding: 12, borderRadius: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line }]}><Muted style={{ fontSize: 12 }}>الاسم الثلاثي</Muted><T style={{ fontWeight: '700' }}>{p.owner_name}</T></View>}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
 import { Animated, Easing, StyleSheet, useColorScheme, useWindowDimensions, View } from 'react-native';
 
 import { usePrefs } from '@/lib/prefs';
@@ -6,6 +7,7 @@ import { usePrefs } from '@/lib/prefs';
 // أنميشن الدخول: ثانيتين بالضبط، بعلامة الدبوس الجديدة فقط.
 // 0.10s ظهور الدبوس · 0.45s نبضة دائرية · 1.55s تلاشي الشاشة (تنتهي عند 2.00s).
 const MARK = require('../../assets/images/brand-mark.png');
+const hideNative = () => { SplashScreen.hideAsync().catch(() => {}); };
 const YELLOW_RING = 'rgba(255,201,60,0.55)';
 const BOX = 124;
 const RING = BOX + 24;
@@ -48,6 +50,8 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
   return (
     <Animated.View
       pointerEvents="none"
+      // الشاشة الأصلية تنطفئ فقط بعد رسم أول إطار من الافتتاحية: بدون ومضة بيضاء
+      onLayout={hideNative}
       style={[StyleSheet.absoluteFill, { width, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', opacity: overlayOpacity, transform: [{ scale: overlayScale }] }]}
     >
       <View style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>

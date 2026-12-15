@@ -8,10 +8,10 @@ export type TabIconName = 'settings' | 'membership' | 'home' | 'driver' | 'order
 const OUTLINE = '#8C949B';
 const DETAIL = '#F5F5F0';
 
-export function TabIcon({ name, size, mono }: { name: TabIconName; size: number; mono?: string }) {
+export function TabIcon({ name, size, mono, sw: strokeW = 2 }: { name: TabIconName; size: number; mono?: string; sw?: number }) {
   const O = mono ?? OUTLINE;
   const D = mono ?? DETAIL;
-  const sw = 2;
+  const sw = strokeW;
   const cap = { strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   let body: React.ReactNode = null;
   switch (name) {

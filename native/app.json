@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sanadjaik",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.sanadjaik.app",
       "supportsTablet": false,
@@ -38,9 +38,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#14171A",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 48
+          "backgroundColor": "#FFFFFF",
+          "dark": { "backgroundColor": "#14171A" },
+          "resizeMode": "contain"
         }
       ],
       [

@@ -57,7 +57,7 @@ export default function SettingsGeneral() {
             </Pressable>
           ))}
         </View>
-        <Muted style={{ fontSize: 12 }}>الترجمة الإنجليزية والكردية (سۆرانی) تجريبية وتشمل أغلب النصوص. الكردية تحتاج مراجعة متحدث قبل الإطلاق.</Muted>
+        <Muted style={{ fontSize: 12 }}>اللغات الإضافية قيد التطوير (قريباً).</Muted>
       </Card>
 
       <Card style={{ gap: 14 }}>

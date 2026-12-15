@@ -3,6 +3,7 @@ import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon, type IconName } from '@/components/icon';
 import { Card, Muted, T, rtl } from '@/components/ui';
 import { useAccount } from '@/lib/owner';
 import { BTN_STEPS, FONT_STEPS, Lang, usePrefs } from '@/lib/prefs';
@@ -11,10 +12,11 @@ import { C } from '@/lib/theme';
 const LANG_NAME: Record<Lang, string> = { ar: 'العربية', en: 'English', ckb: 'کوردی' };
 
 // صف واحد قابل للضغط: العنوان بالطرف الأيمن، والقيمة الحالية بعده، والسهم يعني إن الصف يفتح صفحة.
-function Row({ label, value, onPress }: { label: string; value?: string; onPress: () => void }) {
+function Row({ label, value, icon, onPress }: { label: string; value?: string; icon: IconName; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => [rtl.row, { paddingVertical: 14, paddingHorizontal: 14, gap: 10, opacity: pressed ? 0.7 : 1 }]}>
+      style={({ pressed }) => [rtl.row, { minHeight: 48, paddingVertical: 12, paddingHorizontal: 14, gap: 12, opacity: pressed ? 0.7 : 1 }]}>
+      <Icon name={icon} size={18} mono={C.muted} />
       <T style={{ flex: 1, fontWeight: '700' }}>{label}</T>
       {!!value && <Muted style={{ fontSize: 14 }}>{value}</Muted>}
       <T style={{ color: C.muted, fontSize: 22, lineHeight: 26 }}>‹</T>
@@ -37,6 +39,13 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
   );
 }
 
+// قيمة واحدة إذا الخط والأزرار بنفس الحجم (بدل «صغير · صغير»)
+function sizeLabel(f: number, b: number): string {
+  const fs = FONT_STEPS[f]?.[1] ?? 'عادي';
+  const bs = BTN_STEPS[b]?.[1] ?? 'عادي';
+  return fs === bs ? fs : `${fs} · ${bs}`;
+}
+
 export default function Settings() {
   const insets = useSafeAreaInsets();
   const p = usePrefs();
@@ -47,27 +56,27 @@ export default function Settings() {
       <Muted>كل الإعدادات تنحفظ على جهازك فقط.</Muted>
 
       <Group title="الحساب">
-        <Row label="حسابي" onPress={() => router.navigate('/profile')} />
-        <Row label="نوع الحساب" value={acct.type === 'owner' ? 'صاحب كرين' : 'زبون'} onPress={() => router.push('/settings-account' as never)} />
-        <Row label="الوثائق الرسمية" onPress={() => router.push('/documents' as never)} />
+        <Row label="حسابي" icon="profile" onPress={() => router.navigate('/profile')} />
+        <Row label="نوع الحساب" icon="verified" value={acct.type === 'owner' ? 'صاحب كرين' : 'زبون'} onPress={() => router.push('/settings-account' as never)} />
+        <Row label="الوثائق الرسمية" icon="doc" onPress={() => router.push('/documents' as never)} />
       </Group>
 
       <Group title="العرض">
-        <Row label="حجم الخط والأزرار" value={`${FONT_STEPS[p.fontStep]?.[1] ?? 'عادي'} · ${BTN_STEPS[p.btnStep]?.[1] ?? 'عادي'}`} onPress={() => router.push('/settings-size' as never)} />
-        <Row label="اللغة والمظهر" value={LANG_NAME[p.lang]} onPress={() => router.push('/settings-general' as never)} />
+        <Row label="حجم الخط والأزرار" icon="eye" value={sizeLabel(p.fontStep, p.btnStep)} onPress={() => router.push('/settings-size' as never)} />
+        <Row label="اللغة والمظهر" icon="chat" value={LANG_NAME[p.lang]} onPress={() => router.push('/settings-general' as never)} />
       </Group>
 
       <Group title="السائق والعضوية">
-        <Row label="لوحة السائق" onPress={() => router.navigate('/driver')} />
-        <Row label="العضوية" onPress={() => router.navigate('/packages')} />
+        <Row label="لوحة السائق" icon="driver" onPress={() => router.navigate('/driver')} />
+        <Row label="العضوية" icon="star" onPress={() => router.navigate('/packages')} />
       </Group>
 
       <Group title="الجهاز">
-        <Row label="الأذونات" onPress={() => router.push('/settings-permissions' as never)} />
+        <Row label="الأذونات" icon="lock" onPress={() => router.push('/settings-permissions' as never)} />
       </Group>
 
       <Group title="عن التطبيق">
-        <Row label="عن سند جايك والدعم" onPress={() => router.push('/settings-about' as never)} />
+        <Row label="عن سند جايك والدعم" icon="other" onPress={() => router.push('/settings-about' as never)} />
       </Group>
     </ScrollView>
   );

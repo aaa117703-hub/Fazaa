@@ -3,16 +3,28 @@ import React from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon, type IconName } from '@/components/icon';
 import { Card, Muted, T, rtl } from '@/components/ui';
 import { C } from '@/lib/theme';
 
 // خدمات الطريق: كل خدمة تفتح شاشة طلب السحب (الخدمة المختارة تنعبى بالشاشة نفسها)
-const ROAD = ['سحب', 'بطارية', 'إطار', 'وقود', 'مفاتيح', 'حادث'];
+const ROAD: { label: string; icon: IconName; sub: string }[] = [
+  { label: 'سحب', icon: 'tow', sub: 'سحب السيارة بالسطحة أو الهيدروليك' },
+  { label: 'بطارية', icon: 'battery', sub: 'شحن أو تبديل البطارية بمكانك' },
+  { label: 'إطار', icon: 'tire', sub: 'تغيير الإطار أو تصليح البنشر' },
+  { label: 'وقود', icon: 'fuel', sub: 'توصيل وقود لحد ما توصل المحطة' },
+  { label: 'مفاتيح', icon: 'locked', sub: 'فتح السيارة المقفلة بأمان' },
+  { label: 'حادث', icon: 'accident', sub: 'سحب ومساعدة بعد الحادث' },
+];
 
-function Row({ label, sub, onPress }: { label: string; sub?: string; onPress: () => void }) {
+// شارة أيقونة هادئة + اسم الخدمة + سطر وصف واحد
+function Row({ label, sub, icon, onPress }: { label: string; sub?: string; icon: IconName; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}
-      style={({ pressed }) => [rtl.row, { paddingVertical: 14, paddingHorizontal: 14, gap: 10, opacity: pressed ? 0.7 : 1 }]}>
+      style={({ pressed }) => [rtl.row, { paddingVertical: 14, paddingHorizontal: 14, gap: 12, opacity: pressed ? 0.7 : 1 }]}>
+      <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: C.surface2, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={18} mono={C.accent} />
+      </View>
       <View style={{ flex: 1, gap: 2 }}>
         <T style={{ fontWeight: '700' }}>{label}</T>
         {!!sub && <Muted style={{ fontSize: 12 }}>{sub}</Muted>}
@@ -45,12 +57,12 @@ export default function Services() {
 
       <Group title="خدمات الطريق">
         {ROAD.map((s) => (
-          <Row key={s} label={s} onPress={() => router.push('/request' as never)} />
+          <Row key={s.label} label={s.label} sub={s.sub} icon={s.icon} onPress={() => router.push('/request' as never)} />
         ))}
       </Group>
 
       <Group title="الطوارئ">
-        <Row label="طوارئ SOS" sub="اتصال سريع بجهات الطوارئ" onPress={() => router.push('/sos' as never)} />
+        <Row label="طوارئ SOS" sub="اتصال سريع بجهات الطوارئ" icon="sos" onPress={() => router.push('/sos' as never)} />
       </Group>
     </ScrollView>
   );

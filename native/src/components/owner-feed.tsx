@@ -81,7 +81,7 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
       {!crane && !loading && (
         <Card style={{ gap: 8, borderColor: C.accent }}>
           <T style={{ fontWeight: '800', fontSize: 17 }}>سجّل كرينك حتى تبدأ</T>
-          <Muted>حسابك صاحب كرين. سجّل كرينك وارفع الوثائق من تبويب «سائق»، وبعد التوثيق تجيك الطلبات.</Muted>
+          <Muted>حسابك صاحب كرين. سجّل كرينك وارفع الوثائق من الإعدادات ← لوحة السائق، وبعد التوثيق تجيك الطلبات.</Muted>
           <Btn label="سجّل كرينك" onPress={() => router.navigate('/driver' as never)} />
         </Card>
       )}
@@ -91,7 +91,7 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
             <T style={{ fontWeight: '800', flex: 1 }}>{crane.name}</T>
             <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: (crane.status === 'available' ? C.ok : C.warn) + '29' }}><T style={{ color: crane.status === 'available' ? C.ok : C.warn, fontWeight: '800', fontSize: 12.5 }}>{crane.status === 'available' ? 'متاح' : 'مشغول'}</T></View>
           </View>
-          <Muted style={{ fontSize: 12.5 }}>غيّر حالتك ووثائقك من تبويب «سائق».</Muted>
+          <Muted style={{ fontSize: 12.5 }}>غيّر حالتك ووثائقك من الإعدادات ← لوحة السائق.</Muted>
         </Card>
       )}
 

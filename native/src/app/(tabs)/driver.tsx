@@ -382,7 +382,7 @@ export default function Driver() {
               <View key={t.id} style={{ gap: 4, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
                 <T style={{ fontWeight: '800' }}>{cn}{t.number ? ' · #' + t.number : ''}</T>
                 <Muted style={{ fontSize: 13 }}>من: موقع الزبون{'  ←  '}إلى: {t.destination ?? 'غير محدد'}</Muted>
-                <T style={{ color: C.accent, fontWeight: '700' }}>{km != null ? 'المسافة: ' + fmtDist(km) : 'المسافة: —'}{t.agreed_price ? '  ·  ' + t.agreed_price.toLocaleString('en-US') + ' د.ع' : ''}</T>
+                <T style={{ color: C.accent, fontWeight: '700' }}>{t.agreed_price ? 'الأجرة: ' + t.agreed_price.toLocaleString('en-US') + ' د.ع' : km != null ? 'المسافة: ' + fmtDist(km) : 'المسافة: —'}</T>
               </View>
             );
           })}
@@ -399,7 +399,7 @@ export default function Driver() {
               {!!p?.car && (() => {
                 const mk = Object.keys(CARS).find((m) => p.car!.startsWith(m + ' ')); const sp = mk ? carSpec(mk, p.car!.slice(mk.length + 1).replace(/\s*(19|20)\d{2}$/, '')) : null;
                 const line = p.car_weight_kg || p.car_length_m ? carSpecText(p.car_weight_kg, p.car_length_m ? +p.car_length_m : null, false) : sp ? carSpecText(sp.kg, sp.m, true) : '';
-                return <View style={{ gap: 2 }}><T style={{ color: C.accent, fontWeight: '700' }}>🚗 {p.car}</T>{!!line && <Muted style={{ fontSize: 12.5 }}>{line}</Muted>}</View>;
+                return <View style={{ gap: 2 }}><View style={[rtl.row, { gap: 6, alignItems: 'center' }]}><Icon name="tow" size={16} mono={C.accent} /><T style={{ color: C.accent, fontWeight: '700' }}>{p.car}</T></View>{!!line && <Muted style={{ fontSize: 12.5 }}>{line}</Muted>}</View>;
               })()}
               <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>
                 {!!p?.phone && <Btn small label="اتصل" style={{ backgroundColor: C.ok }} onPress={() => dial(p.full_name ?? 'الزبون', p.phone ?? '')} />}

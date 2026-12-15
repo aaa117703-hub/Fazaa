@@ -117,7 +117,7 @@ export default function Documents() {
         {!loaded ? (
           <ActivityIndicator color={C.accent} />
         ) : !craneId ? (
-          <Card><Muted>ما عندك كرين مسجّل. سجّل كسائق أول من تبويب «سائق».</Muted></Card>
+          <Card><Muted>ما عندك كرين مسجّل. سجّل كسائق أول من الإعدادات ← لوحة السائق.</Muted></Card>
         ) : (
           <Card style={{ gap: 14 }}>
             <Muted>{verified ? 'وثائقك موثّقة.' : 'ارفع الوثائق الأربع (' + done + '/4). نفحصها تلقائياً.'}</Muted>
