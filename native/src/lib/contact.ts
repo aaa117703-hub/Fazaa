@@ -38,7 +38,7 @@ type C = { id: string; name: string; is_demo?: boolean };
 // how: 'tel' | 'wa'. إذا الجهاز ما يتصل (ايباد) نعرض الرقم مع واتساب.
 export async function contact(c: C, how: 'tel' | 'wa', pos: Pos, signedIn: boolean, goLogin: () => void) {
   if (!signedIn) { goLogin(); return; }
-  if (c.is_demo) { Alert.alert('كرين تجريبي', 'هذا كرين تجريبي، ما عنده رقم حقيقي.'); return; }
+  if (c.is_demo) { Alert.alert('الكرين غير متاح للتواصل', 'ما عنده رقم حقيقي حالياً.'); return; }
   try {
     const phone = await phoneOf(c.id);
     if (!phone) { Alert.alert('ما كو رقم', 'ما لكينا رقم هذا الكرين.'); return; }

@@ -1,9 +1,9 @@
 import { router, Stack, usePathname } from 'expo-router';
 import { wasAsked } from '@/lib/permissions';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, useFonts } from '@expo-google-fonts/cairo';
-import { Appearance, I18nManager, View } from 'react-native';
+import { Animated, Appearance, Easing, I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DebugConsole } from '@/components/debug-console';
@@ -44,6 +44,11 @@ function Shell() {
     wasAsked().then((a) => { if (!a) router.push('/permissions'); });
   }, [splash, prefs.loaded, prefs.onboarded, path]);
   useEffect(() => { evt('route →', path); }, [path]);
+  // انتقال الرئيسية تحت السبلاش: يبدأ 1.60s ويكتمل مع 2.00s
+  const reveal = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(reveal, { toValue: 1, duration: 400, delay: 1600, easing: Easing.bezier(0.22, 1, 0.36, 1), useNativeDriver: true }).start();
+  }, [reveal]);
   useEffect(() => { evt('auth ready =', ready); }, [ready]);
   return (
     <View
@@ -54,6 +59,7 @@ function Shell() {
         notify();
       }}>
       <StatusBar style={resolvedTheme === 'light' ? 'dark' : 'light'} />
+      <Animated.View style={{ flex: 1, opacity: reveal, transform: [{ scale: reveal.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1] }) }] }}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="login" options={{ presentation: 'modal' }} />
@@ -77,6 +83,7 @@ function Shell() {
         <Stack.Screen name="settings-general" />
         <Stack.Screen name="settings-about" />
       </Stack>
+      </Animated.View>
       <UpdateGate />
       <VersionGate />
       <OfflineBar />

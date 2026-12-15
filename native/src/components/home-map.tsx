@@ -133,7 +133,7 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
           );
         })}
       </MapView>
-      <View style={{ position: 'absolute', top: 10, right: 10, gap: 8 }}>
+      <View style={{ position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 8 }}>
         <Fab icon="mechanic" on={shopsOn} onPress={toggleShops} label="محلات التصليح" />
         <Fab icon="speed" on={speedOn} onPress={toggleSpeed} label="عداد السرعة" />
       </View>

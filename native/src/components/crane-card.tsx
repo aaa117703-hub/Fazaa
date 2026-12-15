@@ -41,7 +41,6 @@ export function CraneCard({ c, d, onCall, onWa, onRoute, onOpen, onRequest }: { 
         <View style={{ flex: 1, gap: 3 }}>
           <View style={[rtl.row, { gap: 6, flexWrap: 'wrap' }]}>
             <T style={{ fontSize: 17, fontWeight: '800' }}>{c.name}</T>
-            {c.is_demo && <Badge txt="تجريبي" color={C.muted} />}
             {c.verified && <Badge txt="موثق" color={C.ok} />}
             {t.id !== 'bronze' && <Badge txt={t.name} color={t.color} />}
           </View>
@@ -59,7 +58,7 @@ export function CraneCard({ c, d, onCall, onWa, onRoute, onOpen, onRequest }: { 
       </View>
       {!!onRequest && !c.is_demo && <Btn label="اطلب هذا الكرين" onPress={onRequest} small />}
       <View style={[rtl.row, { gap: 8 }]}>
-        <Btn label="اتصال" kind="secondary" onPress={onCall} style={{ flex: 2 }} small />
+        <Btn label="اتصال" onPress={onCall} style={{ flex: 2, backgroundColor: C.ok }} small />
         {!c.is_demo && <Btn label="واتساب" kind="secondary" onPress={onWa} style={{ flex: 1.4 }} small />}
         <Btn label="طريق" kind="secondary" onPress={onRoute} style={{ flex: 1.2 }} small />
       </View>
