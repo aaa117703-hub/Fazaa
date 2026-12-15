@@ -27,7 +27,8 @@ export function T({ style, children, ...p }: TextProps) {
   const pr = usePrefs(), k = fontScale(pr) * CAIRO_ADJ;
   const f = StyleSheet.flatten(style) as TextStyle | undefined;
   const size = (f?.fontSize ?? 15) * k;
-  const lh = f?.lineHeight ? f.lineHeight * k : undefined;
+  // ارتفاع سطر افتراضي 1.45 (الحروف العربية مع التشكيل تنقص من الأعلى والأسفل إذا كان أقل)
+  const lh = f?.lineHeight ? f.lineHeight * k : size * 1.45;
   const en = pr.lang === 'en';
   return (
     <Text {...p} style={[{ color: C.text }, rtl.text, style, { fontSize: size, lineHeight: lh, fontFamily: fontFor(f?.fontWeight), fontWeight: 'normal' }, en && { textAlign: 'left', writingDirection: 'ltr' }]}>

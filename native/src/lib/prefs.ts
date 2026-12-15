@@ -13,7 +13,14 @@ const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
 AsyncStorage.getItem(KEY).then((v) => {
-  try { if (v) state = { ...state, ...JSON.parse(v) }; } catch { /* */ }
+  try {
+    if (v) {
+      const saved = JSON.parse(v);
+      state = { ...state, ...saved };
+      // ترحيل مرة وحدة: الوضع الفاتح صار افتراضياً، فنرجّع القيمة القديمة (داكن/تلقائي) إلى الفاتح
+      if (!saved.themeDefaultV2) { state = { ...state, theme: 'light' }; AsyncStorage.setItem(KEY, JSON.stringify({ ...state, loaded: undefined, themeDefaultV2: true })).catch(() => {}); }
+    }
+  } catch { /* */ }
   state = { ...state, loaded: true };
   emit();
 }).catch(() => { state = { ...state, loaded: true }; emit(); });
@@ -21,7 +28,7 @@ AsyncStorage.getItem(KEY).then((v) => {
 export function setPrefs(patch: Partial<Prefs>) {
   state = { ...state, ...patch };
   const { loaded: _l, ...save } = state; // eslint-disable-line @typescript-eslint/no-unused-vars
-  AsyncStorage.setItem(KEY, JSON.stringify(save)).catch(() => {});
+  AsyncStorage.setItem(KEY, JSON.stringify({ ...save, themeDefaultV2: true })).catch(() => {});
   emit();
 }
 export const getPrefs = () => state;

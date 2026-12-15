@@ -3,7 +3,7 @@ import { CustomerOffers } from '@/components/bidding';
 import { OrderChat } from '@/components/order-chat';
 import { StarPicker } from '@/components/stars';
 import { CancelSheet, CUSTOMER_REASONS } from '@/components/cancel-reason';
-import { geoAlert, getFix } from '@/lib/geo';
+import * as Location from 'expo-location';
 import { BackBar } from '@/components/back-bar';
 import { router, useLocalSearchParams } from 'expo-router';
 import { dial } from '@/lib/contact';
@@ -32,6 +32,7 @@ type Req = { cancel_reason?: string | null; cancelled_by?: string | null; arrive
 type Info = { id: string; name: string; type: string; verified: boolean; phone: string };
 type Trk = { lat: number | null; lng: number | null } | null;
 
+const BAGHDAD = { latitude: 33.3152, longitude: 44.3661 };
 const inp = { fontFamily: fontFor('400'), backgroundColor: C.surface2, color: C.text, borderRadius: 13, height: 42, paddingHorizontal: 14, paddingVertical: 0, fontSize: 15, textAlign: 'right' as const, borderWidth: 1, borderColor: C.line };
 const waNum = (p: string) => { let d = p.replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('964')) return d; if (d.startsWith('0')) d = d.slice(1); return '964' + d; };
 
@@ -56,13 +57,44 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const clientKey = useRef(newKey());
+  const [pin, setPin] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [pinOk, setPinOk] = useState(false);
+  const [locNote, setLocNote] = useState('جاري تحديد موقعك…');
+  const mapRef = useRef<MapView>(null);
+  // تحديد سريع وبدون حجب: آخر موقع معروف، ثم قراءة شبكية بمهلة 5 ثواني، وإذا فشل كله نستخدم بغداد والزبون يحرّك الدبوس
+  useEffect(() => {
+    let off = false;
+    const go = (c: { latitude: number; longitude: number }) => {
+      if (off) return; setPin(c); setLocNote('حرّك الخريطة وثبّت الدبوس على موقعك');
+      mapRef.current?.animateToRegion({ ...c, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 400);
+    };
+    (async () => {
+      let got = false;
+      try {
+        const last = await Location.getLastKnownPositionAsync({ maxAge: 60 * 60 * 1000 }).catch(() => null);
+        if (last) { go({ latitude: last.coords.latitude, longitude: last.coords.longitude }); got = true; }
+        let perm = await Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
+        if (perm.status !== 'granted') perm = await Location.requestForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
+        if (perm.status !== 'granted') { if (!off) setLocNote('الموقع مو مفعّل. حرّك الخريطة وثبّت الدبوس على مكانك.'); }
+        else {
+          const r = await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }), new Promise<null>((res) => setTimeout(() => res(null), 5000))]);
+          if (r) { go({ latitude: r.coords.latitude, longitude: r.coords.longitude }); got = true; }
+          else if (!off && !got) setLocNote('ما قدرنا نحدد موقعك بسرعة. حرّك الخريطة وثبّت الدبوس.');
+        }
+      } catch { if (!off) setLocNote('حرّك الخريطة وثبّت الدبوس على موقعك.'); }
+      if (!off) setPin((p) => p ?? BAGHDAD);
+    })();
+    return () => { off = true; };
+  }, []);
   const [guide, setGuide] = useState<{ min: number; max: number } | null>(null);
   useEffect(() => { let off = false; setGuide(null); supabase.rpc('price_guide', { p_issue: issue }).then((x) => { if (!off && x.data && (x.data as { min?: number }).min) setGuide(x.data as { min: number; max: number }); }, () => {}); return () => { off = true; }; }, [issue]);
   const send = async () => {
+    if (busy) return;
     setBusy(true); setErr('');
+    let ok = false;
     try {
-      let p: { latitude: number; longitude: number };
-      try { p = await getFix(); } catch (e) { setBusy(false); setErr('ما كدرنا نحدد موقعك. فعّل الموقع من إعدادات الجهاز وجرّب مرة ثانية.'); geoAlert(e, 'الطلب يحتاج موقعك حتى يوصل لأقرب سائق.'); return; }
+      // الموقع من الدبوس على الخريطة (اللي يحركه الزبون)، ما نوقف الإرسال بسبب GPS
+      const p = pin ?? BAGHDAD;
       const { data, error } = await supabase.rpc('create_request_once', { p_client_key: clientKey.current, p_lat: p.latitude, p_lng: p.longitude, p_issue: issue, p_destination: dest.trim() || null, p_note: note.trim() || null, p_crane_id: craneId || null });
       if (error) throw error;
       const r = data as { request_id: string; targets: number | null; duplicate?: boolean };
@@ -74,8 +106,10 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
           .then(({ data }) => { const g = data as { lat?: number; lng?: number } | null; if (g && typeof g.lat === 'number' && typeof g.lng === 'number') return supabase.rpc('set_request_destination', { p_request_id: r.request_id, p_lat: g.lat, p_lng: g.lng }); })
           .catch(() => {});
       }
+      ok = true;
       onSent({ id: r.request_id, targets: r.targets });
-    } catch (e) { setErr((e as { message?: string })?.message?.includes('limit') ? 'طلبات كثيرة. انتظر شوي.' : 'تعذّر إرسال الطلب. جرّب مرة ثانية.'); setBusy(false); }
+    } catch (e) { setErr((e as { message?: string })?.message?.includes('limit') ? 'طلبات كثيرة. انتظر شوي.' : 'تعذّر إرسال الطلب. جرّب مرة ثانية.'); }
+    finally { if (!ok) setBusy(false); }
   };
   return (
     <>
@@ -92,6 +126,18 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
         </View>
         <Muted style={{ fontSize: 12.5 }}>{issueName(issue)}</Muted>
         {!!guide && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر استرشادي: {guide.min.toLocaleString('en-US')} – {guide.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>تقدير من أسعار طلبات سابقة، والسعر النهائي تتفق عليه مع السائق.</Muted></Card>}</View>
+      <View style={{ gap: 8 }}>
+        <Muted>موقعك</Muted>
+        <View style={{ height: 220, borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>
+          <MapView ref={mapRef} style={{ flex: 1 }} initialRegion={{ ...BAGHDAD, latitudeDelta: 0.1, longitudeDelta: 0.1 }}
+            onRegionChangeComplete={(r) => { setPin({ latitude: r.latitude, longitude: r.longitude }); setPinOk(false); }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '50%', marginLeft: -16, marginTop: -32 }}>
+            <Icon name="pin" size={32} />
+          </View>
+        </View>
+        <Muted style={{ fontSize: 12.5 }}>{locNote}</Muted>
+        <Btn label={pinOk ? 'تم تأكيد الموقع ✓' : 'تأكيد الموقع'} kind="secondary" onPress={() => setPinOk(true)} />
+      </View>
       <View style={{ gap: 6 }}><Muted>وين تريد توصل؟ (اختياري)</Muted><TextInput value={dest} onChangeText={setDest} maxLength={80} placeholder="مثال: ورشة بالحي الصناعي" placeholderTextColor={C.muted} style={inp} /></View>
       <View style={{ gap: 6 }}><Muted>ملاحظة (اختياري)</Muted><TextInput value={note} onChangeText={setNote} maxLength={140} placeholder="مثال: السيارة على الطريق الدولي" placeholderTextColor={C.muted} style={inp} /></View>
       {!!err && <T style={{ color: C.danger }}>{err}</T>}
