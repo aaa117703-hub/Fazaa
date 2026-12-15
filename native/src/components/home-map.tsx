@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { T } from '@/components/ui';
 import { dial } from '@/lib/contact';
@@ -32,6 +33,9 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
   const [hint, setHint] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const region = useRef<Region | null>(null);
+  const mapRef = useRef<MapView>(null);
+  // زر تحديد الموقع: يرجّع الخريطة لموقعك بسرعة
+  const locateMe = () => mapRef.current?.animateToRegion({ ...pos, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 450);
 
   useEffect(() => {
     AsyncStorage.multiGet([K_SHOPS, K_SPEED]).then((r) => { setShopsOn(r[0][1] === '1'); setSpeedOn(r[1][1] === '1'); }).catch(() => {});
@@ -93,6 +97,7 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
   return (
     <View style={{ height, borderRadius: R.lg, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>
       <MapView
+        ref={mapRef}
         key={src + (pos.latitude + pos.longitude).toFixed(2)} style={{ flex: 1 }}
         initialRegion={{ ...pos, latitudeDelta: src === 'default' ? 4 : 0.4, longitudeDelta: src === 'default' ? 4 : 0.4 }}
         showsUserLocation={false}
@@ -138,6 +143,14 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
           <T style={{ fontSize: 11, color: C.muted }}>كم/س</T>
         </View>
       )}
+      <Pressable onPress={locateMe} accessibilityRole="button" accessibilityLabel="موقعي" hitSlop={6}
+        style={{ position: 'absolute', bottom: 10, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
+        <Svg width={22} height={22} viewBox="0 0 24 24">
+          <Circle cx={12} cy={12} r={7} fill="none" stroke={C.accent} strokeWidth={2} />
+          <Circle cx={12} cy={12} r={2.5} fill={C.accent} />
+          <Path d="M12 1.5V5M12 19V22.5M1.5 12H5M19 12H22.5" stroke={C.accent} strokeWidth={2} strokeLinecap="round" fill="none" />
+        </Svg>
+      </Pressable>
       {!!hint && (
         <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 66, padding: 8, borderRadius: 14, backgroundColor: 'rgba(20,23,26,0.9)' }}>
           <T style={{ fontSize: 12, color: C.muted }}>{hint}</T>

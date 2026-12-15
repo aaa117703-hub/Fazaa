@@ -21,13 +21,13 @@ const DARK = {
 };
 
 const LIGHT: typeof DARK = {
-  bg: '#EEF0F3',
-  surface: '#F7F8FA',
-  surface2: '#E6E9EE',
+  bg: '#F6F7F9',
+  surface: '#FFFFFF',
+  surface2: '#EEF1F4',
   bar: '#FFFFFF',
-  line: '#D5DAE0',
-  text: '#14171A',
-  muted: '#5E6670',
+  line: '#E5E7EB',
+  text: '#111827',
+  muted: '#6B7280',
   silver: '#4A5058',
   accent: '#D99A00',
   accent2: '#FFC93C',
