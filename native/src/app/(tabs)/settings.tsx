@@ -57,6 +57,11 @@ export default function Settings() {
         <Row label="اللغة والمظهر" value={LANG_NAME[p.lang]} onPress={() => router.push('/settings-general' as never)} />
       </Group>
 
+      <Group title="السائق والعضوية">
+        <Row label="لوحة السائق" onPress={() => router.navigate('/driver')} />
+        <Row label="العضوية" onPress={() => router.navigate('/packages')} />
+      </Group>
+
       <Group title="الجهاز">
         <Row label="الأذونات" onPress={() => router.push('/settings-permissions' as never)} />
       </Group>

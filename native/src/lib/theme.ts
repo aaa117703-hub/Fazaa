@@ -56,11 +56,11 @@ export function lazyStyles<T extends object>(make: () => T): T {
 
 export const R = { sm: 16, md: 22, lg: 28, pill: 999 } as const;
 
-// خط Tajawal (نفس خط الموقع): عائلة لكل وزن (RN ما يركّب الأوزان لخط مخصص)
+// خط Cairo (Google Fonts): عائلة لكل وزن (RN ما يركّب الأوزان لخط مخصص)
 export function fontFor(weight?: string | number): string {
   const w = parseInt(String(weight ?? '400').replace('bold', '700').replace('normal', '400'), 10) || 400;
-  if (w >= 700) return 'Tajawal_700Bold';
-  if (w >= 600) return 'Tajawal_700Bold';
-  if (w >= 500) return 'Tajawal_500Medium';
-  return 'Tajawal_400Regular';
+  if (w >= 700) return 'Cairo_700Bold';
+  if (w >= 600) return 'Cairo_600SemiBold';
+  if (w >= 500) return 'Cairo_500Medium';
+  return 'Cairo_400Regular';
 }

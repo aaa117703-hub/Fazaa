@@ -1,9 +1,9 @@
 import React from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 // أيقونات شريط التنقل: من ملف الأيقونات المعتمد (خطوط 2px على شبكة 24×24).
 // العادي: الخطوط الخارجية رمادية والتفاصيل بيضاء. المفعّل: كله بلون واحد (mono).
-export type TabIconName = 'settings' | 'membership' | 'home' | 'driver' | 'orders' | 'sos';
+export type TabIconName = 'settings' | 'membership' | 'home' | 'driver' | 'orders' | 'sos' | 'services' | 'request';
 
 const OUTLINE = '#8C949B';
 const DETAIL = '#F5F5F0';
@@ -48,6 +48,24 @@ export function TabIcon({ name, size, mono }: { name: TabIconName; size: number;
           <Circle cx={12} cy={12} r={9} fill="none" stroke={O} strokeWidth={sw} {...cap} />
           <Circle cx={12} cy={12} r={2.25} fill="none" stroke={D} strokeWidth={sw} {...cap} />
           <Path d="M3.5 10.5H9.75M14.25 10.5H20.5M12 14.25V21" fill="none" stroke={O} strokeWidth={sw} {...cap} />
+        </>
+      );
+      break;
+    case 'services':
+      body = (
+        <>
+          <Rect x={4} y={4} width={6.5} height={6.5} rx={1.8} fill="none" stroke={O} strokeWidth={sw} {...cap} />
+          <Rect x={13.5} y={4} width={6.5} height={6.5} rx={1.8} fill="none" stroke={O} strokeWidth={sw} {...cap} />
+          <Rect x={4} y={13.5} width={6.5} height={6.5} rx={1.8} fill="none" stroke={O} strokeWidth={sw} {...cap} />
+          <Rect x={13.5} y={13.5} width={6.5} height={6.5} rx={1.8} fill="none" stroke={D} strokeWidth={sw} {...cap} />
+        </>
+      );
+      break;
+    case 'request':
+      body = (
+        <>
+          <Path d="M8 3V12.5A4 4 0 0 0 16 12.5V9" fill="none" stroke={D} strokeWidth={sw + 0.4} {...cap} />
+          <Path d="M5 3H11" fill="none" stroke={D} strokeWidth={sw + 0.4} {...cap} />
         </>
       );
       break;

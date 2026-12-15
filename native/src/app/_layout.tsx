@@ -2,7 +2,7 @@ import { router, Stack, usePathname } from 'expo-router';
 import { wasAsked } from '@/lib/permissions';
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Tajawal_400Regular, Tajawal_500Medium, Tajawal_700Bold, useFonts } from '@expo-google-fonts/tajawal';
+import { Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, useFonts } from '@expo-google-fonts/cairo';
 import { Appearance, I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -27,7 +27,7 @@ installDebug();
 
 function Shell() {
   const { ready } = useAuth();
-  const [fonts, fontErr] = useFonts({ Tajawal_400Regular, Tajawal_500Medium, Tajawal_700Bold });
+  const [fonts, fontErr] = useFonts({ Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold });
   const [splash, setSplash] = useState(true);
   const path = usePathname();
   const prefs = usePrefs();
