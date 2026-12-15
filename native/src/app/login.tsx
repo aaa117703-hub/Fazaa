@@ -154,7 +154,7 @@ export default function Login() {
             )}
             {!!err && <T style={{ color: C.danger, textAlign: 'center' }}>{err}</T>}
             {!!info && <T style={{ color: C.ok, textAlign: 'center' }}>{info}</T>}
-            {busy ? <ActivityIndicator color={C.accent} /> : <Btn disabled={!canSubmit} style={canSubmit ? undefined : { backgroundColor: C.surface2 }} label={mode === 'in' ? 'دخول' : mode === 'forgot' ? 'أرسل الرابط' : 'إنشاء الحساب'} onPress={submit} style={{ minHeight: 54 }} />}
+            {busy ? <ActivityIndicator color={C.accent} /> : <Btn disabled={!canSubmit} label={mode === 'in' ? 'دخول' : mode === 'forgot' ? 'أرسل الرابط' : 'إنشاء الحساب'} onPress={submit} style={[{ minHeight: 54 }, canSubmit ? {} : { backgroundColor: C.surface2 }]} />}
             {mode !== 'forgot' && (
               <View style={{ gap: 12 }}>
                 <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10 }}>
