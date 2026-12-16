@@ -8,7 +8,7 @@ import { BackBar } from '@/components/back-bar';
 import { router, useLocalSearchParams } from 'expo-router';
 import { dial } from '@/lib/contact';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,6 +19,7 @@ import { distKm, GOVS } from '@/lib/data';
 import { report } from '@/lib/report';
 import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
+import { pickOrderPhoto, uploadOrderPhoto } from '@/lib/order-photo';
 import { C, fontFor, R } from '@/lib/theme';
 
 export const AK = 'sanad_active_req';
@@ -53,6 +54,7 @@ export default function Request() {
 const newKey = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); });
 
 function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: string; onSent: (a: { id: string; targets: number | null }) => void }) {
+  const [photo, setPhoto] = useState<string | null>(null);
   const [issue, setIssue] = useState(ISSUES.some((i) => i[0] === issueParam) ? String(issueParam) : 'tow');
   const [dest, setDest] = useState('');
   const [note, setNote] = useState('');
@@ -111,6 +113,8 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
           .then(({ data }) => { const g = data as { lat?: number; lng?: number } | null; if (g && typeof g.lat === 'number' && typeof g.lng === 'number') return supabase.rpc('set_request_destination', { p_request_id: r.request_id, p_lat: g.lat, p_lng: g.lng }); })
           .catch(() => {});
       }
+      // صورة مكان السيارة (اختيارية): ترفع بالخلفية بعد نجاح الطلب، ما تعطّل الإرسال
+      if (photo && !r.duplicate) uploadOrderPhoto(r.request_id, photo).catch(() => {});
       ok = true;
       onSent({ id: r.request_id, targets: r.targets });
     } catch (e) { setErr((e as { message?: string })?.message?.includes('limit') ? 'طلبات كثيرة. انتظر شوي.' : 'تعذّر إرسال الطلب. جرّب مرة ثانية.'); }
@@ -120,6 +124,12 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
     <>
       <BackBar /><T style={{ fontSize: 24, fontWeight: '800' }}>سيارتي تعطلت</T>
       <Muted>{craneId ? 'راح يوصل طلبك لهذا الكرين مباشرة، وتتفاوض وياه على السعر داخل التطبيق.' : 'راح نرسل طلبك لأقرب 5 سائقين مناسبين لمشكلتك. أول واحد يقبل يتواصل وياك.'}</Muted>
+      <View style={{ gap: 8 }}>
+        <Pressable onPress={async () => { const u = await pickOrderPhoto(false); if (u) setPhoto(u); }} accessibilityRole="button" style={{ height: 42, borderRadius: 13, borderWidth: 1, borderStyle: 'dashed', borderColor: C.line, backgroundColor: C.surface2, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12 }}>
+          <T style={{ fontWeight: '700', fontSize: 14 }}>{photo ? 'غيّر صورة مكان السيارة' : 'أضف صورة لمكان السيارة (اختياري)'}</T>
+        </Pressable>
+        {photo && <View style={{ gap: 6 }}><Image source={{ uri: photo }} style={{ width: '100%', height: 140, borderRadius: 14 }} resizeMode="cover" /><Btn label="إزالة الصورة" kind="secondary" small onPress={() => setPhoto(null)} /></View>}
+      </View>
       <View style={{ gap: 8 }}><Muted>شنو المشكلة؟</Muted>
         <View style={[rtl.row, { flexWrap: 'wrap', gap: 8 }]}>
           {ISSUES.map(([k]) => (

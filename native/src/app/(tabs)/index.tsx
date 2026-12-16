@@ -8,12 +8,12 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StripeRing } from '@/components/stripe-ring';
-import { Alert, FlatList, Pressable, RefreshControl, Share, View } from 'react-native';
+import { Alert, AppState, FlatList, Pressable, RefreshControl, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@/lib/supabase';
 import { CraneCard } from '@/components/crane-card';
 import { FadeIn, Pulse } from '@/components/fx';
-import { geoAlert, getFix } from '@/lib/geo';
+import { geoAlert, getFix, watchLocation } from '@/lib/geo';
 import { GeoBanner } from '@/components/geo-banner';
 import { HomeMap } from '@/components/home-map';
 import { Select } from '@/components/select';
@@ -91,10 +91,28 @@ export default function Home() {
   }, []);
   useEffect(() => { setShown(20); }, [pos]);
 
+  // مراقبة مستمرة مثل تطبيقات الملاحة: أول موقع يوصل فوراً، ونحمّل الكرينات عند أول موقع وعند تحرّك أكثر من كيلومتر
+  const watchStop = useRef<(() => void) | null>(null);
+  const lastLoaded = useRef<Pos | null>(null);
+  const startWatch = useCallback(async () => {
+    if (watchStop.current) return;
+    watchStop.current = await watchLocation((f) => {
+      const p = { latitude: f.latitude, longitude: f.longitude };
+      setPos(p); setSrc('gps');
+      const prev = lastLoaded.current;
+      if (!prev || distKm(prev, { lat: p.latitude, lng: p.longitude }) > 1) { lastLoaded.current = p; load(p); }
+    });
+  }, [load]);
+  const stopWatch = useCallback(() => { watchStop.current?.(); watchStop.current = null; }, []);
+
   useEffect(() => {
     setPos(BAGHDAD); load(BAGHDAD);
-    Location.getForegroundPermissionsAsync().then((p) => { if (p.status === 'granted') useGps(true); else applyLastGov(); }).catch(() => applyLastGov());
-  }, [load, useGps, applyLastGov]);
+    Location.getForegroundPermissionsAsync().then((p) => {
+      if (p.status === 'granted') startWatch(); else applyLastGov();
+    }).catch(() => applyLastGov());
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') startWatch(); else stopWatch(); });
+    return () => { sub.remove(); stopWatch(); };
+  }, [load, startWatch, stopWatch, applyLastGov]);
 
   const chooseGov = (name: string) => {
     const g = GOVS.find((x) => x.name === name);

@@ -151,5 +151,5 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
 const styles = StyleSheet.create({
   container: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 999 },
   logoStage: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
-  title: { marginTop: 10, fontFamily: 'Cairo_700Bold', fontSize: 25, letterSpacing: 0, textAlign: 'center' },
+  title: { marginTop: 10, fontFamily: 'Cairo_700Bold', fontSize: 25, lineHeight: 44, paddingVertical: 10, paddingHorizontal: 12, includeFontPadding: true, letterSpacing: 0, textAlign: 'center' },
 });

@@ -4,14 +4,15 @@ import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import MapView, { Marker, Region } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
+import { clampRegionToIraq, applyIraqBounds, DARK_MAP_STYLE, IRAQ_MIN_ZOOM } from '@/lib/iraq-map';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { T } from '@/components/ui';
 import { dial } from '@/lib/contact';
 import { Crane } from '@/lib/data';
 import { KINDS, Shop, shopsIn } from '@/lib/shops';
-import { C, R } from '@/lib/theme';
+import { C, R, isDarkTheme } from '@/lib/theme';
 
 type Pos = { latitude: number; longitude: number };
 const K_SHOPS = 'sanad_map_shops', K_SPEED = 'sanad_map_speed';
@@ -91,8 +92,18 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
         ref={mapRef}
         key={src + (pos.latitude + pos.longitude).toFixed(2)} style={{ flex: 1 }}
         initialRegion={{ ...pos, latitudeDelta: src === 'default' ? 4 : 0.4, longitudeDelta: src === 'default' ? 4 : 0.4 }}
-        showsUserLocation={false}
+        provider={PROVIDER_GOOGLE}
+        customMapStyle={isDarkTheme() ? DARK_MAP_STYLE : undefined}
+        minZoomLevel={IRAQ_MIN_ZOOM}
+        showsUserLocation={src === 'gps'}
+        onMapReady={() => applyIraqBounds(mapRef.current)}
         onRegionChangeComplete={(rg) => {
+          // نقيّد الحواف المرئية داخل العراق. إذا تجاوزت، نرجع الخريطة للحد بدون حركة مزعجة
+          const fixed = clampRegionToIraq(rg);
+          if (Math.abs(fixed.latitude - rg.latitude) > 1e-6 || Math.abs(fixed.longitude - rg.longitude) > 1e-6 || Math.abs(fixed.latitudeDelta - rg.latitudeDelta) > 1e-6) {
+            mapRef.current?.animateToRegion(fixed, 250);
+            return;
+          }
           region.current = rg;
           if (!shopsOn) return;
           if (timer.current) clearTimeout(timer.current);
@@ -108,13 +119,6 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
             </Marker>
           );
         })}
-        {src === 'gps' && (
-          <Marker coordinate={pos} anchor={{ x: 0.5, y: 0.5 }} flat rotation={heading} tracksViewChanges={false} title="موقعك">
-            <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,201,60,0.22)' }}>
-              <View style={{ width: 0, height: 0, borderLeftWidth: 9, borderRightWidth: 9, borderBottomWidth: 20, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: C.accent, marginBottom: 6 }} />
-            </View>
-          </Marker>
-        )}
         {cranes.map((c) => {
           const sz = c.tier === 'diamond' ? 34 : c.tier === 'gold' ? 28 : 20;
           return (

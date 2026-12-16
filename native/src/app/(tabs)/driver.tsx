@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { orderPhotoUrl } from '@/lib/order-photo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CancelSheet, CRANE_REASONS } from '@/components/cancel-reason';
 import { DriverBid } from '@/components/bidding';
@@ -13,7 +14,7 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { dial } from '@/lib/contact';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Image, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CarPicker, carOk, CarVal } from '@/components/car-picker';
@@ -38,7 +39,7 @@ const DST: Record<string, [string, string]> = { pending: [C.warn, 'قيد الم
 
 type CraneRow = { id: string; name: string; type: string; status: string; lat: number; lng: number; governorate: string | null; listed: boolean; verified: boolean; tier: string | null; sub_expires_at?: string | null; crane_make: string | null; crane_model: string | null; updated_at: string };
 const ISSUE_ICON: Record<string, string> = { tow: 'tow', battery: 'battery', tire: 'tire', fuel: 'fuel', locked: 'locked', accident: 'accident', other: 'other' };
-type Target = { request_id: string; crane_id: string; distance_km: number; requests: { id: string; number: number | null; issue: string; destination: string | null; note: string | null; status: string; created_at: string } | null };
+type Target = { request_id: string; crane_id: string; distance_km: number; requests: { id: string; number: number | null; location_photo?: string | null; issue: string; destination: string | null; note: string | null; status: string; created_at: string } | null };
 type Trip = { id: string; number: number | null; issue: string; lat: number; lng: number; dest_lat: number | null; dest_lng: number | null; destination: string | null; accepted_crane_id: string | null; completed_at: string | null; agreed_price: number | null };
 type Job = { r: { id: string; lat: number; lng: number; issue: string; customer_id: string; arrived_at?: string | null; agreed_price?: number | null }; p: { full_name: string | null; phone: string | null; car: string | null; car_weight_kg?: number | null; car_length_m?: number | null } | null };
 type Doc = { id: string; kind: string; status: string; note: string | null };
@@ -51,6 +52,14 @@ const validPhone = (s: string) => /^07\d{9}$/.test(s);
 const CRANE_COLS = 'id,name,type,status,lat,lng,governorate,listed,verified,tier,sub_expires_at,crane_make,crane_model,updated_at';
 const JOB_COLS = 'id,number,issue,destination,lat,lng,customer_id,accepted_crane_id,accepted_at,arrived_at,agreed_price,status';
 const draftKey = (uid: string) => 'sanad_reg_draft_' + uid;
+
+// صورة مكان السيارة (رابط موقّت للطرفين فقط)
+function OrderPhoto({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => { let off = false; orderPhotoUrl(path).then((u) => { if (!off) setUrl(u); }); return () => { off = true; }; }, [path]);
+  if (!url) return null;
+  return <Image source={{ uri: url }} style={{ width: '100%', height: 180, borderRadius: 14, backgroundColor: C.surface2 }} resizeMode="cover" accessibilityLabel="صورة مكان السيارة" />;
+}
 
 export default function Driver() {
   const insets = useSafeAreaInsets();
@@ -135,7 +144,7 @@ export default function Driver() {
       if (!c) { setIncoming([]); setJobs([]); setTrips([]); return; }
       cranePid.current = c.id;
       const [tg, jb, dc, ck, hist] = await Promise.all([
-        supabase.from('request_targets').select('request_id,crane_id,distance_km,sent_at,requests(id,number,lat,lng,issue,destination,note,status,created_at)').in('crane_id', ids).eq('status', 'sent').order('sent_at', { ascending: false }).limit(20),
+        supabase.from('request_targets').select('request_id,crane_id,distance_km,sent_at,requests(id,number,lat,lng,issue,destination,note,status,created_at,location_photo)').in('crane_id', ids).eq('status', 'sent').order('sent_at', { ascending: false }).limit(20),
         supabase.from('requests').select(JOB_COLS).in('accepted_crane_id', ids).eq('status', 'accepted').order('accepted_at', { ascending: false }),
         supabase.from('driver_documents').select('id,kind,status,note').eq('crane_id', c.id).is('purged_at', null).order('created_at', { ascending: false }),
         supabase.from('doc_checks').select('status,message').eq('crane_id', c.id).maybeSingle(),
@@ -348,6 +357,7 @@ export default function Driver() {
               <View style={[rtl.row, { gap: 8 }]}><Icon name={(ISSUE_ICON[r.issue] ?? 'other') as IconName} size={28} /><T style={{ fontWeight: '800', flex: 1 }}>{r.number ? '#' + r.number + ' · ' : ''}{ISSUE[r.issue] ?? r.issue}</T><Muted>{fmtDist(+t.distance_km)} · {ago(r.created_at)}</Muted></View>
               {!!r.destination && <Muted>إلى: {r.destination}</Muted>}
               {!!r.note && <Muted>{r.note}</Muted>}
+              {!!r.location_photo && <OrderPhoto path={r.location_photo} />}
               {!openReq[r.id] ? <PulseBtn label="تابع وقبول الطلب" onPress={() => setOpenReq((o) => ({ ...o, [r.id]: true }))} /> : (
                 <>
                   <DriverBid requestId={r.id} craneId={t.crane_id} onAccepted={() => { fastUntil.current = Date.now() + 2 * 3600000; load(); }} />

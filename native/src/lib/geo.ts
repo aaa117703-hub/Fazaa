@@ -90,3 +90,28 @@ export function geoAlert(e: unknown, manualHint = 'أو اختر محافظتك 
     : 'ما قدرنا نحدد موقعك بسرعة. جرّب مرة ثانية، ' + manualHint;
   setNotice({ text });
 }
+
+// ===== مراقبة مستمرة (مثل تطبيقات الملاحة) =====
+// أول موقع يوصل يُمرَّر فوراً. إذا ما وصل شي بـ 6 ثواني نحوّل للدقة المنخفضة. ما يرمي أي خطأ.
+// المستدعي يلغي الاشتراك عند الخروج من الشاشة أو دخول التطبيق للخلفية (AppState).
+export async function watchLocation(onFix: (f: Fix) => void): Promise<() => void> {
+  let sub: Location.LocationSubscription | null = null;
+  let gotFirst = false;
+  let stopped = false;
+  const handle = (loc: Location.LocationObject) => {
+    gotFirst = true;
+    onFix({ latitude: loc.coords.latitude, longitude: loc.coords.longitude, approx: false });
+  };
+  const subscribe = async (accuracy: Location.Accuracy) => {
+    if (stopped) return;
+    sub?.remove(); sub = null;
+    sub = await Location.watchPositionAsync({ accuracy, distanceInterval: 10, timeInterval: 2000 }, handle).catch(() => null);
+  };
+  if (!(await ensurePermission())) return () => {};
+  // نقطة فورية من آخر موقع محفوظ (بدون انتظار)
+  const last = await Location.getLastKnownPositionAsync({ maxAge: OLD_MS }).catch(() => null);
+  if (last) onFix({ latitude: last.coords.latitude, longitude: last.coords.longitude, approx: true });
+  await subscribe(Location.Accuracy.Balanced);
+  const fallback = setTimeout(() => { if (!gotFirst) subscribe(Location.Accuracy.Low); }, 6000);
+  return () => { stopped = true; clearTimeout(fallback); sub?.remove(); sub = null; };
+}

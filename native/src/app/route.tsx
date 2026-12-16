@@ -2,13 +2,18 @@ import { getFix } from '@/lib/geo';
 import { BackBar } from '@/components/back-bar';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import { ActivityIndicator, AppState, View } from 'react-native';
+import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from 'react-native-maps';
+import * as Location from 'expo-location';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Btn, Muted, T, rtl } from '@/components/ui';
 import { fmtDist } from '@/lib/data';
-import { C, R } from '@/lib/theme';
+import { C, R, isDarkTheme } from '@/lib/theme';
+import {
+  applyIraqBounds, clampRegionToIraq, DARK_MAP_STYLE, estimatedSpeedLimit, fetchRouteWeatherAlert,
+  IRAQ_MIN_ZOOM, openGoogleMapsNavigation, RouteWeatherAlert,
+} from '@/lib/iraq-map';
 
 type LL = { latitude: number; longitude: number };
 
@@ -28,6 +33,36 @@ export default function RouteScreen() {
   const [info, setInfo] = useState<{ km: number; min: number } | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'noloc'>('loading');
   const map = useRef<MapView>(null);
+  const [kmh, setKmh] = useState<number | null>(null);
+  const [weather, setWeather] = useState<RouteWeatherAlert | null>(null);
+  const limit = me ? estimatedSpeedLimit(me.latitude, me.longitude) : null;
+
+  // السرعة الحية: مراقبة GPS تنحذف عند الخروج أو دخول التطبيق للخلفية
+  useEffect(() => {
+    let sub: Location.LocationSubscription | null = null;
+    let off = false;
+    const start = async () => {
+      if (sub || off) return;
+      const perm = await Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
+      if (perm.status !== 'granted') return;
+      sub = await Location.watchPositionAsync(
+        { accuracy: Location.Accuracy.Balanced, distanceInterval: 10, timeInterval: 2000 },
+        (loc) => {
+          const v = loc.coords.speed;
+          setKmh(v != null && v >= 0 ? Math.round(v * 3.6) : null);
+        }
+      ).catch(() => null);
+    };
+    const stop = () => { sub?.remove(); sub = null; };
+    start();
+    const st = AppState.addEventListener('change', (next) => { if (next === 'active') start(); else stop(); });
+    return () => { off = true; stop(); st.remove(); };
+  }, []);
+
+  // تنبيه الطقس على الموقع الحالي (تقديري)
+  useEffect(() => {
+    if (me) fetchRouteWeatherAlert(me.latitude, me.longitude).then(setWeather).catch(() => setWeather(null));
+  }, [me?.latitude, me?.longitude]);
 
   useEffect(() => {
     let off = false;
@@ -61,7 +96,19 @@ export default function RouteScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <MapView ref={map} style={{ flex: 1 }} showsUserLocation initialRegion={{ ...dest, latitudeDelta: 0.1, longitudeDelta: 0.1 }}>
+      <MapView
+        ref={map}
+        style={{ flex: 1 }}
+        provider={PROVIDER_GOOGLE}
+        customMapStyle={isDarkTheme() ? DARK_MAP_STYLE : undefined}
+        minZoomLevel={IRAQ_MIN_ZOOM}
+        onMapReady={() => applyIraqBounds(map.current)}
+        onRegionChangeComplete={(rg) => {
+          const fixed = clampRegionToIraq(rg);
+          if (Math.abs(fixed.latitude - rg.latitude) > 1e-6 || Math.abs(fixed.longitude - rg.longitude) > 1e-6) map.current?.animateToRegion(fixed, 250);
+        }}
+        showsUserLocation
+        initialRegion={{ ...dest, latitudeDelta: 0.1, longitudeDelta: 0.1 }}>
         <Marker coordinate={dest} title={name ?? 'الوجهة'} pinColor={C.accent} />
         {me && <Polyline coordinates={line ?? [me, dest]} strokeColor={C.accent} strokeWidth={5} lineDashPattern={line ? undefined : [10, 8]} />}
       </MapView>
@@ -71,6 +118,19 @@ export default function RouteScreen() {
         {state === 'loading' && <View style={[rtl.row, { gap: 8 }]}><ActivityIndicator color={C.accent} /><Muted>جاري تحديد موقعك…</Muted></View>}
         {state === 'noloc' && <Muted>فعّل الموقع للتطبيق حتى نرسم لك الطريق. الخريطة تعرض الوجهة فقط.</Muted>}
         {state === 'ok' && info && <Muted>{fmtDist(info.km)} · حوالي {info.min} دقيقة بالسيارة{line ? '' : ' (خط مباشر تقريبي)'}</Muted>}
+        {state === 'ok' && (
+          <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>
+            <View style={{ paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: C.surface2 }}>
+              <T style={{ fontSize: 13, fontWeight: '800' }}>{kmh != null ? kmh + ' كم/س' : '— كم/س'}</T>
+              {limit && <Muted style={{ fontSize: 11 }}>الحد التقديري {limit.kmh} كم/س</Muted>}
+            </View>
+            {limit && kmh != null && kmh > limit.kmh && (
+              <T style={{ fontSize: 12.5, color: C.warn, fontWeight: '700', alignSelf: 'center' }}>تجاوزت الحد التقديري، خفّف السرعة</T>
+            )}
+          </View>
+        )}
+        {weather && <Muted style={{ color: weather.severity === 'warning' ? C.warn : C.muted }}>{weather.summary}</Muted>}
+        {state === 'ok' && <Btn label="ابدأ الملاحة بـ Google Maps" onPress={() => openGoogleMapsNavigation(dest.latitude, dest.longitude)} />}
         <Btn label="إغلاق" kind="secondary" onPress={() => router.back()} />
       </View>
     </View>
