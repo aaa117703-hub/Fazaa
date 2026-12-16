@@ -6,7 +6,7 @@ import { Icon } from '@/components/icon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StripeRing } from '@/components/stripe-ring';
 import { Alert, AppState, FlatList, Pressable, RefreshControl, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
