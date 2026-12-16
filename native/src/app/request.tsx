@@ -45,14 +45,14 @@ export default function Request() {
   useEffect(() => { AsyncStorage.getItem(AK).then((v) => setActive(v ? JSON.parse(v) : null)).catch(() => setActive(null)); }, []);
   if (active === undefined) return <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center' }}><ActivityIndicator color={C.accent} /></View>;
   const wrap = (c: React.ReactNode) => <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: 22, paddingBottom: insets.bottom + 30, gap: 12 }} keyboardShouldPersistTaps="handled">{c}</ScrollView>;
-  if (!active) return wrap(<Form craneId={craneId} onSent={(a) => { AsyncStorage.setItem(AK, JSON.stringify(a)).catch(() => {}); setActive(a); }} />);
+  if (!active) return wrap(<Form craneId={craneId} issueParam={issueParam} onSent={(a) => { AsyncStorage.setItem(AK, JSON.stringify(a)).catch(() => {}); setActive(a); }} />);
   return wrap(<Track a={active} onReset={() => { AsyncStorage.removeItem(AK).catch(() => {}); setActive(null); }} />);
 }
 
 // مفتاح تكرار لكل نموذج: إذا ضغط الزبون مرتين أو انقطع الاتصال وأعاد المحاولة، السيرفر يرجّع نفس الطلب بدل ما ينشئ ثاني
 const newKey = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); });
 
-function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string; targets: number | null }) => void }) {
+function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: string; onSent: (a: { id: string; targets: number | null }) => void }) {
   const [issue, setIssue] = useState(ISSUES.some((i) => i[0] === issueParam) ? String(issueParam) : 'tow');
   const [dest, setDest] = useState('');
   const [note, setNote] = useState('');
