@@ -1,58 +1,155 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
-import { Animated, Easing, StyleSheet, useColorScheme, View } from 'react-native';
+import { Animated, Easing, StyleSheet, useColorScheme } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
-import { BrandMark } from '@/components/brand-mark';
 import { usePrefs } from '@/lib/prefs';
 
-// الافتتاحية: الشعار الذهبي مع نبضة دائرية، ثانيتين بالضبط، على خلفية #FFFFFF (وفي الداكن #14171A).
-// 0.00–0.40s ظهور الشعار · 0.25–1.25s نبضة واحدة · 1.75–2.00s تلاشي. ما تنتهي إلا بعد ما يكون التطبيق جاهز.
-const YELLOW = '#FFC93C';
+// الافتتاحية: 3 ثواني. الشارع الأسفلتي يُبنى، ثم موجة ذهبية، ثم نقطة الوصول مع نبضتين هندسيتين، ثم كلمة «سند جايك».
+// عناصر الـ SVG تتحرك بالـ JS (useNativeDriver: false) لأن react-native-svg ما يدعم النيتف لهذي الخصائص.
+// ما تنتهي إلا بعد ما يكون التطبيق جاهز.
+const AnimPath = Animated.createAnimatedComponent(Path);
+const AnimCircle = Animated.createAnimatedComponent(Circle);
+
+const LOGO_PATH = 'M50 78.5 L32.5 59.1 A22.8 22.8 0 1 1 72.8 44.5 C72.8 53 68.8 60.5 63.5 65.5';
+const PATH_LEN = 185;
+const GOLD = '#FFC93C';
+const CX = 50;
+const CY = 44.5;
 const hideNative = () => { SplashScreen.hideAsync().catch(() => {}); };
 
 export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }) {
   const pr = usePrefs();
   const sys = useColorScheme();
-  const dark = pr.theme === 'dark' || (pr.theme === 'auto' && sys !== 'light');
-  const bg = dark ? '#14171A' : '#FFFFFF';
+  const isDark = pr.theme === 'dark' || (pr.theme === 'auto' && sys !== 'light');
+  const bg = isDark ? '#14171A' : '#FFFFFF';
+  const roadColor = isDark ? '#2C333D' : '#1E242B';
+  const titleColor = isDark ? '#F8FAFC' : '#111827';
 
-  const logo = useRef(new Animated.Value(0)).current;   // ظهور الشعار
-  const pulse = useRef(new Animated.Value(0)).current;  // النبضة
-  const out = useRef(new Animated.Value(0)).current;    // التلاشي
+  const roadOffset = useRef(new Animated.Value(PATH_LEN)).current;
+  const dashOpacity = useRef(new Animated.Value(0.92)).current;
+  const goldOffset = useRef(new Animated.Value(PATH_LEN)).current;
+  const dotScale = useRef(new Animated.Value(0)).current;
+  const dotOpacity = useRef(new Animated.Value(0)).current;
+  const logoBreath = useRef(new Animated.Value(1)).current;
+  const pulse1Scale = useRef(new Animated.Value(0.85)).current;
+  const pulse1Opacity = useRef(new Animated.Value(0)).current;
+  const pulse2Scale = useRef(new Animated.Value(0.95)).current;
+  const pulse2Opacity = useRef(new Animated.Value(0)).current;
+  const titleOpacity = useRef(new Animated.Value(0)).current;
+  const titleY = useRef(new Animated.Value(10)).current;
+  const splashOpacity = useRef(new Animated.Value(1)).current;
+  const splashScale = useRef(new Animated.Value(1)).current;
+
   const [timeUp, setTimeUp] = useState(false);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(logo, { toValue: 1, duration: 400, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 1, duration: 1000, delay: 250, easing: Easing.out(Easing.ease), useNativeDriver: true }),
-      Animated.timing(out, { toValue: 1, duration: 250, delay: 1750, easing: Easing.out(Easing.ease), useNativeDriver: true }),
-    ]).start(() => setTimeUp(true));
-  }, [logo, pulse, out]);
+    const easeDraw = Easing.bezier(0.35, 0.05, 0.25, 1);
+    const easeOutCubic = Easing.bezier(0.22, 1, 0.36, 1);
+    const easePulse = Easing.bezier(0.16, 1, 0.3, 1);
+    const JS = false;    // عناصر الـ SVG
+    const NATIVE = true; // الشعار والعنوان والتلاشي
+
+    const anim = Animated.parallel([
+      Animated.sequence([
+        Animated.delay(100),
+        Animated.timing(roadOffset, { toValue: 0, duration: 1200, easing: easeDraw, useNativeDriver: JS }),
+      ]),
+      Animated.sequence([
+        Animated.delay(1050),
+        Animated.timing(dashOpacity, { toValue: 0, duration: 380, easing: Easing.out(Easing.ease), useNativeDriver: JS }),
+      ]),
+      Animated.sequence([
+        Animated.delay(950),
+        Animated.timing(goldOffset, { toValue: 0, duration: 850, easing: easeDraw, useNativeDriver: JS }),
+      ]),
+      Animated.sequence([
+        Animated.delay(1320),
+        Animated.parallel([
+          Animated.timing(dotOpacity, { toValue: 1, duration: 220, useNativeDriver: JS }),
+          Animated.sequence([
+            Animated.timing(dotScale, { toValue: 1.18, duration: 400, easing: easeOutCubic, useNativeDriver: JS }),
+            Animated.timing(dotScale, { toValue: 1, duration: 220, easing: easeOutCubic, useNativeDriver: JS }),
+          ]),
+        ]),
+      ]),
+      Animated.sequence([
+        Animated.delay(1420),
+        Animated.timing(logoBreath, { toValue: 1.045, duration: 280, easing: easeOutCubic, useNativeDriver: NATIVE }),
+        Animated.timing(logoBreath, { toValue: 1, duration: 340, easing: easeOutCubic, useNativeDriver: NATIVE }),
+      ]),
+      Animated.sequence([
+        Animated.delay(1420),
+        Animated.parallel([
+          Animated.timing(pulse1Scale, { toValue: 3.4, duration: 880, easing: easePulse, useNativeDriver: JS }),
+          Animated.sequence([
+            Animated.timing(pulse1Opacity, { toValue: 0.9, duration: 80, useNativeDriver: JS }),
+            Animated.timing(pulse1Opacity, { toValue: 0, duration: 800, easing: easePulse, useNativeDriver: JS }),
+          ]),
+        ]),
+      ]),
+      Animated.sequence([
+        Animated.delay(1580),
+        Animated.parallel([
+          Animated.timing(pulse2Scale, { toValue: 2.55, duration: 820, easing: easePulse, useNativeDriver: JS }),
+          Animated.sequence([
+            Animated.timing(pulse2Opacity, { toValue: 0.65, duration: 80, useNativeDriver: JS }),
+            Animated.timing(pulse2Opacity, { toValue: 0, duration: 740, easing: easePulse, useNativeDriver: JS }),
+          ]),
+        ]),
+      ]),
+      Animated.sequence([
+        Animated.delay(1480),
+        Animated.parallel([
+          Animated.timing(titleOpacity, { toValue: 1, duration: 480, easing: easeOutCubic, useNativeDriver: NATIVE }),
+          Animated.timing(titleY, { toValue: 0, duration: 480, easing: easeOutCubic, useNativeDriver: NATIVE }),
+        ]),
+      ]),
+      Animated.sequence([
+        Animated.delay(2420),
+        Animated.parallel([
+          Animated.timing(splashOpacity, { toValue: 0, duration: 580, easing: Easing.out(Easing.ease), useNativeDriver: NATIVE }),
+          Animated.timing(splashScale, { toValue: 1.04, duration: 580, easing: Easing.out(Easing.ease), useNativeDriver: NATIVE }),
+        ]),
+      ]),
+    ]);
+
+    anim.start(({ finished }) => { if (finished) setTimeUp(true); });
+    return () => anim.stop();
+  }, [roadOffset, dashOpacity, goldOffset, dotScale, dotOpacity, logoBreath, pulse1Scale, pulse1Opacity, pulse2Scale, pulse2Opacity, titleOpacity, titleY, splashOpacity, splashScale]);
 
   useEffect(() => {
     if (timeUp && ready) doneRef.current();
   }, [timeUp, ready]);
 
-  const logoScale = logo.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] });
-  const ringScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 2.2] });
-  const ringOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] });
-  const overlayOpacity = out.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
-
   return (
     <Animated.View
-      pointerEvents="none"
-      // الشاشة الأصلية تنطفئ فقط بعد رسم أول إطار: بدون ومضة
       onLayout={hideNative}
-      style={[StyleSheet.absoluteFill, { backgroundColor: bg, alignItems: 'center', justifyContent: 'center', opacity: overlayOpacity }]}
+      pointerEvents="none"
+      style={[styles.container, { backgroundColor: bg, opacity: splashOpacity, transform: [{ scale: splashScale }] }]}
     >
-      <View style={{ width: 150, height: 150, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 124, height: 124, borderRadius: 62, borderWidth: 2.5, borderColor: YELLOW, opacity: ringOpacity, transform: [{ scale: ringScale }] }} />
-        <Animated.View style={{ opacity: logo, transform: [{ scale: logoScale }] }}>
-          <BrandMark size={124} />
-        </Animated.View>
-      </View>
+      <Animated.View style={[styles.logoStage, { transform: [{ scale: logoBreath }] }]}>
+        <Svg width={136} height={136} viewBox="0 0 100 100">
+          <AnimCircle cx={CX} cy={CY} r={Animated.multiply(pulse1Scale, 11)} fill="none" stroke={GOLD} strokeWidth={2.2} opacity={pulse1Opacity} />
+          <AnimCircle cx={CX} cy={CY} r={Animated.multiply(pulse2Scale, 11)} fill="none" stroke={GOLD} strokeWidth={1.6} opacity={pulse2Opacity} />
+          <AnimPath d={LOGO_PATH} fill="none" stroke={roadColor} strokeWidth={10.6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${PATH_LEN}`} strokeDashoffset={roadOffset} />
+          <AnimPath d={LOGO_PATH} fill="none" stroke={GOLD} strokeWidth={1.8} strokeLinecap="round" strokeDasharray="4.5, 5" strokeOpacity={dashOpacity} strokeDashoffset={roadOffset} />
+          <AnimPath d={LOGO_PATH} fill="none" stroke={GOLD} strokeWidth={10.9} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${PATH_LEN}`} strokeDashoffset={goldOffset} />
+          <AnimCircle cx={CX} cy={CY} r={Animated.multiply(dotScale, 10.3)} fill={GOLD} opacity={dotOpacity} />
+        </Svg>
+      </Animated.View>
+
+      <Animated.Text style={[styles.title, { color: titleColor, opacity: titleOpacity, transform: [{ translateY: titleY }] }]}>
+        سند جايك
+      </Animated.Text>
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', zIndex: 999 },
+  logoStage: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
+  title: { marginTop: 10, fontFamily: 'Cairo_700Bold', fontSize: 25, letterSpacing: 0, textAlign: 'center' },
+});
