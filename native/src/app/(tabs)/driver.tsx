@@ -207,7 +207,7 @@ export default function Driver() {
   }, []);
   const wrap = (c: React.ReactNode, sticky?: React.ReactNode) => (
     <ScrollView automaticallyAdjustKeyboardInsets stickyHeaderIndices={sticky ? [1] : undefined} style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 130, gap: 12 }} keyboardShouldPersistTaps="handled">
-      <T style={{ fontSize: 26, fontWeight: '800' }}>لوحة السائق</T>
+      <T style={{ fontSize: 20, fontWeight: '800' }}>لوحة السائق</T>
       {sticky ?? null}
       {c}
     </ScrollView>
@@ -326,15 +326,38 @@ export default function Driver() {
           <Pressable onPress={() => { if (!avail) queueStatus('available'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: avail ? C.ok : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: avail ? C.onAccent : C.muted }}>متاح</T></Pressable>
           <Pressable onPress={() => { if (avail) queueStatus('busy'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: !avail ? C.danger : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: !avail ? '#fff' : C.muted }}>مشغول</T></Pressable>
         </View>
-        <Muted>آخر تحديث: {ago(crane.updated_at)}. {avail ? 'موقعك يتحدّث طول ما التطبيق مفتوح.' : 'موقعك ما يتحدّث وأنت «مشغول».'}</Muted>
-        {avail && <Muted>إذا سكّرت التطبيق وانت «متاح»، الزبون يشوف تحذير «آخر تحديث قديم». حوّل «مشغول» إذا طلعت.</Muted>}
+        <Muted>آخر تحديث: {ago(crane.updated_at)}</Muted>
+        <Muted>موقعك يتحدّث تلقائياً ما دام التطبيق مفتوحاً. إذا أغلقت التطبيق أو انتهيت من العمل، حوّل حالتك إلى (مشغول).</Muted>
       </Card>
   );
   return wrap(
     <>
       <CancelSheet visible={!!cancelId} title="ليش تلغي الطلب؟" reasons={CRANE_REASONS} onClose={() => setCancelId(null)} onConfirm={cancelJob} />
-      <Muted>{crane.name} · {crane.type}{crane.governorate ? ' · ' + crane.governorate : ''}{crane.verified ? ' · موثق ✓' : ''}</Muted>
+      <Card style={{ gap: 4 }}>
+        <T style={{ fontWeight: '800', fontSize: 16 }}>{crane.name}</T>
+        <Muted>{crane.type}{crane.governorate ? ' · ' + crane.governorate : ''}{crane.verified ? ' · موثّق ✓' : ''}</Muted>
+      </Card>
       {!crane.listed && <Card style={{ backgroundColor: 'rgba(255,201,60,0.12)', borderColor: 'rgba(255,201,60,0.4)' }}><T style={{ color: C.warn }}>تسجيلك قيد مراجعة الإدارة. ما يظهر للزبائن لين تتم الموافقة.</T></Card>}
+
+      {crane.listed && (
+        <Card style={{ gap: 10 }}>
+          <T style={{ fontWeight: '800', fontSize: 20 }}>طلبات واردة{incoming.length ? ' (' + incoming.length + ')' : ''}</T>
+          {incoming.length === 0 && <Muted>{avail ? 'ما كو طلبات هسه. التحديث تلقائي.' : 'حوّل «متاح» حتى توصلك الطلبات.'}</Muted>}
+          {incoming.map((t) => { const r = t.requests!; return (
+            <View key={t.request_id} style={{ gap: 6, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
+              <View style={[rtl.row, { gap: 8 }]}><Icon name={(ISSUE_ICON[r.issue] ?? 'other') as IconName} size={28} /><T style={{ fontWeight: '800', flex: 1 }}>{r.number ? '#' + r.number + ' · ' : ''}{ISSUE[r.issue] ?? r.issue}</T><Muted>{fmtDist(+t.distance_km)} · {ago(r.created_at)}</Muted></View>
+              {!!r.destination && <Muted>إلى: {r.destination}</Muted>}
+              {!!r.note && <Muted>{r.note}</Muted>}
+              {!openReq[r.id] ? <PulseBtn label="تابع وقبول الطلب" onPress={() => setOpenReq((o) => ({ ...o, [r.id]: true }))} /> : (
+                <>
+                  <DriverBid requestId={r.id} craneId={t.crane_id} onAccepted={() => { fastUntil.current = Date.now() + 2 * 3600000; load(); }} />
+                  <OrderChat requestId={r.id} role="crane" />
+                  <View style={[rtl.row, { gap: 8 }]}><Btn label="قبول بدون سعر (نتفق بالاتصال)" kind="secondary" style={{ flex: 1 }} onPress={() => act('accept_request', r.id, 'قبلت الطلب. تواصل مع الزبون.')} /><Btn label="تجاهل" kind="secondary" onPress={() => act('decline_request', r.id)} /></View>
+                </>
+              )}
+            </View>); })}
+        </Card>
+      )}
 
       {!welcomed && (() => {
         const have = new Set(docs.map((x) => x.kind).filter(isDoc4)).size;
@@ -360,42 +383,7 @@ export default function Driver() {
         );
       })()}
 
-      {crane.listed && (
-        <Card style={{ gap: 10 }}>
-          <T style={{ fontWeight: '800', fontSize: 17 }}>طلبات واردة{incoming.length ? ' (' + incoming.length + ')' : ''}</T>
-          {incoming.length === 0 && <Muted>{avail ? 'ما كو طلبات هسه. التحديث تلقائي.' : 'حوّل «متاح» حتى توصلك الطلبات.'}</Muted>}
-          {incoming.map((t) => { const r = t.requests!; return (
-            <View key={t.request_id} style={{ gap: 6, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
-              <View style={[rtl.row, { gap: 8 }]}><Icon name={(ISSUE_ICON[r.issue] ?? 'other') as IconName} size={28} /><T style={{ fontWeight: '800', flex: 1 }}>{r.number ? '#' + r.number + ' · ' : ''}{ISSUE[r.issue] ?? r.issue}</T><Muted>{fmtDist(+t.distance_km)} · {ago(r.created_at)}</Muted></View>
-              {!!r.destination && <Muted>إلى: {r.destination}</Muted>}
-              {!!r.note && <Muted>{r.note}</Muted>}
-              {!openReq[r.id] ? <PulseBtn label="تابع وقبول الطلب" onPress={() => setOpenReq((o) => ({ ...o, [r.id]: true }))} /> : (
-                <>
-                  <DriverBid requestId={r.id} craneId={t.crane_id} onAccepted={() => { fastUntil.current = Date.now() + 2 * 3600000; load(); }} />
-                  <OrderChat requestId={r.id} role="crane" />
-                  <View style={[rtl.row, { gap: 8 }]}><Btn label="قبول بدون سعر (نتفق بالاتصال)" kind="secondary" style={{ flex: 1 }} onPress={() => act('accept_request', r.id, 'قبلت الطلب. تواصل مع الزبون.')} /><Btn label="تجاهل" kind="secondary" onPress={() => act('decline_request', r.id)} /></View>
-                </>
-              )}
-            </View>); })}
-        </Card>
-      )}
 
-      {trips.length > 0 && (
-        <Card style={{ gap: 10 }}>
-          <T style={{ fontWeight: '800', fontSize: 17 }}>الرحلات المنجزة</T>
-          {trips.map((t) => {
-            const cn = fleet.find((f) => f.id === t.accepted_crane_id)?.name ?? 'كرين';
-            const km = t.dest_lat != null && t.dest_lng != null ? distKm({ latitude: t.lat, longitude: t.lng }, { lat: t.dest_lat, lng: t.dest_lng }) : null;
-            return (
-              <View key={t.id} style={{ gap: 4, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
-                <T style={{ fontWeight: '800' }}>{cn}{t.number ? ' · #' + t.number : ''}</T>
-                <Muted style={{ fontSize: 13 }}>من: موقع الزبون{'  ←  '}إلى: {t.destination ?? 'غير محدد'}</Muted>
-                <T style={{ color: C.accent, fontWeight: '700' }}>{t.agreed_price ? 'الأجرة: ' + t.agreed_price.toLocaleString('en-US') + ' د.ع' : km != null ? 'المسافة: ' + fmtDist(km) : 'المسافة: —'}</T>
-              </View>
-            );
-          })}
-        </Card>
-      )}
 
       {jobs.length > 0 && (
         <Card style={{ gap: 10 }}>

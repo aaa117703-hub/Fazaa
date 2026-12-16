@@ -64,7 +64,7 @@ function CenterTab({ active, onPress, driver }: { active: boolean; onPress: () =
       <View style={[s.centerCircle, { borderColor: C.bg }]}>
         <BrandMark size={28} dark />
       </View>
-      <T numberOfLines={1} style={[s.tabLabel, { color: isDarkTheme() ? '#FFC93C' : t.active, fontWeight: '700' }]}>{driver ? 'لوحة السائق' : 'اطلب سحب'}</T>
+      <T numberOfLines={1} style={[s.tabLabel, { color: isDarkTheme() ? '#FFC93C' : t.active, fontWeight: '700' }]}>{driver ? 'الخريطة' : 'اطلب سحب'}</T>
     </Pressable>
   );
 }

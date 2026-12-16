@@ -140,8 +140,9 @@ export default function Home() {
         <Select label="اختر محافظتك" value="" allLabel="اختر يدوياً" options={GOVS.map((g) => g.name)} onChange={chooseGov} />
       </View>
       <View style={{ gap: 8 }}>
+        <T style={{ fontSize: 18, fontWeight: '800' }}>خدماتنا</T>
         <Muted>نوع السطحة اللي تحتاجها</Muted>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>
+        <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 }}>
           {TYPES.map((t) => {
             const on = type === t;
             return (
@@ -150,11 +151,10 @@ export default function Home() {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
       </View>
       <View style={{ gap: 10 }}>
-        <T style={{ fontSize: 18, fontWeight: '800' }}>خدماتنا</T>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>
+        <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 }}>
           {KIT_FILTERS.map(([k, l]) => {
             const on = kitFilter === k;
             return (
@@ -163,7 +163,7 @@ export default function Home() {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, flexDirection: 'row-reverse' }}>
           {KITS.filter((x) => kitFilter === 'all' || x.cat === kitFilter).map((x) => (
             <Pressable key={x.id} onPress={() => router.push('/request')} accessibilityRole="button" style={{ width: 200, gap: 6, padding: 14, borderRadius: 22, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>

@@ -33,6 +33,8 @@ type Info = { id: string; name: string; type: string; verified: boolean; phone: 
 type Trk = { lat: number | null; lng: number | null } | null;
 
 const BAGHDAD = { latitude: 33.3152, longitude: 44.3661 };
+const NASIRIYAH = { latitude: 31.0444, longitude: 46.2569 }; // ذي قار: الافتراضي إذا ما في اختيار سابق
+const LAST_GOV_KEY = 'sanad.lastGov';
 const inp = { fontFamily: fontFor('400'), backgroundColor: C.surface2, color: C.text, borderRadius: 13, height: 42, paddingHorizontal: 14, paddingVertical: 0, fontSize: 15, textAlign: 'right' as const, borderWidth: 1, borderColor: C.line };
 const waNum = (p: string) => { let d = p.replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('964')) return d; if (d.startsWith('0')) d = d.slice(1); return '964' + d; };
 
@@ -82,7 +84,10 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
           else if (!off && !got) setLocNote('ما قدرنا نحدد موقعك بسرعة. حرّك الخريطة وثبّت الدبوس.');
         }
       } catch { if (!off) setLocNote('حرّك الخريطة وثبّت الدبوس على موقعك.'); }
-      if (!off) setPin((p) => p ?? BAGHDAD);
+      // إذا ما وصل GPS: نرجع لآخر محافظة اختارها الزبون، وإلا ذي قار
+      let fb = NASIRIYAH;
+      try { const raw = await AsyncStorage.getItem(LAST_GOV_KEY); if (raw) { const v = JSON.parse(raw); if (Number.isFinite(v?.latitude) && Number.isFinite(v?.longitude)) fb = v; } } catch { /* ما نوقف الطلب */ }
+      if (!off) { setPin((p) => p ?? fb); mapRef.current?.animateToRegion({ ...(pin ?? fb), latitudeDelta: 0.05, longitudeDelta: 0.05 }, 300); }
     })();
     return () => { off = true; };
   }, []);
@@ -94,7 +99,7 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
     let ok = false;
     try {
       // الموقع من الدبوس على الخريطة (اللي يحركه الزبون)، ما نوقف الإرسال بسبب GPS
-      const p = pin ?? BAGHDAD;
+      const p = pin ?? NASIRIYAH;
       const { data, error } = await supabase.rpc('create_request_once', { p_client_key: clientKey.current, p_lat: p.latitude, p_lng: p.longitude, p_issue: issue, p_destination: dest.trim() || null, p_note: note.trim() || null, p_crane_id: craneId || null });
       if (error) throw error;
       const r = data as { request_id: string; targets: number | null; duplicate?: boolean };
@@ -129,7 +134,7 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
       <View style={{ gap: 8 }}>
         <Muted>موقعك</Muted>
         <View style={{ height: 220, borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>
-          <MapView ref={mapRef} style={{ flex: 1 }} initialRegion={{ ...BAGHDAD, latitudeDelta: 0.1, longitudeDelta: 0.1 }}
+          <MapView ref={mapRef} style={{ flex: 1 }} initialRegion={{ ...NASIRIYAH, latitudeDelta: 0.1, longitudeDelta: 0.1 }}
             onRegionChangeComplete={(r) => { setPin({ latitude: r.latitude, longitude: r.longitude }); setPinOk(false); }} />
           <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '50%', marginLeft: -16, marginTop: -32 }}>
             <Icon name="pin" size={32} />
@@ -138,7 +143,7 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
         <Muted style={{ fontSize: 12.5 }}>{locNote}</Muted>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>
           {GOVS.map((g) => (
-            <Pressable key={g.name} accessibilityRole="button" onPress={() => { const c = { latitude: g.lat, longitude: g.lng }; setPin(c); setPinOk(false); setLocNote('الدبوس على ' + g.name + '. حرّكه لمكانك الدقيق ثم أكّد.'); mapRef.current?.animateToRegion({ ...c, latitudeDelta: 0.05, longitudeDelta: 0.05 }, 400); }} style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
+            <Pressable key={g.name} accessibilityRole="button" onPress={() => { const c = { latitude: g.lat, longitude: g.lng }; AsyncStorage.setItem(LAST_GOV_KEY, JSON.stringify(c)).catch(() => {}); setPin(c); setPinOk(false); setLocNote('الدبوس على ' + g.name + '. حرّكه لمكانك الدقيق ثم أكّد.'); mapRef.current?.animateToRegion({ ...c, latitudeDelta: 0.05, longitudeDelta: 0.05 }, 400); }} style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
               <T style={{ fontSize: 12.5, fontWeight: '700' }}>{g.name}</T>
             </Pressable>
           ))}

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, TextInput, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Btn, Muted, T, rtl } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -146,21 +147,30 @@ export function OrderChat({ requestId, role }: { requestId: string; role: 'custo
         data={msgs}
         keyExtractor={(m) => m.id}
         renderItem={renderItem}
-        style={{ maxHeight: 230, paddingHorizontal: 10 }}
+        style={{ minHeight: 230, maxHeight: 420, paddingHorizontal: 10 }}
+        nestedScrollEnabled
         contentContainerStyle={{ paddingVertical: 8 }}
         ListEmptyComponent={<Muted style={{ textAlign: 'center', padding: 10 }}>ما فيه رسائل بعد.</Muted>}
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
       />
       <View style={[rtl.row, { gap: 6, padding: 8, borderTopWidth: 1, borderTopColor: C.line, alignItems: 'center' }]}>
-        <Btn small label="📍 إرسال الموقع" kind="secondary" onPress={sendLocation} disabled={busy} />
+        <Pressable onPress={sendLocation} disabled={busy} accessibilityRole="button" accessibilityLabel="إرسال الموقع" style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5, height: 42, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface2, opacity: busy ? 0.5 : 1 }}>
+          <Icon name="pin" size={16} />
+          <T style={{ fontSize: 12.5, fontWeight: '800' }}>الموقع</T>
+        </Pressable>
         <TextInput
           value={text}
           onChangeText={setText}
           maxLength={MAX_CHARS}
           editable={left > 0}
+          returnKeyType="send"
+          blurOnSubmit={false}
+          onSubmitEditing={sendText}
+          autoCorrect
+          textAlignVertical="center"
           placeholder={left > 0 ? 'اكتب رسالة قصيرة (40 حرف)' : 'انتهى الرصيد'}
           placeholderTextColor={C.muted}
-          style={{ flex: 1, backgroundColor: C.surface2, color: C.text, borderRadius: 8, height: 42, paddingHorizontal: 10, borderWidth: 1, borderColor: C.line, opacity: left > 0 ? 1 : 0.5 }}
+          style={{ flex: 1, minWidth: 0, backgroundColor: C.surface2, color: C.text, borderRadius: 8, height: 42, paddingHorizontal: 12, borderWidth: 1, borderColor: C.line, fontSize: 15, lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', opacity: left > 0 ? 1 : 0.5 }}
         />
         <Btn small label="إرسال" onPress={sendText} disabled={!text.trim() || left <= 0 || busy} />
       </View>

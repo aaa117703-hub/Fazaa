@@ -52,8 +52,7 @@ export default function Settings() {
   const acct = useAccount();
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: 20, paddingBottom: insets.bottom + 40, gap: 18, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-      <T style={{ fontSize: 26, fontWeight: '800' }}>الإعدادات</T>
-      <Muted>كل الإعدادات تنحفظ على جهازك فقط.</Muted>
+      <T style={{ fontSize: 20, fontWeight: '800' }}>الإعدادات</T>
 
       <Group title="الحساب">
         <Row label="حسابي" icon="profile" onPress={() => router.navigate('/profile')} />

@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StripeRing } from '@/components/stripe-ring';
-import { Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -17,7 +17,7 @@ import { C, fontFor, R } from '@/lib/theme';
 
 const AK = 'sanad_active_req';
 const ISSUE: Record<string, string> = { tow: 'سحب', battery: 'بطارية', tire: 'إطار', fuel: 'وقود', locked: 'مفاتيح مقفلة', accident: 'حادث', other: 'أخرى' };
-const ST: Record<string, [string, string]> = { open: [C.warn, 'قيد البحث'], accepted: [C.ok, 'مؤكد'], completed: ['#60A5FA', 'مكتمل'], cancelled: [C.danger, 'ملغي'], expired: [C.muted, 'منتهي'] };
+const ST: Record<string, [string, string]> = { open: ['#1D4ED8', 'قيد البحث'], accepted: [C.ok, 'مؤكد'], completed: ['#60A5FA', 'مكتمل'], cancelled: [C.danger, 'ملغي'], expired: [C.muted, 'منتهي'] };
 const FILTERS: [string, string][] = [['live', 'النشطة'], ['past', 'السابقة']];
 
 type Row = { id: string; number: number | null; issue: string; destination: string | null; status: string; created_at: string; agreed_price: number | null; who: string; reason: string | null; cancelled_by: string | null; stars: number | null; incoming?: boolean; distance?: number | null; role: 'me' | 'job' };
@@ -32,13 +32,18 @@ function OrderCard({ o, open, onToggle, onGo }: { o: Row; open: boolean; onToggl
     <Pressable onPress={onToggle}>
       <Card style={{ gap: 8, borderColor: live ? col : C.line }}>
         <View style={[rtl.row, { gap: 10 }]}>
-          <Icon name={(ISSUE[o.issue] ? o.issue : 'other') as IconName} size={30} />
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="tow" size={24} />
+          </View>
           <View style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', flexWrap: 'wrap', columnGap: 8 }}>
             <T style={{ fontWeight: '800', fontSize: 16 }}>{ISSUE[o.issue] ?? o.issue}</T>
             {!!o.number && <T style={{ fontSize: 12, fontWeight: '700', color: C.muted }}>#{o.number}</T>}
             <T style={{ fontSize: 11.5, fontWeight: '500', color: C.accent }}>{ago(o.created_at)}{o.who ? ' · ' + o.who : ''}</T>
           </View>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: col + '29' }}><T style={{ color: col, fontWeight: '800', fontSize: 12.5 }}>{lbl}</T></View>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: o.status === 'open' && !o.incoming ? '#EFF6FF' : col + '29' }}>
+            {o.status === 'open' && !o.incoming && <ActivityIndicator size="small" color="#1D4ED8" />}
+            <T style={{ color: o.status === 'open' && !o.incoming ? '#1D4ED8' : col, fontWeight: '800', fontSize: 12.5 }}>{lbl}</T>
+          </View>
           <T style={{ color: C.muted, fontSize: 22, lineHeight: 24, transform: [{ rotate: open ? '-90deg' : '0deg' }] }}>‹</T>
         </View>
         {!!o.agreed_price && <T style={{ color: C.ok, fontWeight: '800' }}>السعر المتفق: {o.agreed_price.toLocaleString('en-US')} د.ع</T>}
@@ -180,7 +185,6 @@ export default function Orders() {
           <Pressable key={k} onPress={() => setFilter(k)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: R.pill, backgroundColor: filter === k ? C.accent : C.surface2 }}><T style={{ fontWeight: '700', fontSize: 13.5, color: filter === k ? C.onAccent : C.text }}>{l}</T></Pressable>
         ))}
       </View>
-      <TextInput value={q} onChangeText={setQ} placeholder="ابحث برقم الطلب" placeholderTextColor={C.muted} keyboardType="number-pad" style={{ fontFamily: fontFor('400'), backgroundColor: C.surface2, color: C.text, borderRadius: R.md, paddingHorizontal: 14, paddingVertical: 11, fontSize: 15, textAlign: 'right', borderWidth: 1, borderColor: C.line }} />
       {loading ? <SkeletonList n={4} kind="row" /> : list.length === 0 ? (
         <Card style={{ gap: 8, alignItems: 'center' }}><T style={{ fontWeight: '800' }}>ما اكو طلبات هنا</T><Muted style={{ textAlign: 'center' }}>{tab === 'job' && isDriver ? 'الطلبات الواردة وشغلك السابق يظهر هنا.' : 'طلباتك الحالية والسابقة تظهر هنا مع التفاصيل.'}</Muted></Card>
       ) : list.map((o) => <OrderCard key={o.role + o.id} o={o} open={openId === o.role + o.id} onToggle={() => setOpenId(openId === o.role + o.id ? null : o.role + o.id)} onGo={() => go(o)} />)}
