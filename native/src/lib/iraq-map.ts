@@ -114,13 +114,10 @@ export async function fetchRouteWeatherAlert(lat: number, lng: number): Promise<
   }
 }
 
-// ستايل داكن لـ Google Maps (الوضع الفاتح يستخدم ستايل Google الافتراضي)
-export const DARK_MAP_STYLE = [
-  { elementType: 'geometry', stylers: [{ color: '#1C2026' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#94A3B8' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#14171A' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#252A2F' }] },
-  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#14171A' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0F1216' }] },
-  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-];
+// طبقات الخريطة المجانية (بدون مفاتيح): CARTO فاتح/داكن، مبنية على بيانات OpenStreetMap
+export const MAP_TILES = {
+  light: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+  dark: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+} as const;
+// الإسناد مطلوب قانونياً مع هذي الطبقات
+export const MAP_ATTRIBUTION = '© OpenStreetMap · © CARTO';

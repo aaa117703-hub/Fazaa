@@ -3,16 +3,17 @@ import { BackBar } from '@/components/back-bar';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from 'react-native-maps';
+import MapView, { Marker, Polyline, UrlTile } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Btn, Muted, T, rtl } from '@/components/ui';
 import { fmtDist } from '@/lib/data';
+import { fetchInAppRoute } from '@/lib/osrm-routing';
 import { C, R, isDarkTheme } from '@/lib/theme';
 import {
-  applyIraqBounds, clampRegionToIraq, DARK_MAP_STYLE, estimatedSpeedLimit, fetchRouteWeatherAlert,
-  IRAQ_MIN_ZOOM, openGoogleMapsNavigation, RouteWeatherAlert,
+  applyIraqBounds, clampRegionToIraq, estimatedSpeedLimit, fetchRouteWeatherAlert,
+  IRAQ_MIN_ZOOM, MAP_ATTRIBUTION, MAP_TILES, openGoogleMapsNavigation, RouteWeatherAlert,
 } from '@/lib/iraq-map';
 
 type LL = { latitude: number; longitude: number };
@@ -73,18 +74,11 @@ export default function RouteScreen() {
         const a = { latitude: p.latitude, longitude: p.longitude };
         setMe(a); setState('ok');
         setInfo({ km: km(a, dest), min: Math.round((km(a, dest) / 40) * 60) });
-        try {
-          const ctl = new AbortController();
-          const t = setTimeout(() => ctl.abort(), 8000);
-          const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.longitude},${a.latitude};${dest.longitude},${dest.latitude}?overview=full&geometries=geojson`, { signal: ctl.signal });
-          clearTimeout(t);
-          const j = await r.json();
-          const rt = j?.routes?.[0];
-          if (rt && !off) {
-            setLine((rt.geometry.coordinates as [number, number][]).map(([lo, la]) => ({ latitude: la, longitude: lo })));
-            setInfo({ km: rt.distance / 1000, min: Math.max(1, Math.round(rt.duration / 60)) });
-          }
-        } catch { /* نبقى على الخط المباشر */ }
+        const rt = await fetchInAppRoute(a, dest);
+        if (rt && !off) {
+          setLine(rt.coordinates);
+          setInfo({ km: rt.distanceKm, min: rt.durationMin });
+        }
       } catch { if (!off) setState('noloc'); }
     })();
     return () => { off = true; };
@@ -99,8 +93,7 @@ export default function RouteScreen() {
       <MapView
         ref={map}
         style={{ flex: 1 }}
-        provider={PROVIDER_GOOGLE}
-        customMapStyle={isDarkTheme() ? DARK_MAP_STYLE : undefined}
+        mapType="none"
         minZoomLevel={IRAQ_MIN_ZOOM}
         onMapReady={() => applyIraqBounds(map.current)}
         onRegionChangeComplete={(rg) => {
@@ -109,10 +102,12 @@ export default function RouteScreen() {
         }}
         showsUserLocation
         initialRegion={{ ...dest, latitudeDelta: 0.1, longitudeDelta: 0.1 }}>
+        <UrlTile urlTemplate={isDarkTheme() ? MAP_TILES.dark : MAP_TILES.light} maximumZ={19} zIndex={-1} />
         <Marker coordinate={dest} title={name ?? 'الوجهة'} pinColor={C.accent} />
         {me && <Polyline coordinates={line ?? [me, dest]} strokeColor={C.accent} strokeWidth={5} lineDashPattern={line ? undefined : [10, 8]} />}
       </MapView>
       <BackBar style={{ position: 'absolute', right: 14, top: insets.top + 10 }} />
+      <T style={{ position: 'absolute', top: insets.top + 56, left: 8, fontSize: 9, color: C.muted }}>{MAP_ATTRIBUTION}</T>
       <View style={{ position: 'absolute', left: 14, right: 14, bottom: insets.bottom + 14, backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: 16, gap: 10 }}>
         <T style={{ fontSize: 17, fontWeight: '800' }}>{name ?? 'الوجهة'}</T>
         {state === 'loading' && <View style={[rtl.row, { gap: 8 }]}><ActivityIndicator color={C.accent} /><Muted>جاري تحديد موقعك…</Muted></View>}

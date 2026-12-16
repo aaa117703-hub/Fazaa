@@ -4,8 +4,8 @@ import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
-import { clampRegionToIraq, applyIraqBounds, DARK_MAP_STYLE, IRAQ_MIN_ZOOM } from '@/lib/iraq-map';
+import MapView, { Marker, Region, UrlTile } from 'react-native-maps';
+import { clampRegionToIraq, applyIraqBounds, IRAQ_MIN_ZOOM, MAP_ATTRIBUTION, MAP_TILES } from '@/lib/iraq-map';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { T } from '@/components/ui';
@@ -28,7 +28,6 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
   const region = useRef<Region | null>(null);
   const mapRef = useRef<MapView>(null);
   // زر تحديد الموقع: يرجّع الخريطة لموقعك بسرعة
-  const locateMe = () => mapRef.current?.animateToRegion({ ...pos, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 450);
 
   // الأزرار العائمة (محلات التصليح وعداد السرعة) أُزيلت من الخريطة، فالطبقتان مطفأتان دائماً
   useEffect(() => { setShopsOn(false); setSpeedOn(false); }, []);
@@ -88,12 +87,12 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
 
   return (
     <View style={{ height, borderRadius: R.lg, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>
+      <T style={{ position: 'absolute', bottom: 4, right: 8, zIndex: 5, fontSize: 9, color: C.muted }}>{MAP_ATTRIBUTION}</T>
       <MapView
         ref={mapRef}
         key={src + (pos.latitude + pos.longitude).toFixed(2)} style={{ flex: 1 }}
         initialRegion={{ ...pos, latitudeDelta: src === 'default' ? 4 : 0.4, longitudeDelta: src === 'default' ? 4 : 0.4 }}
-        provider={PROVIDER_GOOGLE}
-        customMapStyle={isDarkTheme() ? DARK_MAP_STYLE : undefined}
+        mapType="none"
         minZoomLevel={IRAQ_MIN_ZOOM}
         showsUserLocation={src === 'gps'}
         onMapReady={() => applyIraqBounds(mapRef.current)}
@@ -109,6 +108,7 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => loadShops(rg), 600);
         }}>
+        <UrlTile urlTemplate={isDarkTheme() ? MAP_TILES.dark : MAP_TILES.light} maximumZ={19} zIndex={-1} />
         {shopsOn && shops.map((s) => {
           const k = KINDS[s.kind] ?? ['محل', C.muted];
           return (
@@ -128,14 +128,6 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
           );
         })}
       </MapView>
-      <Pressable onPress={locateMe} accessibilityRole="button" accessibilityLabel="موقعي" hitSlop={6}
-        style={{ position: 'absolute', bottom: 10, right: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}>
-        <Svg width={22} height={22} viewBox="0 0 24 24">
-          <Circle cx={12} cy={12} r={7} fill="none" stroke={C.accent} strokeWidth={2} />
-          <Circle cx={12} cy={12} r={2.5} fill={C.accent} />
-          <Path d="M12 1.5V5M12 19V22.5M1.5 12H5M19 12H22.5" stroke={C.accent} strokeWidth={2} strokeLinecap="round" fill="none" />
-        </Svg>
-      </Pressable>
       {!!hint && (
         <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 66, padding: 8, borderRadius: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line }}>
           <T style={{ fontSize: 12, color: C.text }}>{hint}</T>
