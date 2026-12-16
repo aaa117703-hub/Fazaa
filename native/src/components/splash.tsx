@@ -149,7 +149,7 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
 }
 
 const styles = StyleSheet.create({
-  container: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', zIndex: 999 },
+  container: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 999 },
   logoStage: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
   title: { marginTop: 10, fontFamily: 'Cairo_700Bold', fontSize: 25, letterSpacing: 0, textAlign: 'center' },
 });
