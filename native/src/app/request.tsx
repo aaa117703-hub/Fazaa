@@ -61,7 +61,7 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
   const [pinOk, setPinOk] = useState(false);
   const [locNote, setLocNote] = useState('جاري تحديد موقعك…');
   const mapRef = useRef<MapView>(null);
-  // تحديد سريع وبدون حجب: آخر موقع معروف، ثم قراءة شبكية بمهلة 5 ثواني، وإذا فشل كله نستخدم بغداد والزبون يحرّك الدبوس
+  // تحديد سريع وبدون حجب: آخر موقع معروف، ثم قراءة متوازنة بمهلة 9 ثواني، وإذا فشل كله نستخدم بغداد والزبون يحرّك الدبوس
   useEffect(() => {
     let off = false;
     const go = (c: { latitude: number; longitude: number }) => {
@@ -77,7 +77,7 @@ function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string;
         if (perm.status !== 'granted') perm = await Location.requestForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
         if (perm.status !== 'granted') { if (!off) setLocNote('الموقع مو مفعّل. حرّك الخريطة وثبّت الدبوس على مكانك.'); }
         else {
-          const r = await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }), new Promise<null>((res) => setTimeout(() => res(null), 5000))]);
+          const r = await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), new Promise<null>((res) => setTimeout(() => res(null), 9000))]);
           if (r) { go({ latitude: r.coords.latitude, longitude: r.coords.longitude }); got = true; }
           else if (!off && !got) setLocNote('ما قدرنا نحدد موقعك بسرعة. حرّك الخريطة وثبّت الدبوس.');
         }

@@ -7,6 +7,7 @@ import { PulseBtn } from '@/components/pulse-btn';
 import { newRequestAlert } from '@/lib/alerts';
 import { Icon, type IconName } from '@/components/icon';
 import { approxCoord, geoAlert, getApproxFix, getFix } from '@/lib/geo';
+import { GeoBanner } from '@/components/geo-banner';
 import { DOC_MAX_BYTES, isJpeg, shrink } from '@/lib/image';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
@@ -320,6 +321,7 @@ export default function Driver() {
   const statusBar = (
     <Card style={{ gap: 10 }}>
         <T style={{ fontWeight: '800', fontSize: 17 }}>حالتك الحين</T>
+        <GeoBanner />
         <View style={[rtl.row, { gap: 8 }]}>
           <Pressable onPress={() => { if (!avail) queueStatus('available'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: avail ? C.ok : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: avail ? C.onAccent : C.muted }}>متاح</T></Pressable>
           <Pressable onPress={() => { if (avail) queueStatus('busy'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: !avail ? C.danger : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: !avail ? '#fff' : C.muted }}>مشغول</T></Pressable>

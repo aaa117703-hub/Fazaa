@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CraneCard, statusOf } from '@/components/crane-card';
 import { CountUp, FadeIn, Pulse, Radar } from '@/components/fx';
 import { geoAlert, getFix } from '@/lib/geo';
+import { GeoBanner } from '@/components/geo-banner';
 import { HomeMap } from '@/components/home-map';
 import { Select } from '@/components/select';
 import { useBlocks } from '@/lib/blocks';
@@ -133,6 +134,7 @@ export default function Home() {
         </Pressable>
       </View>
       <Muted>{src === 'gps' ? 'موقعك: من الجهاز' : src === 'manual' ? 'موقعك: يدوي (حسب المحافظة)' : 'موقعك غير محدد — اضغط «حدّد موقعي» أو «اختر يدوياً».'}</Muted>
+      <GeoBanner onRetry={useGps} />
       <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>
         <Btn label="حدّد موقعي" kind="secondary" small onPress={useGps} />
         <Select label="اختر محافظتك" value="" allLabel="اختر يدوياً" options={GOVS.map((g) => g.name)} onChange={chooseGov} />
