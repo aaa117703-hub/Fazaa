@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
 
-import { AuthBg, AuthBrand, glass } from '@/components/auth-art';
+import { AuthBrand, glassCard } from '@/components/auth-art';
 import { Btn, Muted, T } from '@/components/ui';
 import { SITE } from '@/lib/site';
 import { OwnerIntro } from '@/components/owner-intro';
@@ -30,7 +30,7 @@ const input = {
 
 function Field({ icon, children }: { icon: IconName; children: React.ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row-reverse', alignItems: 'center', backgroundColor: 'rgba(37,42,47,0.85)', borderRadius: 99, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 18, minHeight: 54, gap: 10 }}>
+    <View style={{ flexDirection: 'row-reverse', alignItems: 'center', backgroundColor: C.surface2, borderRadius: 99, borderWidth: 1, borderColor: C.line, paddingHorizontal: 18, minHeight: 54, gap: 10 }}>
       <Icon name={icon} size={20} />
       {children}
     </View>
@@ -97,14 +97,13 @@ export default function Login() {
   const tabOn = mode !== 'forgot';
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, backgroundColor: C.bg }}>
-      <AuthBg />
       <OwnerIntro visible={intro} onAccept={() => { setAcct('owner'); setIntro(false); }} />
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 24, paddingHorizontal: 18 }}>
         <View style={{ gap: 14, maxWidth: 480, width: '100%', alignSelf: 'center' }}>
           <View style={{ alignItems: 'center', paddingBottom: 4 }}><AuthBrand /></View>
-          <View style={[glass, { gap: 14 }]}>
+          <View style={[glassCard(), { gap: 14 }]}>
             {tabOn && (
-              <View style={{ flexDirection: 'row-reverse', backgroundColor: 'rgba(37,42,47,0.85)', borderRadius: 99, padding: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' }}>
+              <View style={{ flexDirection: 'row-reverse', backgroundColor: C.surface2, borderRadius: 99, padding: 4, borderWidth: 1, borderColor: C.line }}>
                 {([['in', 'تسجيل الدخول'], ['up', 'حساب جديد']] as const).map(([k, l]) => {
                   const on = mode === k;
                   return (
@@ -124,7 +123,7 @@ export default function Login() {
                   {([['customer', 'زبون'], ['owner', 'صاحب كرين']] as const).map(([k, l]) => {
                     const on = acct === k;
                     return (
-                      <Pressable key={k} onPress={() => (k === 'owner' ? setIntro(true) : setAcct('customer'))} style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: 99, borderWidth: 2, borderColor: on ? C.ok : 'rgba(255,255,255,0.12)', backgroundColor: on ? 'rgba(52,199,89,0.14)' : 'rgba(37,42,47,0.85)' }}>
+                      <Pressable key={k} onPress={() => (k === 'owner' ? setIntro(true) : setAcct('customer'))} style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: 99, borderWidth: 2, borderColor: on ? C.ok : C.line, backgroundColor: on ? 'rgba(52,199,89,0.14)' : C.surface2 }}>
                         {on && <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center' }}><T style={{ color: '#fff', fontWeight: '800', fontSize: 14, lineHeight: 18 }}>✓</T></View>}
                         <T style={{ fontWeight: '800', color: on ? C.ok : C.text }}>{l}</T>
                       </Pressable>
@@ -144,7 +143,7 @@ export default function Login() {
             {mode === 'in' && (
               <View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Pressable onPress={() => setKeep((v) => !v)} hitSlop={8} style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }} accessibilityRole="checkbox" accessibilityState={{ checked: keep }}>
-                  <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: keep ? C.ok : 'rgba(255,255,255,0.25)', backgroundColor: keep ? C.ok : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: keep ? C.ok : C.line, backgroundColor: keep ? C.ok : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                     {keep && <T style={{ color: '#fff', fontWeight: '800', fontSize: 13, lineHeight: 16 }}>✓</T>}
                   </View>
                   <T style={{ fontSize: 14 }}>تذكّرني</T>
@@ -158,13 +157,13 @@ export default function Login() {
             {mode !== 'forgot' && (
               <View style={{ gap: 12 }}>
                 <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 10 }}>
-                  <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+                  <View style={{ flex: 1, height: 1, backgroundColor: C.line }} />
                   <Muted style={{ fontSize: 12 }}>أو كمّل بـ</Muted>
-                  <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+                  <View style={{ flex: 1, height: 1, backgroundColor: C.line }} />
                 </View>
                 <View style={{ flexDirection: 'row-reverse', gap: 10 }}>
                   {(['Google', 'Apple'] as const).map((n) => (
-                    <Pressable key={n} onPress={() => Alert.alert('قريباً', 'الدخول بحساب ' + n + ' بيتفعّل قريباً.')} style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 99, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(37,42,47,0.85)' }}>
+                    <Pressable key={n} onPress={() => Alert.alert('قريباً', 'الدخول بحساب ' + n + ' بيتفعّل قريباً.')} style={{ flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 99, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface2 }}>
                       <T style={{ fontWeight: '800' }}>{n}</T>
                     </Pressable>
                   ))}

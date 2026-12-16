@@ -7,7 +7,7 @@ const DARK = {
   surface2: '#252A2F',
   bar: '#1C2024',
   line: '#343A40',
-  text: '#F2F3F4',
+  text: '#F8FAFC',
   muted: '#8C949B',
   silver: '#D9DADC',
   accent: '#FFC93C',

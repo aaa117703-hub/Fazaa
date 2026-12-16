@@ -29,7 +29,7 @@ export function PermissionRows() {
   return (
     <View style={{ gap: 10 }}>
       <Row title="الموقع" why="حتى نعرض لك أقرب الكرينات ونرسل موقعك بالطلب، وللسائق حتى تصله الطلبات القريبة." state={p.location} onAsk={async () => { await askLocation(); refresh(); }} />
-      <Row title="الإشعارات" why="حالياً تعرض رقم الطلبات على أيقونة التطبيق. الإشعارات الكاملة وهو مسكّر قريباً." state={p.notifications} onAsk={async () => { await askNotifications(); refresh(); }} />
+      <Row title="الإشعارات" why="حالياً تعرض رقم الطلبات على أيقونة التطبيق. الإشعارات الكاملة ستتوفر قريباً." state={p.notifications} onAsk={async () => { await askNotifications(); refresh(); }} />
     </View>
   );
 }

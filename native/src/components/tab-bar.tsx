@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, I18nManager, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -94,7 +94,8 @@ export function TabBar(props: any) {
   return (
     <View pointerEvents="box-none" style={s.wrapper}>
       <View style={[s.bar, { height: 60 + bottomPad, paddingBottom: bottomPad, backgroundColor: t.barBg, borderTopColor: t.barBorder, shadowColor: t.shadow, shadowOpacity: t.shadowOpacity }]}>
-        {TABS.map((tab) =>
+        {/* الترتيب البصري من اليمين: الرئيسية | الطلبات | الوسط | الخدمات | الإعدادات. نعكس المصفوفة لأن الشريط LTR */}
+        {(I18nManager.isRTL ? TABS : [...TABS].reverse()).map((tab) =>
           tab.name === CENTER ? (
             <CenterTab key={tab.name} active={activeName === CENTER} driver={driver} onPress={() => go(CENTER)} />
           ) : (
