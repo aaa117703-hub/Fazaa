@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 // هوية سند جايك v2: داكن (الأصلي) وفاتح. C يتبدّل بالذاكرة حسب الوضع المختار.
 const DARK = {
   bg: '#14171A',
-  surface: '#1C2024',
+  surface: '#1C2026',
   surface2: '#252A2F',
   bar: '#1C2024',
   line: '#343A40',

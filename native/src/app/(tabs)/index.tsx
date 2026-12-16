@@ -2,17 +2,17 @@ import { getPrefs, usePrefs } from '@/lib/prefs';
 import { OwnerFeed } from '@/components/owner-feed';
 import { useIsOwner } from '@/lib/owner';
 import { SkeletonList } from '@/components/skeleton';
-import { Icon, type IconName } from '@/components/icon';
+import { Icon } from '@/components/icon';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StripeRing } from '@/components/stripe-ring';
-import { Alert, FlatList, Pressable, RefreshControl, ScrollView, Share, View } from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { CraneCard, statusOf } from '@/components/crane-card';
-import { CountUp, FadeIn, Pulse, Radar } from '@/components/fx';
+import { supabase } from '@/lib/supabase';
+import { CraneCard } from '@/components/crane-card';
+import { FadeIn, Pulse } from '@/components/fx';
 import { geoAlert, getFix } from '@/lib/geo';
 import { GeoBanner } from '@/components/geo-banner';
 import { HomeMap } from '@/components/home-map';
@@ -21,21 +21,13 @@ import { useBlocks } from '@/lib/blocks';
 import { Btn, Card, Muted, T, rtl } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { contact } from '@/lib/contact';
-import { Crane, distKm, fmtDist, GOVS, TYPES } from '@/lib/data';
-import { supabase } from '@/lib/supabase';
+import { Crane, distKm, fmtDist, GOVS } from '@/lib/data';
 import { C, R } from '@/lib/theme';
+import { TOW_ISSUE, TOW_TYPES, TowTypeId, TowTypeSheet } from '@/components/tow-type-sheet';
 
 type Pos = { latitude: number; longitude: number };
 const BAGHDAD: Pos = { latitude: 33.3152, longitude: 44.3661 };
-
-const KIT_FILTERS: [string, string][] = [['all', 'الكل'], ['tow', 'سحب'], ['battery', 'بطارية'], ['tire', 'إطار'], ['fuel', 'وقود'], ['locked', 'مفتاح مقفل']];
-const KITS: { id: string; cat: string; title: string; desc: string }[] = [
-  { id: 'k1', cat: 'tow', title: 'سحب السيارة', desc: 'سطحة أو هيدروليك لأي سيارة على الطريق.' },
-  { id: 'k2', cat: 'battery', title: 'بطارية فارغة', desc: 'شحن أو تبديل البطارية بمكانك.' },
-  { id: 'k3', cat: 'tire', title: 'بنشر أو إطار', desc: 'تغيير الإطار أو تصليح البنشر.' },
-  { id: 'k4', cat: 'fuel', title: 'خلص البنزين', desc: 'توصيل وقود لحد ما توصل المحطة.' },
-  { id: 'k5', cat: 'locked', title: 'مفتاح مقفل', desc: 'فتح السيارة المقفلة بأمان.' },
-];
+const NASIRIYAH: Pos = { latitude: 31.0444, longitude: 46.2569 };
 
 export default function Home() {
   const insets = useSafeAreaInsets();
@@ -46,8 +38,8 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(false);
   const prefsNow = usePrefs();
-  const [onlyFree, setOnlyFree] = useState(() => getPrefs().showAvailOnly);
-  const [type, setType] = useState('');
+  const [towType, setTowType] = useState<TowTypeId>('flatbed');
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [gov, setGov] = useState('');
   const [hasReq, setHasReq] = useState(false);
   const isOwner = useIsOwner();
@@ -71,13 +63,25 @@ export default function Home() {
     setLoading(false);
   }, []);
 
-  const useGps = useCallback(async () => {
+  // الموقع المحفوظ يدوياً (آخر محافظة اختارها) = الاحتياط الصامت
+  const applyLastGov = useCallback(async () => {
+    const name = await AsyncStorage.getItem('sanad.lastGov').catch(() => null);
+    const g = name ? GOVS.find((x) => x.name === name) : undefined;
+    if (g) { const p = { latitude: g.lat, longitude: g.lng }; setPos(p); setSrc('manual'); load(p); return; }
+    setPos(NASIRIYAH); setSrc('default'); load(NASIRIYAH);
+  }, [load]);
+
+  // quiet = true: بدون شريط خطأ (يُستخدم عند فتح الشاشة). الشريط يظهر فقط عند الضغط على «تحديد موقعي».
+  const useGps = useCallback(async (quiet = false) => {
     try {
       const f = await getFix();
       const p = { latitude: f.latitude, longitude: f.longitude };
       setPos(p); setSrc('gps'); load(p);
-    } catch (e) { geoAlert(e); }
-  }, [load]);
+    } catch (e) {
+      if (!quiet) geoAlert(e);
+      applyLastGov();
+    }
+  }, [load, applyLastGov]);
 
   useEffect(() => {
     // نعرض آخر قائمة محفوظة فوراً (بدون شاشة فارغة) وبعدها نحدّثها من السيرفر
@@ -85,16 +89,18 @@ export default function Home() {
       try { const c = raw ? (JSON.parse(raw) as Crane[]) : []; if (c.length) { setCranes((x) => (x.length ? x : c)); setLoading(false); } } catch { /* */ }
     }).catch(() => {});
   }, []);
-  useEffect(() => { setShown(20); }, [onlyFree, type, gov, pos]);
+  useEffect(() => { setShown(20); }, [pos]);
 
   useEffect(() => {
     setPos(BAGHDAD); load(BAGHDAD);
-    Location.getForegroundPermissionsAsync().then((p) => { if (p.status === 'granted') useGps(); }).catch(() => {});
-  }, [load, useGps]);
+    Location.getForegroundPermissionsAsync().then((p) => { if (p.status === 'granted') useGps(true); else applyLastGov(); }).catch(() => applyLastGov());
+  }, [load, useGps, applyLastGov]);
 
   const chooseGov = (name: string) => {
     const g = GOVS.find((x) => x.name === name);
     if (!g) return;
+    setGov(name);
+    AsyncStorage.setItem('sanad.lastGov', name).catch(() => {});
     const p = { latitude: g.lat, longitude: g.lng };
     setPos(p); setSrc('manual'); load(p);
   };
@@ -103,116 +109,80 @@ export default function Home() {
     const me = pos ?? BAGHDAD;
     let a = cranes.filter((c) => !blocks[c.id]).map((c) => ({ c, d: distKm(me, c) }));
     if (prefsNow.hideTrial) a = a.filter((x) => !x.c.is_demo);
-    if (onlyFree) a = a.filter((x) => x.c.status === 'available');
-    if (type) a = a.filter((x) => x.c.type === type);
-    if (gov) a = a.filter((x) => x.c.governorate === gov);
     a.sort((x, y) => ((x.c.status === 'available' ? 0 : 1) - (y.c.status === 'available' ? 0 : 1)) || x.d - y.d);
     return a;
-  }, [cranes, pos, onlyFree, type, gov, blocks, prefsNow.hideTrial]);
+  }, [cranes, pos, blocks, prefsNow.hideTrial]);
 
   const go = () => router.push('/login');
   const call = (c: Crane, how: 'tel' | 'wa') => contact(c, how, src === 'default' ? null : pos, !!session, go);
   const route = (c: Crane) => router.push({ pathname: '/route', params: { lat: String(c.lat), lng: String(c.lng), name: c.name } });
-  const best = list.find((x) => x.c.status === 'available');
-  const filtered = onlyFree || !!type || !!gov;
-  const request = () => (session ? router.push('/request') : go());
+  const towName = TOW_TYPES.find((t) => t.id === towType)?.name ?? '';
+  const request = () => {
+    if (!session) return go();
+    router.push({ pathname: '/request', params: { issue: TOW_ISSUE[towType], towType } });
+  };
   const shareLoc = () => {
-    if (!pos || src === 'default') { Alert.alert('حدّد موقعك أولاً', 'اضغط «موقعي» أو اختر محافظتك.'); return; }
+    if (!pos || src === 'default') { Alert.alert('حدّد موقعك أولاً', 'اضغط «تحديد موقعي» أو اختر محافظتك.'); return; }
     Share.share({ message: 'موقعي: https://maps.google.com/?q=' + pos.latitude.toFixed(6) + ',' + pos.longitude.toFixed(6) + '\n(من تطبيق سند جايك)' }).catch(() => {});
   };
 
-  const [kitFilter, setKitFilter] = useState<string>('all');
   const header = (
     <View style={{ gap: 12 }}>
       <View style={[rtl.row, { gap: 8 }]}>
         <T style={{ fontSize: 26, fontWeight: '800', color: C.accent, flex: 1 }}>سند جايك</T>
-        <Pressable onPress={() => router.push('/assist')} accessibilityLabel="المساعد AQ" style={{ height: 42, paddingHorizontal: 14, borderRadius: 21, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
+        <Pressable onPress={() => router.push('/assist')} accessibilityLabel="المساعد AQ" style={{ height: 42, paddingHorizontal: 14, borderRadius: 21, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center' }}>
           <T style={{ color: '#fff', fontWeight: '800' }}>AQ</T>
         </Pressable>
         <Pressable onPress={() => router.push('/settings')} accessibilityLabel="الإعدادات" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface2, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="settings" size={24} />
         </Pressable>
       </View>
-      <Muted>{src === 'gps' ? 'موقعك: من الجهاز' : src === 'manual' ? 'موقعك: يدوي (حسب المحافظة)' : 'موقعك غير محدد — اضغط «حدّد موقعي» أو «اختر يدوياً».'}</Muted>
-      <GeoBanner onRetry={useGps} />
-      <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>
-        <Btn label="حدّد موقعي" kind="secondary" small onPress={useGps} />
-        <Select label="اختر محافظتك" value="" allLabel="اختر يدوياً" options={GOVS.map((g) => g.name)} onChange={chooseGov} />
-      </View>
-      <View style={{ gap: 8 }}>
-        <T style={{ fontSize: 18, fontWeight: '800' }}>خدماتنا</T>
-        <Muted>نوع السطحة اللي تحتاجها</Muted>
-        <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 }}>
-          {TYPES.map((t) => {
-            const on = type === t;
-            return (
-              <Pressable key={t} onPress={() => setType(on ? '' : t)} accessibilityRole="button" style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 99, borderWidth: 1, borderColor: on ? C.accent : C.line, backgroundColor: on ? C.accent : C.surface }}>
-                <T style={{ fontWeight: '700', fontSize: 13, color: on ? C.onAccent : C.text }}>{t}</T>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-      <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 }}>
-          {KIT_FILTERS.map(([k, l]) => {
-            const on = kitFilter === k;
-            return (
-              <Pressable key={k} onPress={() => setKitFilter(k)} style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 99, borderWidth: 1, borderColor: on ? C.accent : C.line, backgroundColor: on ? C.accent : C.surface2 }}>
-                <T style={{ fontWeight: '700', fontSize: 13, color: on ? C.onAccent : C.text }}>{l}</T>
-              </Pressable>
-            );
-          })}
-        </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, flexDirection: 'row-reverse' }}>
-          {KITS.filter((x) => kitFilter === 'all' || x.cat === kitFilter).map((x) => (
-            <Pressable key={x.id} onPress={() => router.push('/request')} accessibilityRole="button" style={{ width: 200, gap: 6, padding: 14, borderRadius: 22, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
-              <T style={{ fontWeight: '800', fontSize: 16 }}>{x.title}</T>
-              <Muted style={{ fontSize: 12.5, lineHeight: 19 }}>{x.desc}</Muted>
-              <T style={{ color: C.accent, fontWeight: '800', fontSize: 13, marginTop: 4 }}>اطلب الحين</T>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </View>
 
-      {hasReq && !!session && <Btn label="طلبك الحالي — اضغط للتفاصيل" kind="secondary" onPress={() => router.push('/request')} />}
-      <FadeIn>
-      <Card style={{ backgroundColor: 'rgba(255,201,60,0.10)', borderColor: 'rgba(255,201,60,0.4)', gap: 8, overflow: 'hidden' }}>
-        <View pointerEvents="none" style={{ position: 'absolute', left: -30, top: -30 }}><Radar size={150} /></View>
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, backgroundColor: C.accent, opacity: 0.9 }} />
-        <T style={{ fontSize: 18, fontWeight: '800', marginTop: 4 }}>{best ? 'سيارتي تعطلت — أقرب كرين متاح' : 'سيارتي تعطلت'}</T>
-        {best ? (
-          <>
-            <T style={{ fontSize: 20, fontWeight: '800', color: C.accent }}>{best.c.name}</T>
-            <View style={[rtl.row, { gap: 6, flexWrap: 'wrap' }]}>
-              <Muted>{best.c.type} ·</Muted>
-              <CountUp key={best.c.id} to={best.d} fmt={fmtDist} style={{ color: C.text, fontSize: 13, fontWeight: '700' }} />
-              <Muted>عنك · {statusOf(best.c).txt}</Muted>
-            </View>
-          </>
-        ) : (
-          <Muted>{loading ? 'جاري البحث عن الكرينات…' : err ? 'تعذّر تحميل الكرينات. تأكد من الإنترنت.' : 'ما لكينا كرين متاح هسه' + (filtered ? ' بهذا الفلتر' : '') + '. شوف القائمة وجرّب تتصل.'}</Muted>
-        )}
-        {!isOwner && <Btn label="أرسل طلب لأقرب 5 كرينات" onPress={request} />}
-        {best && <Btn label="أو اتصل مباشرة بأقرب كرين" kind="secondary" onPress={() => call(best.c, 'tel')} />}
-      </Card>
-      </FadeIn>
+      <GeoBanner onRetry={() => useGps()} />
 
-      <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>
-        <Pulse style={{ flexGrow: 1 }}><Btn label="طوارئ SOS" kind="danger" small onPress={() => router.push('/sos')} /></Pulse>
-        <Btn label="شنو أسوي؟" kind="secondary" small onPress={() => router.push('/guide')} style={{ flexGrow: 1 }} />
-        <Btn label="أرسل موقعي" kind="secondary" small onPress={shareLoc} style={{ flexGrow: 1 }} />
-      </View>
-
-      {pos && <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c)} />}
-
-      <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>
-        <Pressable onPress={() => setOnlyFree((v) => !v)} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: R.pill, backgroundColor: onlyFree ? C.accent : C.surface2 }}>
-          <T style={{ fontWeight: '700', color: onlyFree ? C.onAccent : C.muted }}>متاح فقط</T>
+      {/* الخريطة + زر تحديد الموقع الدائري */}
+      <View style={{ borderRadius: R.md, overflow: 'hidden' }}>
+        {pos ? <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c)} /> : <View style={{ height: 260, backgroundColor: C.surface2 }} />}
+        <Pressable
+          onPress={() => useGps()}
+          accessibilityRole="button"
+          accessibilityLabel="تحديد موقعي"
+          style={{ position: 'absolute', bottom: 12, left: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3 }}
+        >
+          <Icon name="pin" size={18} color="#14171A" />
         </Pressable>
-        <Select label="المحافظة" value={gov} allLabel="كل المحافظات" options={GOVS.map((g) => g.name)} onChange={setGov} />
-        <Select label="نوع الكرين" value={type} allLabel="كل الأنواع" options={TYPES} onChange={setType} />
-        <Muted style={{ flex: 1, minWidth: 60 }}>{list.length} كرين</Muted>
+      </View>
+
+      {/* بطاقة الطلب */}
+      <Card style={{ gap: 10 }}>
+        <Pressable onPress={() => setSheetOpen(true)} accessibilityRole="button" accessibilityLabel="نوع السحب" style={[rtl.row, { alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 13, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface2 }]}>
+          <T style={{ fontSize: 20, fontWeight: '800', color: C.muted }}>‹</T>
+          <View style={{ alignItems: 'flex-end', flex: 1, gap: 2 }}>
+            <Muted style={{ fontSize: 12 }}>نوع السحب</Muted>
+            <T style={{ fontWeight: '800', fontSize: 15 }}>{towName}</T>
+          </View>
+        </Pressable>
+        {!isOwner && (
+          <Pulse>
+            <Pressable onPress={request} accessibilityRole="button" style={{ height: 45, borderRadius: 13, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <T style={{ color: C.onAccent, fontWeight: '800', fontSize: 16 }}>اطلب سحب الآن</T>
+            </Pressable>
+          </Pulse>
+        )}
+        <View style={[rtl.row, { gap: 8, flexWrap: 'wrap' }]}>
+          {hasReq && !!session && <Btn label="طلبك الحالي" kind="secondary" small onPress={() => router.push('/request')} style={{ flexGrow: 1 }} />}
+          <Btn label="طوارئ SOS" kind="danger" small onPress={() => router.push('/sos')} style={{ flexGrow: 1 }} />
+          <Btn label="شنو أسوي؟" kind="secondary" small onPress={() => router.push('/guide')} style={{ flexGrow: 1 }} />
+          <Btn label="أرسل موقعي" kind="secondary" small onPress={shareLoc} style={{ flexGrow: 1 }} />
+        </View>
+      </Card>
+
+      <View style={[rtl.row, { gap: 8, alignItems: 'center', flexWrap: 'wrap' }]}>
+        <T style={{ fontSize: 17, fontWeight: '800' }}>السواقين القريبين</T>
+        <Muted style={{ fontSize: 13 }}>{list.length} كرين</Muted>
+        <View style={{ flex: 1, minWidth: 150 }}>
+          <Select label="المحافظة" value={gov} allLabel="اختر محافظتك" options={GOVS.map((g) => g.name)} onChange={chooseGov} />
+        </View>
       </View>
     </View>
   );
@@ -236,14 +206,15 @@ export default function Home() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={doRefresh} tintColor="transparent" colors={['transparent']} progressBackgroundColor="transparent" />}
       ListEmptyComponent={loading ? <SkeletonList n={4} /> : (
         <View style={{ alignItems: 'center', gap: 10, marginTop: 20 }}>
-          <Muted style={{ textAlign: 'center' }}>{err ? 'تعذّر تحميل الكرينات. تأكد من الإنترنت.' : filtered ? 'ما كو كرينات تطابق الفلتر.' : 'ما كو كرينات مسجّلة قريبة منك هسه.'}</Muted>
-          {err ? <Btn label="إعادة المحاولة" kind="secondary" onPress={() => pos && load(pos)} /> : filtered ? <Btn label="إلغاء الفلاتر" kind="secondary" onPress={() => { setOnlyFree(false); setType(''); setGov(''); }} /> : null}
+          <Muted style={{ textAlign: 'center' }}>{err ? 'تعذّر تحميل الكرينات. تأكد من الإنترنت.' : 'ما كو كرينات مسجّلة قريبة منك.'}</Muted>
+          {err ? <Btn label="إعادة المحاولة" kind="secondary" onPress={() => pos && load(pos)} /> : null}
         </View>
       )}
       renderItem={({ item: x, index }) => (
-        <FadeIn delay={Math.min(index, 8) * 60}><CraneCard c={x.c} d={x.d} onCall={() => call(x.c, 'tel')} onWa={() => call(x.c, 'wa')} onRoute={() => route(x.c)} onOpen={() => router.push('/crane/' + x.c.id)} onRequest={isOwner ? undefined : () => (session ? router.push({ pathname: '/request', params: { craneId: x.c.id } }) : go())} /></FadeIn>
+        <FadeIn delay={Math.min(index, 8) * 60}><CraneCard c={x.c} d={x.d} onCall={() => call(x.c, 'tel')} onWa={() => call(x.c, 'wa')} onRoute={() => route(x.c)} onOpen={() => router.push('/crane/' + x.c.id)} onRequest={isOwner ? undefined : () => (session ? router.push({ pathname: '/request', params: { craneId: x.c.id, issue: TOW_ISSUE[towType], towType } }) : go())} /></FadeIn>
       )}
     />
+    <TowTypeSheet visible={sheetOpen} value={towType} onPick={setTowType} onClose={() => setSheetOpen(false)} />
     <StripeRing visible={refreshing} />
     </>
   );

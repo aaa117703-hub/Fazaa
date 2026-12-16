@@ -20,7 +20,8 @@ const withTimeout = <T,>(p: Promise<T>, ms: number): Promise<T> =>
 
 const RECENT_MS = 5 * 60 * 1000;   // آخر موقع محفوظ عمره 5 دقايق: يُستخدم فوراً
 const OLD_MS = 60 * 60 * 1000;     // بعدها كاحتياط: آخر موقع معروف حتى ساعة
-const READ_MS = 9000;              // قراءة متوازنة (واي فاي وداخل البيوت)، ما نشترط الدقة العالية
+const READ_MS = 12000;             // قراءة متوازنة (واي فاي وداخل البيوت)
+const LOW_MS = 8000;               // احتياط ثالث: دقة منخفضة (شبكة الاتصال) وأسرع
 
 async function ensurePermission(): Promise<boolean> {
   let perm = await Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
@@ -28,7 +29,7 @@ async function ensurePermission(): Promise<boolean> {
   return perm.status === 'granted';
 }
 
-// الترتيب: آخر موقع (5 دقايق) ← قراءة متوازنة بمهلة 9 ثواني ← آخر موقع معروف (ساعة)
+// الترتيب: آخر موقع (5 دقايق) ← متوازنة (12 ثانية) ← دقة منخفضة (8 ثواني) ← آخر موقع معروف (ساعة)
 export async function getFix(): Promise<Fix> {
   if (!(await ensurePermission())) throw new GeoError('denied');
   if (!(await Location.hasServicesEnabledAsync().catch(() => true))) {
@@ -43,6 +44,11 @@ export async function getFix(): Promise<Fix> {
     clearGeoNotice();
     return { latitude: r.coords.latitude, longitude: r.coords.longitude, approx: false };
   } catch { /* نكمّل للاحتياط */ }
+  try {
+    const r = await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }), LOW_MS);
+    clearGeoNotice();
+    return { latitude: r.coords.latitude, longitude: r.coords.longitude, approx: true };
+  } catch { /* نكمّل */ }
   const old = await Location.getLastKnownPositionAsync({ maxAge: OLD_MS }).catch(() => null);
   if (old) return { latitude: old.coords.latitude, longitude: old.coords.longitude, approx: true };
   throw new GeoError('timeout');
@@ -56,6 +62,11 @@ export async function getApproxFix(saved?: { latitude: number; longitude: number
     if (recent) { clearGeoNotice(); return { latitude: recent.coords.latitude, longitude: recent.coords.longitude, approx: true }; }
     try {
       const r = await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), READ_MS);
+      clearGeoNotice();
+      return { latitude: r.coords.latitude, longitude: r.coords.longitude, approx: true };
+    } catch { /* نكمّل */ }
+    try {
+      const r = await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }), LOW_MS);
       clearGeoNotice();
       return { latitude: r.coords.latitude, longitude: r.coords.longitude, approx: true };
     } catch { /* نكمّل */ }

@@ -40,7 +40,7 @@ const waNum = (p: string) => { let d = p.replace(/\D/g, ''); if (d.startsWith('0
 
 export default function Request() {
   const insets = useSafeAreaInsets();
-  const { craneId } = useLocalSearchParams<{ craneId?: string }>();
+  const { craneId, issue: issueParam } = useLocalSearchParams<{ craneId?: string; issue?: string }>();
   const [active, setActive] = useState<{ id: string; targets: number | null } | null | undefined>(undefined);
   useEffect(() => { AsyncStorage.getItem(AK).then((v) => setActive(v ? JSON.parse(v) : null)).catch(() => setActive(null)); }, []);
   if (active === undefined) return <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center' }}><ActivityIndicator color={C.accent} /></View>;
@@ -53,7 +53,7 @@ export default function Request() {
 const newKey = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); });
 
 function Form({ craneId, onSent }: { craneId?: string; onSent: (a: { id: string; targets: number | null }) => void }) {
-  const [issue, setIssue] = useState('tow');
+  const [issue, setIssue] = useState(ISSUES.some((i) => i[0] === issueParam) ? String(issueParam) : 'tow');
   const [dest, setDest] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
