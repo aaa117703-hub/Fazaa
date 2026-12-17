@@ -131,10 +131,13 @@ export const IRAQ_MAP_STYLES = {
 } as const;
 
 // حدود العراق بصيغة MapLibre: [lng, lat] للزاوية الجنوبية الغربية والشمالية الشرقية
-export const IRAQ_MAX_BOUNDS = {
-  ne: [IRAQ_BOUNDS.northEast.longitude, IRAQ_BOUNDS.northEast.latitude] as [number, number],
-  sw: [IRAQ_BOUNDS.southWest.longitude, IRAQ_BOUNDS.southWest.latitude] as [number, number],
-};
+// maxBounds في MapLibre v11 بصيغة [west, south, east, north]
+export const IRAQ_MAX_BOUNDS: [number, number, number, number] = [
+  IRAQ_BOUNDS.southWest.longitude,
+  IRAQ_BOUNDS.southWest.latitude,
+  IRAQ_BOUNDS.northEast.longitude,
+  IRAQ_BOUNDS.northEast.latitude,
+];
 
 // نقطة الارتكاز الافتراضية عند فشل GPS: الناصرية (ذي قار)
 export const IRAQ_START = { latitude: 31.0439, longitude: 46.2575 };
