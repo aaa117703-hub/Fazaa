@@ -100,7 +100,7 @@ export default function RouteScreen() {
         attribution={true}
         logo={false}
         compass={false}>
-        <Camera centerCoordinate={[center.longitude, center.latitude]} zoomLevel={me ? 11 : 13} minZoomLevel={IRAQ_MIN_ZOOM} maxBounds={IRAQ_MAX_BOUNDS} animationDuration={400} />
+        <Camera centerCoordinate={[center.longitude, center.latitude] as [number, number]} zoomLevel={me ? 11 : 13} minZoomLevel={IRAQ_MIN_ZOOM} maxBounds={IRAQ_MAX_BOUNDS} animationDuration={400} />
         <GeoJSONSource id="route" data={routeGeo}>
           <Layer id="route-line" type="line" style={{ lineColor: C.accent, lineWidth: 5, lineCap: 'round', lineJoin: 'round' }} />
         </GeoJSONSource>

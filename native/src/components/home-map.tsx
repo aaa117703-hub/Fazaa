@@ -40,7 +40,7 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
         logo={false}
         compass={false}>
         <Camera
-          centerCoordinate={[pos.longitude, pos.latitude]}
+          centerCoordinate={[pos.longitude, pos.latitude] as [number, number]}
           zoomLevel={src === 'default' ? 6 : 12}
           minZoomLevel={IRAQ_MIN_ZOOM}
           maxBounds={IRAQ_MAX_BOUNDS}
