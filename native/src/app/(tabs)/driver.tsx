@@ -5,13 +5,12 @@ import { CancelSheet, CRANE_REASONS } from '@/components/cancel-reason';
 import { DriverBid } from '@/components/bidding';
 import { OrderChat } from '@/components/order-chat';
 import { PulseBtn } from '@/components/pulse-btn';
-import { newRequestAlert } from '@/lib/alerts';
 import { Icon, type IconName } from '@/components/icon';
 import { approxCoord, geoAlert, getApproxFix, getFix } from '@/lib/geo';
 import { GeoBanner } from '@/components/geo-banner';
 import { DOC_MAX_BYTES, isJpeg, shrink } from '@/lib/image';
 import * as Location from 'expo-location';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { dial } from '@/lib/contact';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Image, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
@@ -83,6 +82,9 @@ export default function Driver() {
   const [bill, setBill] = useState<{ enabled: boolean; month_jobs: number; month_earned: number; month_fee: number; balance: number } | null>(null);
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [openReq, setOpenReq] = useState<Record<string, boolean>>({});
+  // جاي من البانر أو من ضغطة الإشعار: نفتح بطاقة الطلب مباشرة
+  const routeParams = useLocalSearchParams<{ req?: string }>();
+  useEffect(() => { const r = routeParams.req; if (r) setOpenReq((o) => ({ ...o, [r]: true })); }, [routeParams.req]);
   const [welcomed, setWelcomed] = useState(true);
   useEffect(() => { if (uid) AsyncStorage.getItem('sanad_welcome_' + uid).then((v) => setWelcomed(v === '1')).catch(() => {}); }, [uid]);
   useEffect(() => {
@@ -96,7 +98,6 @@ export default function Driver() {
   }, [uid, loading, jobs.length, stats.total]);
   const closeWelcome = () => { setWelcomed(true); if (uid) AsyncStorage.setItem('sanad_welcome_' + uid, '1').catch(() => {}); };
   const [editing, setEditing] = useState(false);
-  const known = useRef<Record<string, boolean>>({});
   const busy = useRef(false);
   const fastUntil = useRef(0);
   // حالة الزر: تتغير بنفس لحظة الضغط، والحفظ بالسيرفر يتأجل ثانيتين ويتجمع آخر ضغطة
@@ -154,15 +155,6 @@ export default function Driver() {
       setChk((ck.data as { status: string; message: string | null } | null) ?? null);
       setDocs((dc.data ?? []) as Doc[]);
       const inc = ((tg.data ?? []) as unknown as Target[]).filter((t) => t.requests && t.requests.status === 'open');
-      for (const t of inc) {
-        if (!known.current[t.request_id]) {
-          known.current[t.request_id] = true;
-          if (Object.keys(known.current).length > inc.length) {
-            const num = t.requests?.number ? ' #' + t.requests.number : '';
-            newRequestAlert('طلب جديد قريب منك' + num, 'اضغط «تابع وقبول الطلب» حتى تشوف التفاصيل وتقدم سعرك.').then((shown) => { if (!shown) Alert.alert('طلب جديد قريب منك!', 'افتح الطلبات الواردة وقبّل.'); });
-          }
-        }
-      }
       setIncoming(inc);
       const jr = (jb.data ?? []) as Job['r'][];
       const cids = [...new Set(jr.map((r) => r.customer_id))];

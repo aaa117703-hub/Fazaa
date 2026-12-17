@@ -8,6 +8,7 @@ import { Animated, Appearance, Easing, I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DebugConsole } from '@/components/debug-console';
+import { IncomingBanner } from '@/components/incoming-banner';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { OfflineBar } from '@/components/offline-bar';
 import { SizePreview } from '@/components/size-preview';
@@ -91,6 +92,7 @@ function Shell() {
       <UpdateGate />
       <VersionGate />
       <OfflineBar />
+      <IncomingBanner />
       <SizePreview />
       {splash && <Splash ready={ready && (fonts || !!fontErr)} onDone={() => { evt('splash done'); setSplash(false); }} />}
       <DebugConsole />
