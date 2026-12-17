@@ -12,7 +12,7 @@ import { fmtDist } from '@/lib/data';
 import { fetchInAppRoute } from '@/lib/osrm-routing';
 import { C, R, isDarkTheme } from '@/lib/theme';
 import {
-  estimatedSpeedLimit, fetchRouteWeatherAlert, IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, IRAQ_MIN_ZOOM,
+  estimatedSpeedLimit, fetchRouteWeatherAlert, IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS,
   openGoogleMapsNavigation, RouteWeatherAlert,
 } from '@/lib/iraq-map';
 
@@ -100,7 +100,7 @@ export default function RouteScreen() {
         attribution={true}
         logo={false}
         compass={false}>
-        <Camera center={[center.longitude, center.latitude]} zoom={me ? 11 : 13} minZoomLevel={IRAQ_MIN_ZOOM} maxBounds={IRAQ_MAX_BOUNDS} duration={400} />
+        <Camera center={[center.longitude, center.latitude]} zoom={me ? 11 : 13} maxBounds={IRAQ_MAX_BOUNDS} duration={400} />
         <GeoJSONSource id="route" data={routeGeo}>
           <Layer id="route-line" type="line" style={{ lineColor: C.accent, lineWidth: 5, lineCap: 'round', lineJoin: 'round' }} />
         </GeoJSONSource>

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Camera, GeoJSONSource, Layer, Map } from '@maplibre/maplibre-react-native';
-import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, IRAQ_MIN_ZOOM } from '@/lib/iraq-map';
+import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS } from '@/lib/iraq-map';
 import { Crane } from '@/lib/data';
 import { C, R, isDarkTheme } from '@/lib/theme';
 
@@ -42,7 +42,7 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
         <Camera
           center={[pos.longitude, pos.latitude]}
           zoom={src === 'default' ? 6 : 12}
-          minZoomLevel={IRAQ_MIN_ZOOM}
+         
           maxBounds={IRAQ_MAX_BOUNDS}
           duration={400}
         />
