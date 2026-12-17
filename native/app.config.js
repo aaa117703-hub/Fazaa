@@ -11,5 +11,7 @@ module.exports = ({ config }) => {
       LSApplicationQueriesSchemes: ['comgooglemaps'],
     },
   };
+  // MapLibre يحتاج plugin للـ Podfile (iOS) وبناء أصلي جديد
+  c.plugins = [...(c.plugins ?? []), '@maplibre/maplibre-react-native'];
   return c;
 };
