@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { Camera, GeoJSONSource, Layer, Map } from '@maplibre/maplibre-react-native';
 import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS } from '@/lib/iraq-map';
@@ -8,8 +8,23 @@ import { C, R, isDarkTheme } from '@/lib/theme';
 type Pos = { latitude: number; longitude: number };
 
 // الخريطة الرئيسية: MapLibre (OpenFreeMap) + الكرينات + موقعك. الحدود مقفولة على العراق عبر maxBounds.
-export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'default' | 'gps' | 'manual'; cranes: Crane[]; height?: number }) {
+export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0 }: { pos: Pos; src: 'default' | 'gps' | 'manual'; cranes: Crane[]; height?: number; recenterKey?: number }) {
   const dark = isDarkTheme();
+  // مركز الكاميرا: يتغيّر فقط عند أول موقع، أو عند الضغط على «الرجوع إلى موقعي» (recenterKey).
+  // تحديثات GPS الأخرى تحرّك النقطة الزرقاء فقط، فما تقفز الخريطة ولا تلغي تحريكك.
+  const [anchor, setAnchor] = useState<Pos>(pos);
+  const lastKey = useRef(recenterKey);
+  const pending = useRef(false);
+  const hasCentered = useRef(false);
+  useEffect(() => {
+    // الضغط على الزر يطلب إعادة تمركز، وينفذ عند وصول أول موقع بعده
+    if (recenterKey !== lastKey.current) { lastKey.current = recenterKey; pending.current = true; }
+    if (pending.current || (!hasCentered.current && src === 'gps')) {
+      pending.current = false;
+      hasCentered.current = true;
+      setAnchor(pos);
+    }
+  }, [recenterKey, src, pos.latitude, pos.longitude]);
   const cranesGeo = useMemo(
     () => ({
       type: 'FeatureCollection' as const,
@@ -40,11 +55,11 @@ export function HomeMap({ pos, src, cranes, height = 260 }: { pos: Pos; src: 'de
         logo={false}
         compass={false}>
         <Camera
-          center={[pos.longitude, pos.latitude]}
+          center={[anchor.longitude, anchor.latitude]}
           zoom={src === 'default' ? 6 : 12}
-         
           maxBounds={IRAQ_MAX_BOUNDS}
-          duration={400}
+          minZoom={5.5}
+          duration={500}
         />
         <GeoJSONSource id="cranes" data={cranesGeo}>
           <Layer

@@ -40,6 +40,7 @@ export default function Home() {
   const prefsNow = usePrefs();
   const [towType, setTowType] = useState<TowTypeId>('flatbed');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [recenterKey, setRecenterKey] = useState(0);
   const [gov, setGov] = useState('');
   const [hasReq, setHasReq] = useState(false);
   const isOwner = useIsOwner();
@@ -160,9 +161,9 @@ export default function Home() {
 
       {/* الخريطة + زر تحديد الموقع الدائري */}
       <View style={{ borderRadius: R.md, overflow: 'hidden' }}>
-        {pos ? <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c)} /> : <View style={{ height: 260, backgroundColor: C.surface2 }} />}
+        {pos ? <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c)} recenterKey={recenterKey} /> : <View style={{ height: 260, backgroundColor: C.surface2 }} />}
         <Pressable
-          onPress={() => useGps()}
+          onPress={() => { setRecenterKey((k) => k + 1); useGps(); }}
           accessibilityRole="button"
           accessibilityLabel="تحديد موقعي"
           style={{ position: 'absolute', bottom: 12, left: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3 }}
