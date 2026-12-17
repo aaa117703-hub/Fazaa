@@ -121,3 +121,20 @@ export const MAP_TILES = {
 } as const;
 // الإسناد مطلوب قانونياً مع هذي الطبقات
 export const MAP_ATTRIBUTION = '© OpenStreetMap · © CARTO';
+
+// ===== MapLibre (OpenFreeMap) =====
+// الستايلات مفتوحة بدون مفاتيح. الإسناد يظهر تلقائياً (attribution مفعّل).
+export const IRAQ_MAP_STYLES = {
+  light: 'https://tiles.openfreemap.org/styles/liberty',
+  minimal: 'https://tiles.openfreemap.org/styles/positron',
+  dark: 'https://tiles.openfreemap.org/styles/dark',
+} as const;
+
+// حدود العراق بصيغة MapLibre: [lng, lat] للزاوية الجنوبية الغربية والشمالية الشرقية
+export const IRAQ_MAX_BOUNDS = {
+  ne: [IRAQ_BOUNDS.northEast.longitude, IRAQ_BOUNDS.northEast.latitude] as [number, number],
+  sw: [IRAQ_BOUNDS.southWest.longitude, IRAQ_BOUNDS.southWest.latitude] as [number, number],
+};
+
+// نقطة الارتكاز الافتراضية عند فشل GPS: الناصرية (ذي قار)
+export const IRAQ_START = { latitude: 31.0439, longitude: 46.2575 };

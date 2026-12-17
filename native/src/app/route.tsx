@@ -1,9 +1,9 @@
 import { getFix } from '@/lib/geo';
 import { BackBar } from '@/components/back-bar';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
-import MapView, { Marker, Polyline, UrlTile } from 'react-native-maps';
+import { Camera, GeoJSONSource, Layer, Map } from '@maplibre/maplibre-react-native';
 import * as Location from 'expo-location';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,8 +12,8 @@ import { fmtDist } from '@/lib/data';
 import { fetchInAppRoute } from '@/lib/osrm-routing';
 import { C, R, isDarkTheme } from '@/lib/theme';
 import {
-  applyIraqBounds, clampRegionToIraq, estimatedSpeedLimit, fetchRouteWeatherAlert,
-  IRAQ_MIN_ZOOM, MAP_ATTRIBUTION, MAP_TILES, openGoogleMapsNavigation, RouteWeatherAlert,
+  estimatedSpeedLimit, fetchRouteWeatherAlert, IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, IRAQ_MIN_ZOOM,
+  openGoogleMapsNavigation, RouteWeatherAlert,
 } from '@/lib/iraq-map';
 
 type LL = { latitude: number; longitude: number };
@@ -33,7 +33,6 @@ export default function RouteScreen() {
   const [line, setLine] = useState<LL[] | null>(null);
   const [info, setInfo] = useState<{ km: number; min: number } | null>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'noloc'>('loading');
-  const map = useRef<MapView>(null);
   const [kmh, setKmh] = useState<number | null>(null);
   const [weather, setWeather] = useState<RouteWeatherAlert | null>(null);
   const limit = me ? estimatedSpeedLimit(me.latitude, me.longitude) : null;
@@ -84,30 +83,35 @@ export default function RouteScreen() {
     return () => { off = true; };
   }, [dest]);
 
-  useEffect(() => {
-    if (me) setTimeout(() => map.current?.fitToCoordinates([me, dest], { edgePadding: { top: 90, right: 50, bottom: 200, left: 50 }, animated: true }), 400);
-  }, [me, dest, line]);
+  // مركز الخريطة: بين موقعك والوجهة (أو الوجهة إذا ما توفر موقعك)
+  const center = me ? { latitude: (me.latitude + dest.latitude) / 2, longitude: (me.longitude + dest.longitude) / 2 } : dest;
+  const destGeo = useMemo(() => ({ type: 'FeatureCollection' as const, features: [{ type: 'Feature' as const, properties: {}, geometry: { type: 'Point' as const, coordinates: [dest.longitude, dest.latitude] } }] }), [dest.latitude, dest.longitude]);
+  const meGeo = useMemo(() => ({ type: 'FeatureCollection' as const, features: me ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'Point' as const, coordinates: [me.longitude, me.latitude] } }] : [] }), [me?.latitude, me?.longitude]);
+  const routeGeo = useMemo(() => {
+    const pts = line ?? (me ? [me, dest] : []);
+    return { type: 'FeatureCollection' as const, features: pts.length > 1 ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: pts.map((p) => [p.longitude, p.latitude]) } }] : [] };
+  }, [line, me?.latitude, me?.longitude, dest.latitude, dest.longitude]);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <MapView
-        ref={map}
+      <Map
         style={{ flex: 1 }}
-        mapType="none"
-        minZoomLevel={IRAQ_MIN_ZOOM}
-        onMapReady={() => applyIraqBounds(map.current)}
-        onRegionChangeComplete={(rg) => {
-          const fixed = clampRegionToIraq(rg);
-          if (Math.abs(fixed.latitude - rg.latitude) > 1e-6 || Math.abs(fixed.longitude - rg.longitude) > 1e-6) map.current?.animateToRegion(fixed, 250);
-        }}
-        showsUserLocation
-        initialRegion={{ ...dest, latitudeDelta: 0.1, longitudeDelta: 0.1 }}>
-        <UrlTile urlTemplate={isDarkTheme() ? MAP_TILES.dark : MAP_TILES.light} maximumZ={19} zIndex={-1} />
-        <Marker coordinate={dest} title={name ?? 'الوجهة'} pinColor={C.accent} />
-        {me && <Polyline coordinates={line ?? [me, dest]} strokeColor={C.accent} strokeWidth={5} lineDashPattern={line ? undefined : [10, 8]} />}
-      </MapView>
+        mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
+        attribution={true}
+        logo={false}
+        compass={false}>
+        <Camera centerCoordinate={[center.longitude, center.latitude]} zoomLevel={me ? 11 : 13} minZoomLevel={IRAQ_MIN_ZOOM} maxBounds={IRAQ_MAX_BOUNDS} animationDuration={400} />
+        <GeoJSONSource id="route" data={routeGeo}>
+          <Layer id="route-line" type="line" style={{ lineColor: C.accent, lineWidth: 5, lineCap: 'round', lineJoin: 'round' }} />
+        </GeoJSONSource>
+        <GeoJSONSource id="dest" data={destGeo}>
+          <Layer id="dest-circle" type="circle" style={{ circleRadius: 9, circleColor: C.accent, circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
+        </GeoJSONSource>
+        <GeoJSONSource id="me" data={meGeo}>
+          <Layer id="me-circle" type="circle" style={{ circleRadius: 7, circleColor: '#2563EB', circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
+        </GeoJSONSource>
+      </Map>
       <BackBar style={{ position: 'absolute', right: 14, top: insets.top + 10 }} />
-      <T style={{ position: 'absolute', top: insets.top + 56, left: 8, fontSize: 9, color: C.muted }}>{MAP_ATTRIBUTION}</T>
       <View style={{ position: 'absolute', left: 14, right: 14, bottom: insets.bottom + 14, backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: 16, gap: 10 }}>
         <T style={{ fontSize: 17, fontWeight: '800' }}>{name ?? 'الوجهة'}</T>
         {state === 'loading' && <View style={[rtl.row, { gap: 8 }]}><ActivityIndicator color={C.accent} /><Muted>جاري تحديد موقعك…</Muted></View>}
