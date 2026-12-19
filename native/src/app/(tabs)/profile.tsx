@@ -139,6 +139,9 @@ export default function Profile() {
     Alert.alert('تأكيد الحذف النهائي', 'راح نحذف حسابك وبياناتك وطلباتك من الخادم. ما يمكن التراجع.', [
       { text: 'رجوع', style: 'cancel' },
       { text: 'نعم، احذف', style: 'destructive', onPress: async () => {
+        // أول شي نحذف ملفات الحساب من التخزين (الصورة، مستندات السائق، صور الطلبات)، بعدين نحذف الحساب نفسه
+        const cl = await supabase.functions.invoke('account-files-cleanup');
+        if (cl.error) { Alert.alert('تعذّر الحذف', 'ما قدرنا نحذف ملفاتك من التخزين. جرّب مرة ثانية.'); return; }
         const { error } = await supabase.rpc('delete_my_account', { p_reason: reason });
         if (error) { Alert.alert('تعذّر الحذف', 'جرّب مرة ثانية.'); return; }
         await supabase.auth.signOut();
