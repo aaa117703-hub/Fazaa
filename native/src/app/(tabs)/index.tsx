@@ -159,17 +159,9 @@ export default function Home() {
 
       <GeoBanner onRetry={() => useGps()} />
 
-      {/* الخريطة + زر تحديد الموقع الدائري */}
+      {/* الخريطة (زر إعادة التمركز داخلها) */}
       <View style={{ borderRadius: R.md, overflow: 'hidden' }}>
-        {pos ? <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c)} recenterKey={recenterKey} /> : <View style={{ height: 260, backgroundColor: C.surface2 }} />}
-        <Pressable
-          onPress={() => { setRecenterKey((k) => k + 1); useGps(); }}
-          accessibilityRole="button"
-          accessibilityLabel="تحديد موقعي"
-          style={{ position: 'absolute', bottom: 12, left: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3 }}
-        >
-          <Icon name="pin" size={18} color="#14171A" />
-        </Pressable>
+        {pos ? <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c)} recenterKey={recenterKey} onRecenter={() => { setRecenterKey((k) => k + 1); useGps(); }} /> : <View style={{ height: 260, backgroundColor: C.surface2 }} />}
       </View>
 
       {/* بطاقة الطلب */}

@@ -8,7 +8,7 @@ export type Lang = 'ar' | 'en' | 'ckb';
 export type Prefs = { fontStep: number; btnStep: number; lang: Lang; reduceMotion: boolean; onboarded: boolean; loaded: boolean; theme: 'auto' | 'dark' | 'light'; showAvailOnly: boolean; hideTrial: boolean; notifyOn: boolean };
 
 const KEY = 'sanad_prefs_v1';
-let state: Prefs = { fontStep: 1, btnStep: 0, lang: 'ar', reduceMotion: false, onboarded: false, loaded: false, theme: 'light', showAvailOnly: false, hideTrial: false, notifyOn: true };
+let state: Prefs = { fontStep: 1, btnStep: 0, lang: 'ar', reduceMotion: false, onboarded: false, loaded: false, theme: 'dark', showAvailOnly: false, hideTrial: false, notifyOn: true };
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
