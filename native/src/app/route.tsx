@@ -15,6 +15,7 @@ import {
   estimatedSpeedLimit, fetchRouteWeatherAlert, IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS,
   openGoogleMapsNavigation, RouteWeatherAlert,
 } from '@/lib/iraq-map';
+import { MapCredit } from '@/components/MapPins';
 
 type LL = { latitude: number; longitude: number };
 
@@ -97,7 +98,7 @@ export default function RouteScreen() {
       <Map
         style={{ flex: 1 }}
         mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
-        attribution={true}
+        attribution={false}
         logo={false}
         compass={false}>
         <Camera center={[center.longitude, center.latitude]} zoom={me ? 11 : 13} maxBounds={IRAQ_MAX_BOUNDS} duration={400} />
@@ -111,6 +112,7 @@ export default function RouteScreen() {
           <Layer id="me-circle" type="circle" style={{ circleRadius: 7, circleColor: '#2563EB', circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
         </GeoJSONSource>
       </Map>
+      <MapCredit />
       <BackBar style={{ position: 'absolute', right: 14, top: insets.top + 10 }} />
       <View style={{ position: 'absolute', left: 14, right: 14, bottom: insets.bottom + 14, backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: 16, gap: 10 }}>
         <T style={{ fontSize: 17, fontWeight: '800' }}>{name ?? 'الوجهة'}</T>

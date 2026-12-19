@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { isDarkTheme } from '@/lib/theme';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 export type MapPinType = 'crane' | 'broken' | 'fuel' | 'repair' | 'oil';
@@ -239,3 +240,24 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
 });
+
+/** إسناد الخريطة: نص صغير شفاف بالزاوية بدل أيقونة i الكبيرة (الإسناد مطلوب قانونياً) */
+export function MapCredit() {
+  const dark = isDarkTheme();
+  return (
+    <Text
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: 6,
+        bottom: 6,
+        fontSize: 8,
+        paddingHorizontal: 4,
+        borderRadius: 4,
+        color: dark ? '#AEBBCA' : '#3C4753',
+        backgroundColor: dark ? 'rgba(20,23,26,0.45)' : 'rgba(255,255,255,0.5)',
+      }}>
+      © OpenFreeMap · © OpenMapTiles · © OpenStreetMap
+    </Text>
+  );
+}

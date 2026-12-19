@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
 import { Camera, GeoJSONSource, Layer, Map as MapLibre } from '@maplibre/maplibre-react-native';
 import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, lngLat, pointsGeo, toLatLng, zoomForSpan } from '@/lib/iraq-map';
+import { MapCredit } from '@/components/MapPins';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -158,7 +159,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
             ref={mapObj}
             style={{ flex: 1 }}
             mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
-            attribution={true}
+            attribution={false}
             logo={false}
             compass={false}
             onRegionDidChange={() => {
@@ -169,6 +170,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
             }}>
             <Camera center={anchorCenter} zoom={zoom} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={400} />
           </MapLibre>
+          <MapCredit />
           <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '50%', marginLeft: -16, marginTop: -32 }}>
             <Icon name="pin" size={32} />
           </View>
@@ -268,7 +270,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
                 <MapLibre
                   style={{ flex: 1 }}
                   mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
-                  attribution={true}
+                  attribution={false}
                   logo={false}
                   compass={false}>
                   <Camera
@@ -285,6 +287,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
                     <Layer id="crane-pt-circle" type="circle" style={{ circleRadius: 8, circleColor: '#FFC93C', circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
                   </GeoJSONSource>
                 </MapLibre>
+                <MapCredit />
               </View>
               <Muted>{d! < 0.15 ? 'السائق وصل أو قريب جداً' : 'يبعد ' + d!.toFixed(1) + ' كم · يصل تقريباً خلال ' + Math.max(1, Math.round((d! / 35) * 60)) + ' دقيقة'}</Muted>
             </>

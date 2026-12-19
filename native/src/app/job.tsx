@@ -15,6 +15,7 @@ import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
 import { C, isDarkTheme, R } from '@/lib/theme';
 import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, lngLat, pointsGeo } from '@/lib/iraq-map';
+import { MapCredit } from '@/components/MapPins';
 
 type LL = { latitude: number; longitude: number };
 type Cust = { full_name: string | null; phone: string | null };
@@ -144,7 +145,7 @@ export default function Job() {
       <MapLibre
         style={{ flex: 1 }}
         mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
-        attribution={true}
+        attribution={false}
         logo={false}
         compass={false}>
         <Camera ref={cam} center={initCenter.current ?? lngLat(dest)} zoom={13} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={400} />
@@ -162,6 +163,7 @@ export default function Job() {
           </GeoJSONSource>
         )}
       </MapLibre>
+      <MapCredit />
       <BackBar style={{ position: 'absolute', right: 14, top: insets.top + 10 }} />
 
       {done ? (
