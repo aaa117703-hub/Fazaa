@@ -101,6 +101,8 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
     return () => { off = true; };
   }, []);
   const [guide, setGuide] = useState<{ min: number; max: number } | null>(null);
+  const [est, setEst] = useState<{ min: number; max: number } | null>(null);
+  useEffect(() => { let off = false; supabase.rpc('estimate_price', { p_issue: issue, p_tow_type: null, p_km: null }).then(({ data }) => { if (!off) setEst((data as { min: number; max: number } | null) ?? null); }, () => {}); return () => { off = true; }; }, [issue]);
   useEffect(() => { let off = false; setGuide(null); supabase.rpc('price_guide', { p_issue: issue }).then((x) => { if (!off && x.data && (x.data as { min?: number }).min) setGuide(x.data as { min: number; max: number }); }, () => {}); return () => { off = true; }; }, [issue]);
   const send = async () => {
     if (busy) return;
@@ -147,6 +149,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
           ))}
         </View>
         <Muted style={{ fontSize: 12.5 }}>{issueName(issue)}</Muted>
+        {!guide && !!est && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر تقديري: {est.min.toLocaleString('en-US')} – {est.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>سعر تقديري، والسعر النهائي يتم الاتفاق عليه مع السائق.</Muted></Card>}
         {!!guide && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر استرشادي: {guide.min.toLocaleString('en-US')} – {guide.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>تقدير من أسعار طلبات سابقة، والسعر النهائي تتفق عليه مع السائق.</Muted></Card>}</View>
       <View style={{ gap: 8 }}>
         <Muted>موقعك</Muted>
@@ -298,6 +301,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
           )}
         </Card>
         <OrderChat requestId={r.id} role="customer" />
+        <Btn label="شارك تفاصيل الكرين" kind="secondary" onPress={() => shareCrane(r, crane, trk)} />
         <Btn label="تمت الخدمة ✓" onPress={() => confirmDone(r.id, true)} />
         <Btn label="إبلاغ عن مشكلة" kind="secondary" onPress={() => report({ craneId: r.accepted_crane_id, requestId: r.id })} />
         <Btn label="حظر هذا السائق" kind="secondary" onPress={() => r.accepted_crane_id && askBlock(r.accepted_crane_id, crane?.name ?? 'السائق')} />
@@ -311,6 +315,18 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
   return (<>{head}<Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>{r.status === 'expired' ? 'انتهى وقت الطلب' : r.cancelled_by === 'crane' ? 'السائق ألغى الطلب' : 'تم إلغاء الطلب'}</T>{r.status === 'cancelled' && !!r.cancel_reason && <Muted>السبب: {r.cancel_reason}</Muted>}<Muted>{r.status === 'expired' ? 'ما قبل أي كرين بالوقت المحدد. جرّب مرة ثانية أو اتصل بالكرينات من القائمة.' : 'تكدر ترسل طلب جديد بأي وقت.'}</Muted></Card><Btn label="طلب جديد" onPress={onReset} /><Btn label="إغلاق" kind="secondary" onPress={() => { onReset(); router.back(); }} /></>);
 }
 
+function shareCrane(r: Req, crane: Info | null, trk: Trk) {
+  const lines = [
+    'تفاصيل الكرين من سند جايك',
+    'السائق: ' + (crane?.name ?? '—'),
+    'نوع الكرين: ' + (crane?.type ?? '—'),
+    'هاتف السائق: ' + (crane?.phone ?? '—'),
+    'طلب رقم #' + (r.number ?? ''),
+  ];
+  if (trk?.lat != null && trk?.lng != null) lines.push('موقع الكرين: https://www.google.com/maps?q=' + trk.lat.toFixed(6) + ',' + trk.lng.toFixed(6));
+  Share.share({ message: lines.join('\n') }).catch(() => {});
+}
+
 function Rate({ r, crane, onDone }: { r: Req; crane: Info | null; onDone: () => void }) {
   const [v, setV] = useState(0);
   const [cm, setCm] = useState('');
@@ -318,7 +334,7 @@ function Rate({ r, crane, onDone }: { r: Req; crane: Info | null; onDone: () => 
   const [err, setErr] = useState('');
   const send = async () => {
     const { data: u } = await supabase.auth.getUser();
-    const { error } = await supabase.from('ratings').insert({ request_id: r.id, crane_id: r.accepted_crane_id, customer_id: u.user?.id, stars: v, comment: [...tags, cm.trim()].filter(Boolean).join(' · ').slice(0, 140) || null });
+    const { error } = await supabase.from('ratings').insert({ request_id: r.id, crane_id: r.accepted_crane_id, customer_id: u.user?.id, stars: v, comment: cm.trim().slice(0, 140) || null, tags });
     if (error) { setErr('تعذّر إرسال التقييم.'); return; }
     Alert.alert('شكراً', 'وصل تقييمك.'); onDone(); router.back();
   };

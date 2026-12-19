@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { registerDriverPush, listenPushTaps } from '@/lib/driver-push';
+import { registerPush, listenPushTaps } from '@/lib/driver-push';
 import { useAuth } from '@/lib/auth';
 import { GOVS } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
@@ -38,6 +38,7 @@ export function IncomingBanner() {
   const uid = session?.user.id;
   const insets = useSafeAreaInsets();
   const [craneIds, setCraneIds] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [cur, setCur] = useState<Alert | null>(null);
   const curRef = useRef<Alert | null>(null);
   const queue = useRef<Alert[]>([]);
@@ -81,20 +82,22 @@ export function IncomingBanner() {
 
   // كرينات السائق
   useEffect(() => {
-    if (!uid) { setCraneIds([]); return; }
+    if (!uid) { setCraneIds([]); setLoaded(false); return; }
     let alive = true;
     supabase.from('cranes').select('id').eq('owner_id', uid).then(({ data }) => {
-      if (alive) setCraneIds(((data ?? []) as { id: string }[]).map((r) => r.id));
+      if (!alive) return;
+      setCraneIds(((data ?? []) as { id: string }[]).map((r) => r.id));
+      setLoaded(true);
     });
     return () => { alive = false; };
   }, [uid]);
 
-  // تسجيل الإشعارات + فتح الطلب عند الضغط على الإشعار
+  // تسجيل الإشعارات لكل مستخدم (سائق أو زبون) + فتح الشاشة الصحيحة عند الضغط على الإشعار
   useEffect(() => {
-    if (!craneIds.length) return;
-    registerDriverPush().catch(() => {});
-    return listenPushTaps();
-  }, [craneIds.length]);
+    if (!uid || !loaded) return;
+    registerPush(craneIds.length ? 'driver' : 'customer').catch(() => {});
+  }, [uid, loaded, craneIds.length]);
+  useEffect(() => listenPushTaps(), []);
 
   // الطلب صار مرئي لأحد كرينات السائق: السيرفر يكتب push_sent_at فيوصل UPDATE هنا
   useEffect(() => {

@@ -22,8 +22,8 @@ function ensureHandler() {
   } catch { /* */ }
 }
 
-/** يسجّل توكن الجهاز عند السائق (يطلب إذن الإشعارات أول مرة). يرجع true إذا تم الحفظ. */
-export async function registerDriverPush(): Promise<boolean> {
+/** يسجّل توكن الجهاز للمستخدم (سائق أو زبون) ويطلب إذن الإشعارات أول مرة. يرجع true إذا تم الحفظ. */
+export async function registerPush(role: 'driver' | 'customer'): Promise<boolean> {
   ensureHandler();
   try {
     if (!Device.isDevice) return false;
@@ -35,20 +35,25 @@ export async function registerDriverPush(): Promise<boolean> {
     }
     const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ?? Constants.easConfig?.projectId;
     const tk = await Notifications.getExpoPushTokenAsync({ projectId });
-    const { error } = await supabase.rpc('set_expo_push_token', { p_token: tk.data });
+    const { error } = await supabase.rpc('set_expo_push_token', { p_token: tk.data, p_role: role });
     return !error;
   } catch {
     return false;
   }
 }
 
-/** لما يضغط السائق على إشعار طلب: يفتح لوحة السائق ويفتح الطلب. يرجع دالة إلغاء الاشتراك. */
+/** الضغط على الإشعار: السائق يفتح لوحة السائق أو الوظيفة، والزبون يفتح شاشة طلباته. يرجع دالة إلغاء الاشتراك. */
 export function listenPushTaps(): () => void {
   ensureHandler();
   const sub = Notifications.addNotificationResponseReceivedListener((res) => {
-    const d = res.notification.request.content.data as { request_id?: string; kind?: string } | undefined;
-    if (d?.kind === 'new_request' && d.request_id) {
+    const d = res.notification.request.content.data as { request_id?: string; kind?: string; to?: string } | undefined;
+    if (!d) return;
+    if (d.kind === 'new_request' && d.request_id) {
       router.navigate({ pathname: '/(tabs)/driver', params: { req: d.request_id } } as never);
+    } else if (d.to === 'job' && d.request_id) {
+      router.navigate({ pathname: '/job', params: { id: d.request_id } } as never);
+    } else if (d.to === 'request') {
+      router.navigate('/request' as never);
     }
   });
   return () => sub.remove();

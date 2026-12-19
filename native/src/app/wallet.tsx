@@ -104,7 +104,7 @@ export default function Wallet() {
 
           <Card style={{ gap: 8 }}>
             <T style={{ fontWeight: '800', fontSize: 17 }}>سجل الرسوم</T>
-            <Muted style={{ fontSize: 12.5 }}>حساب تجريبي يوضح شكل الرسوم مستقبلاً. لا يُخصم منك شي حالياً.</Muted>
+            <Muted style={{ fontSize: 12.5 }}>هذا السجل يوضح شكل الرسوم المستقبلية. لا يُخصم منك شي حالياً.</Muted>
             {rows.length === 0 ? <Muted>ما كو حركات بعد.</Muted> : rows.map((r) => (
               <View key={r.id} style={[rtl.row, { gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: C.line }]}>
                 <View style={{ flex: 1 }}>
