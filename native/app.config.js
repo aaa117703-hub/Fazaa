@@ -1,4 +1,4 @@
-// إعدادات التطبيق. الخرائط تعتمد على طبقات CARTO/OpenStreetMap المجانية، فما نحتاج أي مفتاح Google Maps.
+// إعدادات التطبيق. الخرائط: MapLibre مع OpenFreeMap المجانية، ما نحتاج أي مفتاح.
 const base = require('./app.json');
 
 module.exports = ({ config }) => {

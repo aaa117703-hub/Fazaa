@@ -7,9 +7,10 @@ import * as Location from 'expo-location';
 import { BackBar } from '@/components/back-bar';
 import { router, useLocalSearchParams } from 'expo-router';
 import { dial } from '@/lib/contact';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import { Camera, GeoJSONSource, Layer, Map as MapLibre } from '@maplibre/maplibre-react-native';
+import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, lngLat, pointsGeo, toLatLng, zoomForSpan } from '@/lib/iraq-map';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -20,7 +21,7 @@ import { report } from '@/lib/report';
 import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
 import { pickOrderPhoto, uploadOrderPhoto } from '@/lib/order-photo';
-import { C, fontFor, R } from '@/lib/theme';
+import { C, fontFor, isDarkTheme, R } from '@/lib/theme';
 
 export const AK = 'sanad_active_req';
 // أعمدة صريحة بدل select('*'): الحقول اللي تستخدمها الشاشة بس
@@ -64,13 +65,19 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
   const [pin, setPin] = useState<{ latitude: number; longitude: number } | null>(null);
   const [pinOk, setPinOk] = useState(false);
   const [locNote, setLocNote] = useState('جاري تحديد موقعك…');
-  const mapRef = useRef<MapView>(null);
+  // الخريطة: الكاميرا تتحرك بـ anchor (عند أول موقع/الاحتياطي)، والدبوس يتبع مركز الخريطة بعد كل تحريك
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const mapObj = useRef<any>(null);
+  const [anchor, setAnchor] = useState<{ latitude: number; longitude: number }>(NASIRIYAH);
+  const [zoom, setZoom] = useState(11);
+  const anchorCenter = useMemo(() => lngLat(anchor), [anchor.latitude, anchor.longitude]); // ثابت القيمة: ما نعيد تحريك الكاميرا عند كل تحديث
   // تحديد سريع وبدون حجب: آخر موقع معروف، ثم قراءة متوازنة بمهلة 9 ثواني، وإذا فشل كله نستخدم بغداد والزبون يحرّك الدبوس
   useEffect(() => {
     let off = false;
     const go = (c: { latitude: number; longitude: number }) => {
       if (off) return; setPin(c); setLocNote('حرّك الخريطة وثبّت الدبوس على موقعك');
-      mapRef.current?.animateToRegion({ ...c, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 400);
+      setAnchor(c);
+      setZoom(14);
     };
     (async () => {
       let got = false;
@@ -89,7 +96,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
       // إذا ما وصل GPS: نرجع لآخر محافظة اختارها الزبون، وإلا ذي قار
       let fb = NASIRIYAH;
       try { const raw = await AsyncStorage.getItem(LAST_GOV_KEY); if (raw) { const v = JSON.parse(raw); if (Number.isFinite(v?.latitude) && Number.isFinite(v?.longitude)) fb = v; } } catch { /* ما نوقف الطلب */ }
-      if (!off) { setPin((p) => p ?? fb); mapRef.current?.animateToRegion({ ...(pin ?? fb), latitudeDelta: 0.05, longitudeDelta: 0.05 }, 300); }
+      if (!off) { setPin((p) => p ?? fb); setAnchor(pin ?? fb); }
     })();
     return () => { off = true; };
   }, []);
@@ -144,8 +151,21 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
       <View style={{ gap: 8 }}>
         <Muted>موقعك</Muted>
         <View style={{ height: 220, borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>
-          <MapView ref={mapRef} style={{ flex: 1 }} initialRegion={{ ...NASIRIYAH, latitudeDelta: 0.1, longitudeDelta: 0.1 }}
-            onRegionChangeComplete={(r) => { setPin({ latitude: r.latitude, longitude: r.longitude }); setPinOk(false); }} />
+          <MapLibre
+            ref={mapObj}
+            style={{ flex: 1 }}
+            mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
+            attribution={true}
+            logo={false}
+            compass={false}
+            onRegionDidChange={() => {
+              Promise.resolve(mapObj.current?.getCenter?.()).then((c: unknown) => {
+                const p = toLatLng(c);
+                if (p) { setPin(p); setPinOk(false); }
+              }).catch(() => {});
+            }}>
+            <Camera center={anchorCenter} zoom={zoom} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={400} />
+          </MapLibre>
           <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '50%', marginLeft: -16, marginTop: -32 }}>
             <Icon name="pin" size={32} />
           </View>
@@ -153,7 +173,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
         <Muted style={{ fontSize: 12.5 }}>{locNote}</Muted>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>
           {GOVS.map((g) => (
-            <Pressable key={g.name} accessibilityRole="button" onPress={() => { const c = { latitude: g.lat, longitude: g.lng }; AsyncStorage.setItem(LAST_GOV_KEY, JSON.stringify(c)).catch(() => {}); setPin(c); setPinOk(false); setLocNote('الدبوس على ' + g.name + '. حرّكه لمكانك الدقيق ثم أكّد.'); mapRef.current?.animateToRegion({ ...c, latitudeDelta: 0.05, longitudeDelta: 0.05 }, 400); }} style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
+            <Pressable key={g.name} accessibilityRole="button" onPress={() => { const c = { latitude: g.lat, longitude: g.lng }; AsyncStorage.setItem(LAST_GOV_KEY, JSON.stringify(c)).catch(() => {}); setPin(c); setPinOk(false); setLocNote('الدبوس على ' + g.name + '. حرّكه لمكانك الدقيق ثم أكّد.'); setAnchor(c); setZoom(11); }} style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
               <T style={{ fontSize: 12.5, fontWeight: '700' }}>{g.name}</T>
             </Pressable>
           ))}
@@ -242,10 +262,26 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
           {has ? (
             <>
               <View style={{ height: 200, borderRadius: R.md, overflow: 'hidden' }}>
-                <MapView style={{ flex: 1 }} region={{ latitude: (r.lat + trk!.lat!) / 2, longitude: (r.lng + trk!.lng!) / 2, latitudeDelta: Math.max(0.02, Math.abs(r.lat - trk!.lat!) * 2.4), longitudeDelta: Math.max(0.02, Math.abs(r.lng - trk!.lng!) * 2.4) }}>
-                  <Marker coordinate={me} pinColor="orange" title="موقعك" />
-                  <Marker coordinate={{ latitude: trk!.lat!, longitude: trk!.lng! }} pinColor="gold" title={crane?.name ?? 'الكرين'} />
-                </MapView>
+                <MapLibre
+                  style={{ flex: 1 }}
+                  mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
+                  attribution={true}
+                  logo={false}
+                  compass={false}>
+                  <Camera
+                    center={lngLat({ latitude: (r.lat + trk!.lat!) / 2, longitude: (r.lng + trk!.lng!) / 2 })}
+                    zoom={zoomForSpan(Math.max(Math.abs(r.lat - trk!.lat!), Math.abs(r.lng - trk!.lng!)))}
+                    maxBounds={IRAQ_MAX_BOUNDS}
+                    minZoom={5.5}
+                    duration={400}
+                  />
+                  <GeoJSONSource id="me-pt" data={pointsGeo([me])}>
+                    <Layer id="me-pt-circle" type="circle" style={{ circleRadius: 8, circleColor: '#F97316', circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
+                  </GeoJSONSource>
+                  <GeoJSONSource id="crane-pt" data={pointsGeo([{ latitude: trk!.lat!, longitude: trk!.lng! }])}>
+                    <Layer id="crane-pt-circle" type="circle" style={{ circleRadius: 8, circleColor: '#FFC93C', circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
+                  </GeoJSONSource>
+                </MapLibre>
               </View>
               <Muted>{d! < 0.15 ? 'السائق وصل أو قريب جداً' : 'يبعد ' + d!.toFixed(1) + ' كم · يصل تقريباً خلال ' + Math.max(1, Math.round((d! / 35) * 60)) + ' دقيقة'}</Muted>
             </>

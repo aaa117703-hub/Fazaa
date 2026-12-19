@@ -2,7 +2,7 @@ import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, View, type ViewStyle } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import { Camera, GeoJSONSource, Layer, Map as MapLibre } from '@maplibre/maplibre-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackBar } from '@/components/back-bar';
@@ -13,7 +13,8 @@ import { fmtDist } from '@/lib/data';
 import { getFix } from '@/lib/geo';
 import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
-import { C, R } from '@/lib/theme';
+import { C, isDarkTheme, R } from '@/lib/theme';
+import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, lngLat, pointsGeo } from '@/lib/iraq-map';
 
 type LL = { latitude: number; longitude: number };
 type Cust = { full_name: string | null; phone: string | null };
@@ -38,7 +39,11 @@ export default function Job() {
   const [done, setDone] = useState<{ today: number; total: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [askCancel, setAskCancel] = useState(false);
-  const map = useRef<MapView>(null);
+  // كاميرا MapLibre: نستخدم fitBounds لعرض الزبون والسائق معاً
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const cam = useRef<any>(null);
+  // مركز البداية يثبت أول مرة: تحديثات الطلب (كل بضع ثواني) ما تعيد تحريك الخريطة وتلغي تحريكك
+  const initCenter = useRef<[number, number] | null>(null);
   const lastRoute = useRef<LL | null>(null);
   const dead = useRef(false);
 
@@ -92,7 +97,11 @@ export default function Job() {
   }, [me, r]);
 
   useEffect(() => {
-    if (me && r) setTimeout(() => map.current?.fitToCoordinates([me, { latitude: r.lat, longitude: r.lng }], { edgePadding: { top: 110, right: 50, bottom: 300, left: 50 }, animated: true }), 400);
+    if (me && r) setTimeout(() => {
+      const lo = Math.min(me.longitude, r.lng), hi = Math.max(me.longitude, r.lng);
+      const la = Math.min(me.latitude, r.lat), ha = Math.max(me.latitude, r.lat);
+      cam.current?.fitBounds([[lo, la], [hi, ha]], { padding: { top: 110, right: 50, bottom: 300, left: 50 }, duration: 400 });
+    }, 400);
   }, [!!me, !!r, line]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function arrived() {
@@ -129,12 +138,30 @@ export default function Job() {
   const near = info && info.km < 0.15;
   const sheet: ViewStyle = { position: 'absolute', left: 14, right: 14, bottom: insets.bottom + 14, backgroundColor: C.surface, borderRadius: R.lg, borderWidth: 1, borderColor: C.line, padding: 16, gap: 10 };
 
+  if (!initCenter.current) initCenter.current = lngLat(dest);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <MapView ref={map} style={{ flex: 1 }} showsUserLocation initialRegion={{ ...dest, latitudeDelta: 0.06, longitudeDelta: 0.06 }}>
-        <Marker coordinate={dest} title={name} pinColor={C.accent} />
-        {me && <Polyline coordinates={line ?? [me, dest]} strokeColor={C.accent} strokeWidth={5} lineDashPattern={line ? undefined : [10, 8]} />}
-      </MapView>
+      <MapLibre
+        style={{ flex: 1 }}
+        mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
+        attribution={true}
+        logo={false}
+        compass={false}>
+        <Camera ref={cam} center={initCenter.current ?? lngLat(dest)} zoom={13} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={400} />
+        {me && (
+          <GeoJSONSource id="route" data={{ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: (line ?? [me, dest]).map(lngLat) } }] }}>
+            <Layer id="route-line" type="line" style={{ lineColor: C.accent, lineWidth: 5, lineCap: 'round', lineJoin: 'round', lineDasharray: line ? [1, 0] : [2, 1.6] }} />
+          </GeoJSONSource>
+        )}
+        <GeoJSONSource id="dest" data={pointsGeo([dest])}>
+          <Layer id="dest-circle" type="circle" style={{ circleRadius: 9, circleColor: C.accent, circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
+        </GeoJSONSource>
+        {me && (
+          <GeoJSONSource id="me" data={pointsGeo([me])}>
+            <Layer id="me-circle" type="circle" style={{ circleRadius: 7, circleColor: '#2563EB', circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
+          </GeoJSONSource>
+        )}
+      </MapLibre>
       <BackBar style={{ position: 'absolute', right: 14, top: insets.top + 10 }} />
 
       {done ? (

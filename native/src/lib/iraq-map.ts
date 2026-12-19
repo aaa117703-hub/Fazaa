@@ -7,46 +7,6 @@ export const IRAQ_BOUNDS = {
   northEast: { latitude: 37.38, longitude: 48.57 },
 } as const;
 
-// أقل تكبير مسموح: يمنع التصغير للدرجة اللي تطلع فيها الدول المجاورة
-export const IRAQ_MIN_ZOOM = 5.6;
-
-type Region = { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };
-
-const IRAQ_LAT_SPAN = IRAQ_BOUNDS.northEast.latitude - IRAQ_BOUNDS.southWest.latitude;
-const IRAQ_LNG_SPAN = IRAQ_BOUNDS.northEast.longitude - IRAQ_BOUNDS.southWest.longitude;
-const IRAQ_CENTER = {
-  latitude: (IRAQ_BOUNDS.northEast.latitude + IRAQ_BOUNDS.southWest.latitude) / 2,
-  longitude: (IRAQ_BOUNDS.northEast.longitude + IRAQ_BOUNDS.southWest.longitude) / 2,
-};
-
-/** يقيّد الحواف المرئية للشاشة (المركز ± نصف المدى) داخل حدود العراق */
-export function clampRegionToIraq(r: Region): Region {
-  // لو المدى أكبر من العراق نفسه نرجّع المركز للعراق ونثبّت المدى على حجمه
-  const latitudeDelta = Math.min(r.latitudeDelta, IRAQ_LAT_SPAN);
-  const longitudeDelta = Math.min(r.longitudeDelta, IRAQ_LNG_SPAN);
-
-  const halfLat = latitudeDelta / 2;
-  const halfLng = longitudeDelta / 2;
-  const minLat = IRAQ_BOUNDS.southWest.latitude + halfLat;
-  const maxLat = IRAQ_BOUNDS.northEast.latitude - halfLat;
-  const minLng = IRAQ_BOUNDS.southWest.longitude + halfLng;
-  const maxLng = IRAQ_BOUNDS.northEast.longitude - halfLng;
-
-  const latitude = minLat > maxLat ? IRAQ_CENTER.latitude : Math.min(Math.max(r.latitude, minLat), maxLat);
-  const longitude = minLng > maxLng ? IRAQ_CENTER.longitude : Math.min(Math.max(r.longitude, minLng), maxLng);
-  return { latitude, longitude, latitudeDelta, longitudeDelta };
-}
-
-/** يطبّق حدود العراق على الخريطة (iOS فقط حسب react-native-maps)، والباقي يتكفّل به clampRegionToIraq */
-export function applyIraqBounds(map: { setMapBoundaries?: (ne: { latitude: number; longitude: number }, sw: { latitude: number; longitude: number }) => void } | null) {
-  if (Platform.OS !== 'ios' || !map?.setMapBoundaries) return;
-  try {
-    map.setMapBoundaries(IRAQ_BOUNDS.northEast, IRAQ_BOUNDS.southWest);
-  } catch {
-    /* الحد الاحتياطي موجود في clampRegionToIraq */
-  }
-}
-
 /** يفتح Google Maps للملاحة. إذا ما كان التطبيق مثبت يفتح المتصفح. (ما نستخدم canOpenURL لأن أندرويد يرجّع false بدون <queries>) */
 export async function openGoogleMapsNavigation(destLat: number, destLng: number) {
   const appUrl =
@@ -114,14 +74,6 @@ export async function fetchRouteWeatherAlert(lat: number, lng: number): Promise<
   }
 }
 
-// طبقات الخريطة المجانية (بدون مفاتيح): CARTO فاتح/داكن، مبنية على بيانات OpenStreetMap
-export const MAP_TILES = {
-  light: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-  dark: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-} as const;
-// الإسناد مطلوب قانونياً مع هذي الطبقات
-export const MAP_ATTRIBUTION = '© OpenStreetMap · © CARTO';
-
 // ===== MapLibre (OpenFreeMap) =====
 // الستايلات مفتوحة بدون مفاتيح. الإسناد يظهر تلقائياً (attribution مفعّل).
 export const IRAQ_MAP_STYLES = {
@@ -141,3 +93,35 @@ export const IRAQ_MAX_BOUNDS: [number, number, number, number] = [
 
 // نقطة الارتكاز الافتراضية عند فشل GPS: الناصرية (ذي قار)
 export const IRAQ_START = { latitude: 31.0439, longitude: 46.2575 };
+
+/** نقطة [lng, lat] بصيغة MapLibre من إحداثيات الشاشات */
+export function lngLat(p: { latitude: number; longitude: number }): [number, number] {
+  return [p.longitude, p.latitude];
+}
+
+/** GeoJSON لمجموعة نقاط (للدوائر على الخريطة) */
+export function pointsGeo(points: { latitude: number; longitude: number }[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: points.map((p) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Point' as const, coordinates: lngLat(p) } })),
+  };
+}
+
+/** يحوّل أي شكل إحداثيات راجع من الخريطة ([lng,lat] أو {lat,lng}) إلى {latitude, longitude} */
+export function toLatLng(c: unknown): { latitude: number; longitude: number } | null {
+  if (Array.isArray(c) && c.length >= 2 && Number.isFinite(Number(c[0])) && Number.isFinite(Number(c[1]))) {
+    return { latitude: Number(c[1]), longitude: Number(c[0]) };
+  }
+  const o = c as { lat?: number; lng?: number; latitude?: number; longitude?: number } | null;
+  const la = o?.latitude ?? o?.lat;
+  const lo = o?.longitude ?? o?.lng;
+  return typeof la === 'number' && typeof lo === 'number' ? { latitude: la, longitude: lo } : null;
+}
+
+/** زوم مناسب لعرض نقطتين بفرق درجات (تقريبي) */
+export function zoomForSpan(span: number): number {
+  if (span > 0.2) return 10;
+  if (span > 0.05) return 11.5;
+  if (span > 0.01) return 13;
+  return 14;
+}
