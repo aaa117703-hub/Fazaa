@@ -120,8 +120,8 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
       {/* عداد السرعة (أسفل اليسار) وزر إعادة التمركز الذهبي (أسفل اليمين) */}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: dark ? 'rgba(20,23,26,0.82)' : 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
-          <Text includeFontPadding style={{ color: C.text, fontFamily: fontFor('800'), fontSize: 20, lineHeight: 26, textAlign: 'center' }}>{speed}</Text>
-          <Text includeFontPadding style={{ color: C.muted, fontFamily: fontFor('600'), fontSize: 10, lineHeight: 13, textAlign: 'center' }}>كم/س</Text>
+          <Text style={{ color: C.text, fontFamily: fontFor('800'), fontSize: 20, lineHeight: 26, paddingVertical: 2, textAlign: 'center' }}>{speed}</Text>
+          <Text style={{ color: C.muted, fontFamily: fontFor('600'), fontSize: 10, lineHeight: 13, textAlign: 'center' }}>كم/س</Text>
         </View>
         <TouchableOpacity
           onPress={onRecenter}

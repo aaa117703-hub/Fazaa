@@ -1,5 +1,6 @@
 // خرائط «سند جايك»: حدود العراق، الملاحة بـ Google Maps، واتساب، الطقس، وحد السرعة التقديري.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
+import type { Map as MapLibreMap } from '@maplibre/maplibre-react-native';
 import { Linking, Platform } from 'react-native';
 import { GOVS, distKm } from '@/lib/data';
 
@@ -87,6 +88,8 @@ export const IRAQ_MAP_STYLES = {
 // نجيب JSON الستايل الأصلي ونغيّر ألوان الطرق وتسميات الشوارع. إذا فشل التحميل نرجع للرابط الأصلي.
 // ملاحظة: أسماء الطبقات حسب مخطط OpenMapTiles (highway_* / road_*)، والتحقق النهائي على الجهاز.
 type MapStyleJson = { layers: Record<string, unknown>[]; [k: string]: unknown };
+// نفس نوع prop mapStyle في MapLibre (بدون ما نستورد اسم نوع غير مؤكد)
+type MapStyleProp = NonNullable<ComponentProps<typeof MapLibreMap>['mapStyle']>;
 const MAJOR_RE = /motorway|trunk|primary|secondary/;
 const MINOR_RE = /tertiary|minor|service|residential|track/;
 
@@ -139,27 +142,27 @@ function patchStyle(json: MapStyleJson, dark: boolean): MapStyleJson {
   return { ...json, layers: out };
 }
 
-const styleCache = new Map<string, Promise<MapStyleJson | string>>();
+const styleCache = new Map<string, Promise<MapStyleProp>>();
 
 /** يرجّع ستايل الخريطة المعدّل (أو الرابط الأصلي عند الفشل) */
-export function loadMapStyle(dark: boolean): Promise<MapStyleJson | string> {
+export function loadMapStyle(dark: boolean): Promise<MapStyleProp> {
   const url = dark ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light;
   const key = dark ? 'dark' : 'light';
   let p = styleCache.get(key);
   if (!p) {
     p = fetch(url)
       .then((r) => (r.ok ? (r.json() as Promise<MapStyleJson>) : Promise.reject(new Error('style'))))
-      .then((json) => patchStyle(json, dark))
-      .catch(() => url);
+      .then((json) => patchStyle(json, dark) as unknown as MapStyleProp)
+      .catch(() => url as MapStyleProp);
     styleCache.set(key, p);
   }
   return p;
 }
 
 /** Hook: يبدأ بالرابط الأصلي ويتبدّل للستايل المعدّل لما يجهز */
-export function useMapStyle(dark: boolean): string | MapStyleJson {
+export function useMapStyle(dark: boolean): MapStyleProp {
   const url = dark ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light;
-  const [style, setStyle] = useState<string | MapStyleJson>(url);
+  const [style, setStyle] = useState<MapStyleProp>(url);
   useEffect(() => {
     let off = false;
     setStyle(url);
