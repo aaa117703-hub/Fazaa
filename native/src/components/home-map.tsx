@@ -98,7 +98,7 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
         logo={false}
         compass={false}
         onPress={() => setSel(null)}>
-        <Camera ref={cam} center={center} zoom={src === 'default' ? ZOOM_DEFAULT : ZOOM_GPS} heading={compass ? heading : 0} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={500} />
+        <Camera ref={cam} center={center} zoom={src === 'default' ? ZOOM_DEFAULT : ZOOM_GPS} bearing={compass ? heading : 0} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={500} />
 
         {cranes.map((c) => (
           <Marker key={c.id} id={c.id} lngLat={[c.lng, c.lat]} anchor="bottom" onPress={() => setSel({ kind: 'crane', crane: c })}>
