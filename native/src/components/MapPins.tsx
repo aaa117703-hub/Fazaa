@@ -189,9 +189,10 @@ export function MapPin({
   );
 }
 
-export function UserLocationMarker({ size = 28 }: { size?: number }) {
+// heading: اتجاه الجهاز بالدرجات (0 = الشمال)، السهم الأبيض يدور معه
+export function UserLocationMarker({ size = 28, heading = 0 }: { size?: number; heading?: number }) {
   return (
-    <View style={styles.userWrap}>
+    <View style={[styles.userWrap, { transform: [{ rotate: `${heading}deg` }] }]}>
       <Svg width={size} height={size} viewBox="0 0 28 28">
         <Circle
           cx={14}

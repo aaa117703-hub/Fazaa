@@ -31,6 +31,28 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
   const [sel, setSel] = useState<{ kind: 'crane'; crane: Crane } | { kind: 'shop'; shop: Shop } | null>(null);
   const [shops, setShops] = useState<Shop[]>([]);
   const [speed, setSpeed] = useState(0);
+  const [heading, setHeading] = useState(0);
+  const [compass, setCompass] = useState(false);
+  const tapStep = useRef(0);
+
+  // اتجاه الجهاز (البوصلة): نقرّب لـ 2 درجة حتى ما نعيد الرسم كل ثانية
+  useEffect(() => {
+    let sub: Location.LocationSubscription | null = null;
+    let alive = true;
+    Location.watchHeadingAsync((h) => {
+      if (!alive) return;
+      const v = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
+      setHeading(Math.round(v / 2) * 2);
+    }).then((s) => { if (alive) sub = s; else s.remove(); }).catch(() => {});
+    return () => { alive = false; sub?.remove(); };
+  }, []);
+
+  // زر إعادة التمركز: ضغطة فردية = تمركز والشمال للأعلى، ضغطة زوجية = وضع البوصلة (الخريطة تدور مع الجهاز)
+  const onRecenterPress = () => {
+    tapStep.current += 1;
+    if (tapStep.current % 2 === 1) { setCompass(false); onRecenter?.(); }
+    else setCompass(true);
+  };
 
   // مركز الكاميرا: يتغيّر عند أول موقع GPS، أو عند الضغط على زر إعادة التمركز
   useEffect(() => {
@@ -76,7 +98,7 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
         logo={false}
         compass={false}
         onPress={() => setSel(null)}>
-        <Camera ref={cam} center={center} zoom={src === 'default' ? ZOOM_DEFAULT : ZOOM_GPS} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={500} />
+        <Camera ref={cam} center={center} zoom={src === 'default' ? ZOOM_DEFAULT : ZOOM_GPS} heading={compass ? heading : 0} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={500} />
 
         {cranes.map((c) => (
           <Marker key={c.id} id={c.id} lngLat={[c.lng, c.lat]} anchor="bottom" onPress={() => setSel({ kind: 'crane', crane: c })}>
@@ -92,7 +114,7 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
 
         {src === 'gps' && (
           <Marker id="me" lngLat={[pos.longitude, pos.latitude]} anchor="center">
-            <UserLocationMarker size={26} />
+            <UserLocationMarker size={26} heading={heading} />
           </Marker>
         )}
       </MapLibre>
@@ -124,7 +146,7 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
           <Text style={{ color: C.muted, fontFamily: fontFor('600'), fontSize: 9, lineHeight: 14, paddingTop: 2, textAlign: 'center' }}>كم/س</Text>
         </View>
         <TouchableOpacity
-          onPress={onRecenter}
+          onPress={onRecenterPress}
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel="الرجوع إلى موقعي"

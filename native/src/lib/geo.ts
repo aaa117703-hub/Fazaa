@@ -105,13 +105,16 @@ export async function watchLocation(onFix: (f: Fix) => void): Promise<() => void
   const subscribe = async (accuracy: Location.Accuracy) => {
     if (stopped) return;
     sub?.remove(); sub = null;
-    sub = await Location.watchPositionAsync({ accuracy, distanceInterval: 10, timeInterval: 2000 }, handle).catch(() => null);
+    // دقة عالية: تحديث كل 3 متر، والـ Balanced احتياط فقط
+    const distanceInterval = accuracy === Location.Accuracy.High ? 3 : 10;
+    sub = await Location.watchPositionAsync({ accuracy, distanceInterval, timeInterval: 2000 }, handle).catch(() => null);
   };
   if (!(await ensurePermission())) return () => {};
   // نقطة فورية من آخر موقع محفوظ (بدون انتظار)
   const last = await Location.getLastKnownPositionAsync({ maxAge: OLD_MS }).catch(() => null);
   if (last) onFix({ latitude: last.coords.latitude, longitude: last.coords.longitude, approx: true });
-  await subscribe(Location.Accuracy.Balanced);
-  const fallback = setTimeout(() => { if (!gotFirst) subscribe(Location.Accuracy.Low); }, 6000);
+  await subscribe(Location.Accuracy.High);
+  // إذا ما وصل أي موقع بـ 8 ثواني، نحوّل لـ Balanced
+  const fallback = setTimeout(() => { if (!gotFirst) subscribe(Location.Accuracy.Balanced); }, 8000);
   return () => { stopped = true; clearTimeout(fallback); sub?.remove(); sub = null; };
 }
