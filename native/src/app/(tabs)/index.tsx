@@ -175,8 +175,8 @@ export default function Home() {
         </Pressable>
         {!isOwner && (
           <Pulse>
-            <Pressable onPress={request} accessibilityRole="button" style={{ height: 45, borderRadius: 13, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}>
-              <T style={{ color: C.onAccent, fontWeight: '800', fontSize: 16 }}>اطلب سحب الآن</T>
+            <Pressable onPress={request} accessibilityRole="button" style={{ height: 45, borderRadius: 13, backgroundColor: '#FFC93C', alignItems: 'center', justifyContent: 'center' }}>
+              <T style={{ color: '#14171A', fontWeight: '800', fontSize: 16 }}>اطلب سحب الآن</T>
             </Pressable>
           </Pulse>
         )}

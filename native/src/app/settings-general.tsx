@@ -11,6 +11,7 @@ import { C } from '@/lib/theme';
 
 const LANGS: [Lang, string][] = [['ar', 'العربية'], ['en', 'English'], ['ckb', 'کوردی']];
 const THEMES: [('auto' | 'dark' | 'light'), string][] = [['auto', 'تلقائي'], ['dark', 'داكن'], ['light', 'فاتح']];
+const MAP_THEMES: [('dark' | 'light'), string][] = [['dark', 'داكن'], ['light', 'فاتح']];
 
 function Toggle({ title, sub, value, onChange }: { title: string; sub?: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -46,6 +47,18 @@ export default function SettingsGeneral() {
           ))}
         </View>
         <Muted style={{ fontSize: 12 }}>«تلقائي» يتبع إعداد الجهاز.</Muted>
+      </Card>
+
+      <Card style={{ gap: 10 }}>
+        <T style={{ fontWeight: '800', fontSize: 17 }}>مظهر الخريطة</T>
+        <View style={[rtl.row, { gap: 8 }]}>
+          {MAP_THEMES.map(([k, n]) => (
+            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: p.mapStyle === k }} onPress={() => setPrefs({ mapStyle: k })} style={{ flex: 1, paddingVertical: 11, borderRadius: 99, alignItems: 'center', borderWidth: 1.5, borderColor: p.mapStyle === k ? C.accent : C.line, backgroundColor: p.mapStyle === k ? 'rgba(255,201,60,0.12)' : C.surface2 }}>
+              <T style={{ fontWeight: '700', color: p.mapStyle === k ? C.accent : C.text }}>{n}</T>
+            </Pressable>
+          ))}
+        </View>
+        <Muted style={{ fontSize: 12 }}>يتحكم بشكل الخريطة بالرئيسية والمسار، ويُحفظ على جهازك.</Muted>
       </Card>
 
       <Card style={{ gap: 10 }}>

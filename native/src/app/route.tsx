@@ -10,9 +10,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, Muted, T, rtl } from '@/components/ui';
 import { fmtDist } from '@/lib/data';
 import { fetchInAppRoute } from '@/lib/osrm-routing';
-import { C, R, isDarkTheme } from '@/lib/theme';
+import { C, R } from '@/lib/theme';
+import { usePrefs } from '@/lib/prefs';
 import {
-  estimatedSpeedLimit, fetchRouteWeatherAlert, IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS,
+  estimatedSpeedLimit, fetchRouteWeatherAlert, IRAQ_MAX_BOUNDS, useMapStyle,
   openGoogleMapsNavigation, RouteWeatherAlert,
 } from '@/lib/iraq-map';
 import { MapCredit } from '@/components/MapPins';
@@ -93,11 +94,12 @@ export default function RouteScreen() {
     return { type: 'FeatureCollection' as const, features: pts.length > 1 ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: pts.map((p) => [p.longitude, p.latitude]) } }] : [] };
   }, [line, me?.latitude, me?.longitude, dest.latitude, dest.longitude]);
 
+  const mapStyle = useMapStyle(usePrefs().mapStyle !== 'light');
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Map
         style={{ flex: 1 }}
-        mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
+        mapStyle={mapStyle}
         attribution={false}
         logo={false}
         compass={false}>

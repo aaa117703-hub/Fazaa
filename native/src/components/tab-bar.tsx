@@ -116,7 +116,8 @@ const s = lazyStyles(() => StyleSheet.create({
     overflow: 'visible',
   },
   tabItem: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 2, position: 'relative' },
-  topActiveLine: { position: 'absolute', top: 0, width: 24, height: 3, backgroundColor: '#FFC93C', borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
+  // في وسط الخانة بالضبط (left 50% ناقص نص العرض)
+  topActiveLine: { position: 'absolute', top: 0, left: '50%', marginLeft: -12, width: 24, height: 3, backgroundColor: '#FFC93C', borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
   tabLabel: { fontSize: 11, fontWeight: '600', lineHeight: 14, marginTop: 4, textAlign: 'center' },
   centerSlot: { flex: 1.15, height: 60, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 2, overflow: 'visible' },
   // الدائرة تبرز 12pt فوق الحافة العلوية: أسفلها 2pt فوق التسمية

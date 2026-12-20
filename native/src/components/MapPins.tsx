@@ -249,13 +249,14 @@ export function MapCredit() {
       pointerEvents="none"
       style={{
         position: 'absolute',
-        left: 6,
-        bottom: 6,
+        alignSelf: 'center',
+        bottom: 4,
+        left: 0,
+        right: 0,
+        textAlign: 'center',
         fontSize: 8,
-        paddingHorizontal: 4,
-        borderRadius: 4,
+        opacity: 0.5,
         color: dark ? '#AEBBCA' : '#3C4753',
-        backgroundColor: dark ? 'rgba(20,23,26,0.45)' : 'rgba(255,255,255,0.5)',
       }}>
       © OpenFreeMap · © OpenMapTiles · © OpenStreetMap
     </Text>

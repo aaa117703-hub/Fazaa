@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
-import { Animated, Easing, StyleSheet, useColorScheme } from 'react-native';
+import { Animated, Easing, StyleSheet, View, useColorScheme } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { usePrefs } from '@/lib/prefs';
@@ -24,7 +24,7 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
   const isDark = pr.theme === 'dark' || (pr.theme === 'auto' && sys !== 'light');
   const bg = isDark ? '#14171A' : '#FFFFFF';
   const roadColor = isDark ? '#2C333D' : '#1E242B';
-  const titleColor = isDark ? '#F8FAFC' : '#111827';
+  const sanColor = isDark ? '#F8FAFC' : '#111827';
 
   const roadOffset = useRef(new Animated.Value(PATH_LEN)).current;
   const dashOpacity = useRef(new Animated.Value(0.92)).current;
@@ -36,8 +36,11 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
   const pulse1Opacity = useRef(new Animated.Value(0)).current;
   const pulse2Scale = useRef(new Animated.Value(0.95)).current;
   const pulse2Opacity = useRef(new Animated.Value(0)).current;
-  const titleOpacity = useRef(new Animated.Value(0)).current;
-  const titleY = useRef(new Animated.Value(10)).current;
+  // «سند» تدخل من اليمين، و«جايك» تدخل من اليسار بعدها، فيلتقون بالوسط
+  const sanOpacity = useRef(new Animated.Value(0)).current;
+  const sanX = useRef(new Animated.Value(26)).current;
+  const jaekOpacity = useRef(new Animated.Value(0)).current;
+  const jaekX = useRef(new Animated.Value(-22)).current;
   const splashOpacity = useRef(new Animated.Value(1)).current;
   const splashScale = useRef(new Animated.Value(1)).current;
 
@@ -103,8 +106,15 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
       Animated.sequence([
         Animated.delay(1480),
         Animated.parallel([
-          Animated.timing(titleOpacity, { toValue: 1, duration: 480, easing: easeOutCubic, useNativeDriver: NATIVE }),
-          Animated.timing(titleY, { toValue: 0, duration: 480, easing: easeOutCubic, useNativeDriver: NATIVE }),
+          Animated.timing(sanOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: NATIVE }),
+          Animated.timing(sanX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: NATIVE }),
+        ]),
+      ]),
+      Animated.sequence([
+        Animated.delay(1700),
+        Animated.parallel([
+          Animated.timing(jaekOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: NATIVE }),
+          Animated.timing(jaekX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: NATIVE }),
         ]),
       ]),
       Animated.sequence([
@@ -118,7 +128,7 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
 
     anim.start(({ finished }) => { if (finished) setTimeUp(true); });
     return () => anim.stop();
-  }, [roadOffset, dashOpacity, goldOffset, dotScale, dotOpacity, logoBreath, pulse1Scale, pulse1Opacity, pulse2Scale, pulse2Opacity, titleOpacity, titleY, splashOpacity, splashScale]);
+  }, [roadOffset, dashOpacity, goldOffset, dotScale, dotOpacity, logoBreath, pulse1Scale, pulse1Opacity, pulse2Scale, pulse2Opacity, sanOpacity, sanX, jaekOpacity, jaekX, splashOpacity, splashScale]);
 
   useEffect(() => {
     if (timeUp && ready) doneRef.current();
@@ -141,9 +151,10 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
         </Svg>
       </Animated.View>
 
-      <Animated.Text style={[styles.title, { color: titleColor, opacity: titleOpacity, transform: [{ translateY: titleY }] }]}>
-        سند جايك
-      </Animated.Text>
+      <View style={styles.titleRow}>
+        <Animated.Text style={[styles.title, { color: sanColor, opacity: sanOpacity, transform: [{ translateX: sanX }] }]}>سند</Animated.Text>
+        <Animated.Text style={[styles.title, { color: GOLD, opacity: jaekOpacity, transform: [{ translateX: jaekX }] }]}>جايك</Animated.Text>
+      </View>
     </Animated.View>
   );
 }
@@ -151,5 +162,7 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
 const styles = StyleSheet.create({
   container: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 999 },
   logoStage: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
-  title: { marginTop: 10, fontFamily: 'Cairo_700Bold', fontSize: 25, lineHeight: 44, paddingVertical: 10, paddingHorizontal: 12, includeFontPadding: true, letterSpacing: 0, textAlign: 'center' },
+  titleRow: { marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  // lineHeight أكبر من حجم الخط حتى ما تنقصّ نقاط الحروف
+  title: { fontFamily: 'Cairo_700Bold', fontSize: 25, lineHeight: 46, paddingVertical: 8, paddingHorizontal: 4, includeFontPadding: true, letterSpacing: 0, textAlign: 'center' },
 });

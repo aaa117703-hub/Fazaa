@@ -1,4 +1,5 @@
 // خرائط «سند جايك»: حدود العراق، الملاحة بـ Google Maps، واتساب، الطقس، وحد السرعة التقديري.
+import { useEffect, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { GOVS, distKm } from '@/lib/data';
 
@@ -81,6 +82,92 @@ export const IRAQ_MAP_STYLES = {
   minimal: 'https://tiles.openfreemap.org/styles/positron',
   dark: 'https://tiles.openfreemap.org/styles/dark',
 } as const;
+
+// ===== هوية الخريطة: نعدّل ستايل OpenFreeMap وقت التشغيل (بدون سيرفر) =====
+// نجيب JSON الستايل الأصلي ونغيّر ألوان الطرق وتسميات الشوارع. إذا فشل التحميل نرجع للرابط الأصلي.
+// ملاحظة: أسماء الطبقات حسب مخطط OpenMapTiles (highway_* / road_*)، والتحقق النهائي على الجهاز.
+type MapStyleJson = { layers: Record<string, unknown>[]; [k: string]: unknown };
+const MAJOR_RE = /motorway|trunk|primary|secondary/;
+const MINOR_RE = /tertiary|minor|service|residential|track/;
+
+function patchStyle(json: MapStyleJson, dark: boolean): MapStyleJson {
+  const C_MAJOR = dark ? '#262B33' : '#3F4752';
+  const C_MAJOR_CASING = dark ? '#1A1E24' : '#2A3038';
+  const C_MINOR = dark ? '#475161' : '#B6BFC9';
+  const C_HALO = dark ? '#14171A' : '#FFFFFF';
+  const out: Record<string, unknown>[] = [];
+  for (const layer of json.layers) {
+    const id = String(layer.id ?? '');
+    const type = layer.type;
+    const srcLayer = layer['source-layer'];
+    const paint = { ...((layer.paint as Record<string, unknown>) ?? {}) };
+    const layout = (layer.layout as Record<string, unknown>) ?? {};
+
+    if (type === 'line' && srcLayer === 'transportation' && (MAJOR_RE.test(id) || MINOR_RE.test(id))) {
+      const major = MAJOR_RE.test(id);
+      const casing = id.includes('casing');
+      paint['line-color'] = major ? (casing ? C_MAJOR_CASING : C_MAJOR) : C_MINOR;
+      const next = { ...layer, paint };
+      out.push(next);
+      // خط متقطع ذهبي بالمنتصف للطرق الرئيسية (الطبقة الأصلية بدون casing)
+      if (major && !casing) {
+        out.push({
+          id: `${id}-dash`,
+          type: 'line',
+          source: layer.source,
+          'source-layer': srcLayer,
+          filter: layer.filter,
+          minzoom: 11,
+          layout: { 'line-cap': 'butt', 'line-join': 'round' },
+          paint: { 'line-color': '#FFC93C', 'line-width': 1.3, 'line-dasharray': [4, 4] },
+        });
+      }
+      continue;
+    }
+
+    if (type === 'symbol' && layout['text-field'] !== undefined) {
+      // العربية أولاً ثم الاسم العام، بدون تكرار الإنكليزي
+      const newLayout = { ...layout, 'text-field': ['coalesce', ['get', 'name:ar'], ['get', 'name']] };
+      paint['text-halo-color'] = C_HALO;
+      paint['text-halo-width'] = 1.5;
+      out.push({ ...layer, layout: newLayout, paint });
+      continue;
+    }
+
+    out.push({ ...layer, paint });
+  }
+  return { ...json, layers: out };
+}
+
+const styleCache = new Map<string, Promise<MapStyleJson | string>>();
+
+/** يرجّع ستايل الخريطة المعدّل (أو الرابط الأصلي عند الفشل) */
+export function loadMapStyle(dark: boolean): Promise<MapStyleJson | string> {
+  const url = dark ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light;
+  const key = dark ? 'dark' : 'light';
+  let p = styleCache.get(key);
+  if (!p) {
+    p = fetch(url)
+      .then((r) => (r.ok ? (r.json() as Promise<MapStyleJson>) : Promise.reject(new Error('style'))))
+      .then((json) => patchStyle(json, dark))
+      .catch(() => url);
+    styleCache.set(key, p);
+  }
+  return p;
+}
+
+/** Hook: يبدأ بالرابط الأصلي ويتبدّل للستايل المعدّل لما يجهز */
+export function useMapStyle(dark: boolean): string | MapStyleJson {
+  const url = dark ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light;
+  const [style, setStyle] = useState<string | MapStyleJson>(url);
+  useEffect(() => {
+    let off = false;
+    setStyle(url);
+    loadMapStyle(dark).then((s) => { if (!off) setStyle(s); });
+    return () => { off = true; };
+  }, [dark, url]);
+  return style;
+}
 
 // حدود العراق بصيغة MapLibre: [lng, lat] للزاوية الجنوبية الغربية والشمالية الشرقية
 // maxBounds في MapLibre v11 بصيغة [west, south, east, north]
