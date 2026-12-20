@@ -30,7 +30,7 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
   const cam = useRef<React.ElementRef<typeof Camera> | null>(null);
   const [sel, setSel] = useState<{ kind: 'crane'; crane: Crane } | { kind: 'shop'; shop: Shop } | null>(null);
   const [shops, setShops] = useState<Shop[]>([]);
-  const [speed, setSpeed] = useState(0);
+  const [zoomLvl, setZoomLvl] = useState(ZOOM_DEFAULT);
   const [heading, setHeading] = useState(0);
   const [compass, setCompass] = useState(false);
   const tapStep = useRef(0);
@@ -50,8 +50,12 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
   // زر إعادة التمركز: ضغطة فردية = تمركز والشمال للأعلى، ضغطة زوجية = وضع البوصلة (الخريطة تدور مع الجهاز)
   const onRecenterPress = () => {
     tapStep.current += 1;
-    if (tapStep.current % 2 === 1) { setCompass(false); onRecenter?.(); }
-    else setCompass(true);
+    if (tapStep.current % 2 === 1) {
+      setCompass(false);
+      // نطير لموقعك الحالي فوراً إذا معروف، وإلا نطلب الموقع من جديد
+      if (src === 'gps') cam.current?.flyTo({ center: [pos.longitude, pos.latitude], zoom: ZOOM_GPS, duration: 600 });
+      onRecenter?.();
+    } else setCompass(true);
   };
 
   // مركز الكاميرا: يتغيّر عند أول موقع GPS، أو عند الضغط على زر إعادة التمركز
@@ -66,18 +70,6 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
       cam.current?.flyTo({ center: [pos.longitude, pos.latitude], zoom: ZOOM_GPS, duration: 600 });
     }
   }, [recenterKey, src, pos.latitude, pos.longitude]);
-
-  // السرعة الحالية من GPS (تُوقف عند الخروج)
-  useEffect(() => {
-    let sub: Location.LocationSubscription | null = null;
-    let alive = true;
-    Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced, distanceInterval: 10 }, (loc) => {
-      if (!alive) return;
-      const ms = loc.coords.speed ?? 0;
-      setSpeed(ms > 0.5 ? Math.round(ms * 3.6) : 0);
-    }).then((s) => { if (alive) sub = s; else s.remove(); }).catch(() => {});
-    return () => { alive = false; sub?.remove(); };
-  }, []);
 
   // محلات التصليح القريبة
   useEffect(() => {
@@ -97,7 +89,8 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
         attribution={false}
         logo={false}
         compass={false}
-        onPress={() => setSel(null)}>
+        onPress={() => setSel(null)}
+        onRegionDidChange={(f) => setZoomLvl(Number((f as unknown as { properties?: { zoomLevel?: number } }).properties?.zoomLevel ?? ZOOM_DEFAULT))}>
         <Camera ref={cam} center={center} zoom={src === 'default' ? ZOOM_DEFAULT : ZOOM_GPS} bearing={compass ? heading : 0} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={500} />
 
         {cranes.map((c) => (
@@ -106,7 +99,7 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
           </Marker>
         ))}
 
-        {shops.map((s) => (
+        {zoomLvl >= 12 && shops.map((s) => (
           <Marker key={'s' + s.id} id={'s' + s.id} lngLat={[s.lng, s.lat]} anchor="bottom" onPress={() => setSel({ kind: 'shop', shop: s })}>
             <MapPin type="repair" size={30} />
           </Marker>
@@ -140,11 +133,7 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
       )}
 
       {/* عداد السرعة (أسفل اليسار) وزر إعادة التمركز الذهبي (أسفل اليمين) */}
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: dark ? 'rgba(20,23,26,0.82)' : 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: C.text, fontFamily: fontFor('800'), fontSize: 15, lineHeight: 19, textAlign: 'center' }}>{speed}</Text>
-          <Text style={{ color: C.muted, fontFamily: fontFor('600'), fontSize: 9, lineHeight: 14, paddingTop: 2, textAlign: 'center' }}>كم/س</Text>
-        </View>
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'flex-end' }}>
         <TouchableOpacity
           onPress={onRecenterPress}
           activeOpacity={0.85}

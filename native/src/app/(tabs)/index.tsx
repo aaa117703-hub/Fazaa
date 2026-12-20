@@ -85,6 +85,7 @@ export default function Home() {
       const f = await getFix();
       const p = { latitude: f.latitude, longitude: f.longitude };
       setPos(p); setSrc('gps'); load(p);
+      AsyncStorage.setItem('sanad_last_pos', JSON.stringify(p)).catch(() => {});
     } catch (e) {
       if (!quiet) geoAlert(e);
       applyLastGov();
@@ -107,6 +108,7 @@ export default function Home() {
     watchStop.current = await watchLocation((f) => {
       const p = { latitude: f.latitude, longitude: f.longitude };
       setPos(p); setSrc('gps');
+      AsyncStorage.setItem('sanad_last_pos', JSON.stringify(p)).catch(() => {});
       const prev = lastLoaded.current;
       if (!prev || distKm(prev, { lat: p.latitude, lng: p.longitude }) > 1) { lastLoaded.current = p; load(p); }
     });
@@ -114,7 +116,13 @@ export default function Home() {
   const stopWatch = useCallback(() => { watchStop.current?.(); watchStop.current = null; }, []);
 
   useEffect(() => {
-    setPos(BAGHDAD); load(BAGHDAD);
+    // أول فتح: نرجع لآخر موقع حقيقي محفوظ (ما نفتح على بغداد)، وإذا ما في شي نفتح على الناصرية
+    AsyncStorage.getItem('sanad_last_pos').then((raw) => {
+      let p: Pos | null = null;
+      try { p = raw ? (JSON.parse(raw) as Pos) : null; } catch { p = null; }
+      if (p && Number.isFinite(p.latitude) && Number.isFinite(p.longitude)) { setPos(p); setSrc('gps'); load(p); }
+      else { setPos(NASIRIYAH); setSrc('default'); load(NASIRIYAH); }
+    }).catch(() => { setPos(NASIRIYAH); setSrc('default'); load(NASIRIYAH); });
     Location.getForegroundPermissionsAsync().then((p) => {
       if (p.status === 'granted') startWatch(); else applyLastGov();
     }).catch(() => applyLastGov());
