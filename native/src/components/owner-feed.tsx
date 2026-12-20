@@ -11,7 +11,6 @@ import { useAuth } from '@/lib/auth';
 import { ago } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
 import { useLive } from '@/lib/live';
-import { supabase } from '@/lib/supabase';
 import { C, R } from '@/lib/theme';
 
 const ISSUE: Record<string, string> = { tow: 'سحب', battery: 'بطارية', tire: 'إطار', fuel: 'وقود', locked: 'مفاتيح مقفلة', accident: 'حادث', other: 'أخرى' };
