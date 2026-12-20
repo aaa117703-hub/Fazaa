@@ -119,17 +119,17 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
 
       {/* عداد السرعة (أسفل اليسار) وزر إعادة التمركز الذهبي (أسفل اليمين) */}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: dark ? 'rgba(20,23,26,0.82)' : 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: C.text, fontFamily: fontFor('800'), fontSize: 20, lineHeight: 26, paddingVertical: 2, textAlign: 'center' }}>{speed}</Text>
-          <Text style={{ color: C.muted, fontFamily: fontFor('600'), fontSize: 10, lineHeight: 13, textAlign: 'center' }}>كم/س</Text>
+        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: dark ? 'rgba(20,23,26,0.82)' : 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ color: C.text, fontFamily: fontFor('800'), fontSize: 15, lineHeight: 19, textAlign: 'center' }}>{speed}</Text>
+          <Text style={{ color: C.muted, fontFamily: fontFor('600'), fontSize: 9, lineHeight: 14, paddingTop: 2, textAlign: 'center' }}>كم/س</Text>
         </View>
         <TouchableOpacity
           onPress={onRecenter}
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel="الرجوع إلى موقعي"
-          style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFC93C', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 6 }}>
-          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFC93C', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 6 }}>
+          <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
             <Path
               d="M20.8 3.2c.55.55.62 1.4.18 2.15L13.1 20.6c-.45.82-1.66.74-1.99-.14l-1.95-5.62-5.62-1.95c-.88-.33-.96-1.54-.14-1.99L18.65 3.02c.75-.44 1.6-.37 2.15.18z"
               fill="#14171A"

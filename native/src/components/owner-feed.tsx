@@ -9,6 +9,7 @@ import { SkeletonList } from '@/components/skeleton';
 import { Btn, Card, Muted, T, rtl } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { ago } from '@/lib/data';
+import { supabase } from '@/lib/supabase';
 import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
 import { C, R } from '@/lib/theme';
@@ -73,8 +74,6 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
       contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 16, paddingBottom: 120, gap: 12 }}>
       <View style={[rtl.row, { gap: 8 }]}>
         <T style={{ fontSize: 26, fontWeight: '800', color: C.accent, flex: 1 }}>سند جايك</T>
-        <Btn small kind="secondary" label="المساعد" onPress={() => router.push('/assist')} />
-        <Pressable onPress={() => router.push('/settings')} accessibilityLabel="الإعدادات" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface2, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}><Icon name="settings" size={24} /></Pressable>
       </View>
       {top}
       <Btn label="بحث عن سيارات بحاجة إلى سحب" onPress={doRefresh} style={{ backgroundColor: '#FFC93C' }} textStyle={{ color: '#14171A' }} />
@@ -89,9 +88,15 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
         <Card style={{ gap: 6 }}>
           <View style={[rtl.row, { gap: 8 }]}>
             <T style={{ fontWeight: '800', flex: 1 }}>{crane.name}</T>
-            <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: (crane.status === 'available' ? C.ok : C.warn) + '29' }}><T style={{ color: crane.status === 'available' ? C.ok : C.warn, fontWeight: '800', fontSize: 12.5 }}>{crane.status === 'available' ? 'متاح' : 'مشغول'}</T></View>
+            <Pressable accessibilityRole="button" accessibilityLabel="تبديل الحالة" onPress={async () => {
+              const next = crane.status === 'available' ? 'busy' : 'available';
+              const { error } = await supabase.from('cranes').update({ status: next }).eq('id', crane.id);
+              if (error) { Alert.alert('تعذّر التغيير', 'جرّب مرة ثانية.'); return; }
+              setCrane({ ...crane, status: next });
+            }} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: (crane.status === 'available' ? C.ok : C.warn) + '29' }}>
+              <T style={{ color: crane.status === 'available' ? C.ok : C.warn, fontWeight: '800', fontSize: 12.5 }}>{crane.status === 'available' ? 'متاح' : 'مشغول'}</T>
+            </Pressable>
           </View>
-          <Muted style={{ fontSize: 12.5 }}>غيّر حالتك ووثائقك من الإعدادات ← لوحة السائق.</Muted>
         </Card>
       )}
 

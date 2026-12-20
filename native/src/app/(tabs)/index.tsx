@@ -43,7 +43,14 @@ export default function Home() {
   const [recenterKey, setRecenterKey] = useState(0);
   const [gov, setGov] = useState('');
   const [hasReq, setHasReq] = useState(false);
+  const [myCraneIds, setMyCraneIds] = useState<string[]>([]);
   const isOwner = useIsOwner();
+  // كراينك أنت: ما نعرض دبوسك على الخريطة حتى ما يتداخل مع نقطة موقعك
+  useEffect(() => {
+    const uid = session?.user.id;
+    if (!uid) { setMyCraneIds([]); return; }
+    supabase.from('cranes').select('id').eq('owner_id', uid).then(({ data }) => setMyCraneIds((data ?? []).map((r: { id: string }) => r.id)));
+  }, [session?.user.id]);
   const [shown, setShown] = useState(20);
   const { blocks, reload: reloadBlocks } = useBlocks();
   useFocusEffect(useCallback(() => { reloadBlocks(); AsyncStorage.getItem('sanad_active_req').then((v) => setHasReq(!!v)).catch(() => {}); }, []));
@@ -149,19 +156,13 @@ export default function Home() {
     <View style={{ gap: 12 }}>
       <View style={[rtl.row, { gap: 8 }]}>
         <T style={{ fontSize: 26, fontWeight: '800', color: C.accent, flex: 1 }}>سند جايك</T>
-        <Pressable onPress={() => router.push('/assist')} accessibilityLabel="المساعد AQ" style={{ height: 42, paddingHorizontal: 14, borderRadius: 21, backgroundColor: C.ok, alignItems: 'center', justifyContent: 'center' }}>
-          <T style={{ color: '#fff', fontWeight: '800' }}>AQ</T>
-        </Pressable>
-        <Pressable onPress={() => router.push('/settings')} accessibilityLabel="الإعدادات" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface2, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="settings" size={24} />
-        </Pressable>
       </View>
 
       <GeoBanner onRetry={() => useGps()} />
 
       {/* الخريطة (زر إعادة التمركز داخلها) */}
       <View style={{ borderRadius: R.md, overflow: 'hidden' }}>
-        {pos ? <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c)} recenterKey={recenterKey} onRecenter={() => { setRecenterKey((k) => k + 1); useGps(); }} /> : <View style={{ height: 260, backgroundColor: C.surface2 }} />}
+        {pos ? <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c).filter((c) => !myCraneIds.includes(c.id))} recenterKey={recenterKey} onRecenter={() => { setRecenterKey((k) => k + 1); useGps(); }} /> : <View style={{ height: 260, backgroundColor: C.surface2 }} />}
       </View>
 
       {/* بطاقة الطلب */}
