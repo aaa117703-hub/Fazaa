@@ -13,7 +13,7 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { dial } from '@/lib/contact';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Image, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Image, ScrollView, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CarPicker, carOk, CarVal } from '@/components/car-picker';
@@ -25,7 +25,8 @@ import { carSpec, carSpecText } from '@/lib/carspecs';
 import { report } from '@/lib/report';
 import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
-import { C, fontFor, R } from '@/lib/theme';
+import { C, fontFor, R, isDarkTheme } from '@/lib/theme';
+import { DriverHeroCard } from '@/components/DriverHeroCard';
 import { CARS, CRANE_MAKES } from '@/lib/vehicles';
 
 const ISSUE: Record<string, string> = { tow: 'سحب', battery: 'بطارية', tire: 'إطار', fuel: 'وقود', locked: 'مفاتيح مقفلة', accident: 'حادث', other: 'أخرى' };
@@ -318,26 +319,26 @@ export default function Driver() {
     ]);
   }
 
-  // شريط الحالة المثبت أعلى لوحة السائق (متاح / مشغول)
+  // البطاقة العلوية المثبتة: الاسم والتوثيق والحالة (متاح / مشغول)
   const statusBar = (
-    <Card style={{ gap: 10 }}>
-        <T style={{ fontWeight: '800', fontSize: 17 }}>حالتك الحين</T>
-        <GeoBanner />
-        <View style={[rtl.row, { gap: 8 }]}>
-          <Pressable onPress={() => { if (!avail) queueStatus('available'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: avail ? C.ok : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: avail ? C.onAccent : C.muted }}>متاح</T></Pressable>
-          <Pressable onPress={() => { if (avail) queueStatus('busy'); }} style={{ flex: 1, padding: 13, borderRadius: R.md, backgroundColor: !avail ? C.danger : C.surface2 }}><T style={{ textAlign: 'center', fontWeight: '800', color: !avail ? '#fff' : C.muted }}>مشغول</T></Pressable>
-        </View>
-        <Muted>آخر تحديث: {ago(crane.updated_at)}</Muted>
-        <Muted>موقعك يتحدّث تلقائياً ما دام التطبيق مفتوحاً. إذا أغلقت التطبيق أو انتهيت من العمل، حوّل حالتك إلى (مشغول).</Muted>
-      </Card>
+    <View style={{ gap: 10 }}>
+      <DriverHeroCard
+        name={crane.name}
+        avatarUrl={null}
+        vehicleLabel={crane.type}
+        cityLabel={crane.governorate ?? ''}
+        verified={!!crane.verified}
+        isAvailable={avail}
+        lastUpdatedText={'آخر تحديث: ' + ago(crane.updated_at)}
+        dark={isDarkTheme()}
+        onToggleStatus={(next) => queueStatus(next ? 'available' : 'busy')}
+      />
+      <GeoBanner />
+    </View>
   );
   return wrap(
     <>
       <CancelSheet visible={!!cancelId} title="ليش تلغي الطلب؟" reasons={CRANE_REASONS} onClose={() => setCancelId(null)} onConfirm={cancelJob} />
-      <Card style={{ gap: 4 }}>
-        <T style={{ fontWeight: '800', fontSize: 16 }}>{crane.name}</T>
-        <Muted>{crane.type}{crane.governorate ? ' · ' + crane.governorate : ''}{crane.verified ? ' · موثّق ✓' : ''}</Muted>
-      </Card>
       {!crane.listed && <Card style={{ backgroundColor: 'rgba(255,201,60,0.12)', borderColor: 'rgba(255,201,60,0.4)' }}><T style={{ color: C.warn }}>تسجيلك قيد مراجعة الإدارة. ما يظهر للزبائن لين تتم الموافقة.</T></Card>}
 
       {crane.listed && (
