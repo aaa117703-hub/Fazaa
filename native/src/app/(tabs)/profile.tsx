@@ -96,11 +96,16 @@ export default function Profile() {
     if (!uid) return;
     const [pr, rq, bl] = await Promise.all([
       supabase.from('profiles').select('full_name,phone,car,governorate,avatar_path,car_weight_kg,car_length_m').eq('id', uid).maybeSingle(),
-      supabase.from('requests').select('number,issue,status,created_at,destination,cranes(name)').order('created_at', { ascending: false }).limit(15),
+      supabase.from('requests').select('number,issue,status,created_at,destination,accepted_crane_id').eq('customer_id', uid).order('created_at', { ascending: false }).limit(15),
       loadBlocks().catch(() => ({} as Record<string, string>)),
     ]);
     setP((pr.data as Prof | null) ?? { full_name: null, phone: null, car: null, governorate: null });
-    setReqs((rq.data as unknown as ReqRow[]) ?? []);
+    // أسماء الكرينات تجي بطلب منفصل (الربط المباشر كان يفشل ويرجّع قائمة فاضية)
+    const rqRows = ((rq.data ?? []) as unknown as (ReqRow & { accepted_crane_id: string | null })[]);
+    const cids = [...new Set(rqRows.map((x) => x.accepted_crane_id).filter(Boolean))] as string[];
+    const cn = cids.length ? await supabase.from('cranes').select('id,name').in('id', cids) : { data: [] };
+    const cm = new Map(((cn.data ?? []) as { id: string; name: string }[]).map((x) => [x.id, x.name]));
+    setReqs(rqRows.map((x) => ({ ...x, cranes: x.accepted_crane_id && cm.get(x.accepted_crane_id) ? { name: cm.get(x.accepted_crane_id)! } : null })));
     setBlocked(Object.entries(bl));
   }, [uid]);
   useFocusEffect(useCallback(() => { load().catch(() => {}); }, [load]));
