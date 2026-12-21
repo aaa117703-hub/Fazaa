@@ -30,8 +30,6 @@ export function HomeMap({ pos, src, cranes, height = 260, onRecenter }: { pos: P
   const [shops, setShops] = useState<Shop[]>([]);
   const [zoomLvl, setZoomLvl] = useState(ZOOM_DEFAULT);
   const [heading, setHeading] = useState(0);
-  const [compass, setCompass] = useState(false);
-  const tapStep = useRef(0);
 
   // اتجاه الجهاز (البوصلة): نقرّب لـ 2 درجة حتى ما نعيد الرسم كل ثانية
   useEffect(() => {
@@ -45,19 +43,14 @@ export function HomeMap({ pos, src, cranes, height = 260, onRecenter }: { pos: P
     return () => { alive = false; sub?.remove(); };
   }, []);
 
-  // زر إعادة التمركز: ضغطة فردية = تمركز والشمال للأعلى، ضغطة زوجية = وضع البوصلة (الخريطة تدور مع الجهاز)
-  // الضغط يقرأ الموقع الحي للجهاز الآن (بدون آخر موقع محفوظ أو إحداثيات افتراضية)
+  // زر إعادة التمركز: يقرأ الموقع الحي للجهاز الآن ويطير له، والشمال للأعلى دائماً (بدون تدوير الخريطة)
   const onRecenterPress = async () => {
-    tapStep.current += 1;
-    if (tapStep.current % 2 === 1) {
-      setCompass(false);
-      try {
-        const live = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-        cam.current?.flyTo({ center: [live.coords.longitude, live.coords.latitude], zoom: 15, duration: 600 });
-      } catch {
-        onRecenter?.();
-      }
-    } else setCompass(true);
+    try {
+      const live = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      cam.current?.flyTo({ center: [live.coords.longitude, live.coords.latitude], zoom: 15, bearing: 0, pitch: 0, duration: 600 });
+    } catch {
+      onRecenter?.();
+    }
   };
 
   // الفتح الأولي فقط: أول موقع متوفر نطير له مرة وحدة، وبعدها الكاميرا ما تقفز مع تحديثات الموقع
@@ -88,7 +81,7 @@ export function HomeMap({ pos, src, cranes, height = 260, onRecenter }: { pos: P
         compass={false}
         onPress={() => setSel(null)}
         onRegionDidChange={(f) => setZoomLvl(Number((f as unknown as { properties?: { zoomLevel?: number } }).properties?.zoomLevel ?? ZOOM_DEFAULT))}>
-        <Camera ref={cam} center={center} zoom={src === 'default' ? ZOOM_DEFAULT : ZOOM_GPS} bearing={compass ? heading : 0} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={500} />
+        <Camera ref={cam} center={center} zoom={src === 'default' ? ZOOM_DEFAULT : ZOOM_GPS} bearing={0} pitch={0} maxBounds={IRAQ_MAX_BOUNDS} minZoom={5.5} duration={500} />
 
         {cranes.map((c) => (
           <Marker key={c.id} id={c.id} lngLat={[c.lng, c.lat]} anchor="bottom" onPress={() => setSel({ kind: 'crane', crane: c })}>
@@ -129,14 +122,14 @@ export function HomeMap({ pos, src, cranes, height = 260, onRecenter }: { pos: P
         </View>
       )}
 
-      {/* عداد السرعة (أسفل اليسار) وزر إعادة التمركز الذهبي (أسفل اليمين) */}
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'flex-end' }}>
+      {/* زر إعادة التمركز الذهبي (أسفل اليسار) */}
+      <>
         <TouchableOpacity
           onPress={onRecenterPress}
           activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel="الرجوع إلى موقعي"
-          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFC93C', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 6 }}>
+          style={{ position: 'absolute', left: 12, bottom: 20, width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFC93C', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.28, shadowRadius: 8, elevation: 6 }}>
           <Svg width={19} height={19} viewBox="0 0 24 24" fill="none">
             <Path
               d="M20.8 3.2c.55.55.62 1.4.18 2.15L13.1 20.6c-.45.82-1.66.74-1.99-.14l-1.95-5.62-5.62-1.95c-.88-.33-.96-1.54-.14-1.99L18.65 3.02c.75-.44 1.6-.37 2.15.18z"
@@ -145,7 +138,7 @@ export function HomeMap({ pos, src, cranes, height = 260, onRecenter }: { pos: P
             />
           </Svg>
         </TouchableOpacity>
-      </View>
+      </>
 
       {/* إسناد الخريطة: بالحافة السفلية، صغير وشفاف */}
       <Text pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 2, textAlign: 'center', fontSize: 8, opacity: 0.5, color: mapDark ? '#AEBBCA' : '#3C4753' }}>{CREDIT}</Text>

@@ -2,9 +2,9 @@ import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, I18nManager, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { BrandMark } from '@/components/brand-mark';
+import { DriverRoadPinIcon, HomeTabIcon, OrdersTabIcon, ServicesTabIcon, SettingsTabIcon } from '@/components/AnimatedTabIcons';
 import { T } from '@/components/ui';
 import { evt } from '@/lib/debuglog';
 import { useAccount } from '@/lib/owner';
@@ -27,19 +27,18 @@ const THEME = {
   dark: { barBg: '#1C2026', barBorder: 'rgba(255,255,255,0.08)', inactive: '#94A3B8', active: '#FFC93C', shadow: '#000000', shadowOpacity: 0.45 },
 };
 
-// أيقونات خطية 24pt بسمك 1.6
-function TabIconSvg({ name, color }: { name: string; color: string }) {
-  const p = { stroke: color, strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
-  const box = { width: 24, height: 24, viewBox: '0 0 24 24' };
+// أيقونات متحركة: كل تبويب نشط يعيد حركته كل 5 ثوانٍ (انظر AnimatedTabIcons)
+function TabIcon({ name, active, activeColor, inactiveColor }: { name: string; active: boolean; activeColor: string; inactiveColor: string }) {
+  const props = { active, size: 24, activeColor, inactiveColor };
   switch (name) {
     case 'index':
-      return (<Svg {...box}><Path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20v-9.5z" {...p} /><Path d="M9.5 21.5V14h5v7.5" {...p} /></Svg>);
+      return <HomeTabIcon {...props} />;
     case 'orders':
-      return (<Svg {...box}><Path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z" {...p} /><Path d="M9 8.5h6M9 12.5h6M9 16.5h4" {...p} /></Svg>);
+      return <OrdersTabIcon {...props} />;
     case 'services':
-      return (<Svg {...box}><Path d="M4 4h6.5v6.5H4V4zm9.5 0H20v6.5h-6.5V4zM4 13.5h6.5V20H4v-6.5zm9.5 0H20V20h-6.5v-6.5z" {...p} /></Svg>);
+      return <ServicesTabIcon {...props} />;
     default:
-      return (<Svg {...box}><Circle cx="12" cy="12" r="3" {...p} /><Path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" {...p} /></Svg>);
+      return <SettingsTabIcon {...props} />;
   }
 }
 
@@ -49,7 +48,7 @@ function SideTab({ name, label, active, badge, onPress }: { name: string; label:
   return (
     <Pressable onPress={onPress} hitSlop={6} style={s.tabItem} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={label}>
       {active && <View style={s.topActiveLine} />}
-      <TabIconSvg name={name} color={color} />
+      <TabIcon name={name} active={active} activeColor={t.active} inactiveColor={t.inactive} />
       <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.tabLabel, { color }]}>{label}</T>
       {!!badge && <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>}
     </Pressable>
@@ -62,7 +61,7 @@ function CenterTab({ active, onPress, driver }: { active: boolean; onPress: () =
   return (
     <Pressable onPress={onPress} hitSlop={6} style={s.centerSlot} accessibilityRole="button" accessibilityLabel="اطلب سحب" accessibilityState={{ selected: active }}>
       <View style={[s.centerCircle, { borderColor: C.bg }]}>
-        <BrandMark size={28} dark />
+        {driver ? <DriverRoadPinIcon active={active} size={34} /> : <BrandMark size={28} dark />}
       </View>
       <T numberOfLines={1} style={[s.tabLabel, { color: isDarkTheme() ? '#FFC93C' : t.active, fontWeight: '700' }]}>{driver ? 'لوحة السائق' : 'اطلب سحب'}</T>
     </Pressable>

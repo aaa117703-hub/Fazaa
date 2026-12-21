@@ -96,7 +96,7 @@ function patchStyle(json: MapStyleJson, dark: boolean): MapStyleJson {
   const C_MAJOR_CASING = dark ? '#1A1E24' : '#2A3038';
   const C_MINOR = dark ? '#4B5563' : '#B6BFC9';
   const C_BG = '#14181E';
-  const C_HALO = dark ? '#14171A' : '#FFFFFF';
+  const C_HALO = dark ? '#0F1216' : '#FFFFFF';
   const out: Record<string, unknown>[] = [];
   for (const layer of json.layers) {
     const id = String(layer.id ?? '');
@@ -104,6 +104,20 @@ function patchStyle(json: MapStyleJson, dark: boolean): MapStyleJson {
     const srcLayer = layer['source-layer'];
     const paint = { ...((layer.paint as Record<string, unknown>) ?? {}) };
     const layout = (layer.layout as Record<string, unknown>) ?? {};
+
+    // المياه والأنهار بالأزرق الواضح (وأسماؤها سماوي فاتح بالداكن)
+    if (srcLayer === 'water' && type === 'fill') {
+      out.push({ ...layer, paint: { ...paint, 'fill-color': dark ? '#1D72C8' : '#60A5FA' } });
+      continue;
+    }
+    if (srcLayer === 'waterway' && type === 'line') {
+      out.push({ ...layer, paint: { ...paint, 'line-color': dark ? '#1D72C8' : '#60A5FA' } });
+      continue;
+    }
+    if (srcLayer === 'water_name' && type === 'symbol' && dark) {
+      out.push({ ...layer, paint: { ...paint, 'text-color': '#93C5FD' } });
+      continue;
+    }
 
     // خلفية الأرض الداكنة
     if (type === 'background' && dark) {
@@ -141,6 +155,9 @@ function patchStyle(json: MapStyleJson, dark: boolean): MapStyleJson {
       const newLayout = { ...layout, 'text-field': ['coalesce', ['get', 'name:ar'], ['get', 'name']] };
       paint['text-halo-color'] = C_HALO;
       paint['text-halo-width'] = 1.5;
+      // الوضع الداكن: المدن ذهبية فاتحة، وأسماء الشوارع بيضاء ناعمة
+      if (dark && srcLayer === 'place') paint['text-color'] = '#FFE082';
+      if (dark && srcLayer === 'transportation_name') { paint['text-color'] = '#E2E8F0'; paint['text-halo-width'] = 1.2; }
       out.push({ ...layer, layout: newLayout, paint });
       continue;
     }
