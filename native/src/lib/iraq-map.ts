@@ -95,7 +95,6 @@ function patchStyle(json: MapStyleJson, dark: boolean): MapStyleJson {
   const C_MAJOR = dark ? '#262B33' : '#3F4752';
   const C_MAJOR_CASING = dark ? '#1A1E24' : '#2A3038';
   const C_MINOR = dark ? '#4B5563' : '#B6BFC9';
-  const C_TRACK = '#B08968';
   const C_BG = '#14181E';
   const C_HALO = dark ? '#14171A' : '#FFFFFF';
   const out: Record<string, unknown>[] = [];
@@ -117,15 +116,9 @@ function patchStyle(json: MapStyleJson, dark: boolean): MapStyleJson {
     const isRoad = type === 'line' && (srcLayer === 'transportation' || /highway|road|street|tunnel|bridge/.test(id));
     if (isRoad && !/rail|ferry|aerialway|bridleway|pipeline/.test(text)) {
       const major = /motorway|trunk|primary|secondary/.test(text);
-      // الترابي الحقيقي فقط: track و path
-      const track = !major && /track|path/.test(text);
+      // كل الشوارع أسفلتية: الرئيسية داكنة، والباقي رصاصي متصل (بدون ترابي)
       const casing = id.includes('casing');
-      if (track) {
-        paint['line-color'] = C_TRACK;
-        paint['line-dasharray'] = [2, 2];
-      } else {
-        paint['line-color'] = major ? (casing ? C_MAJOR_CASING : C_MAJOR) : C_MINOR;
-      }
+      paint['line-color'] = major ? (casing ? C_MAJOR_CASING : C_MAJOR) : C_MINOR;
       out.push({ ...layer, paint });
       // خط متقطع ذهبي بالمنتصف للطرق الرئيسية (الطبقة الأصلية بدون casing)
       if (major && !casing) {

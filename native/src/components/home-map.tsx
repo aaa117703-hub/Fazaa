@@ -19,13 +19,11 @@ const ZOOM_DEFAULT = 6;
 
 // الخريطة الرئيسية: MapLibre (OpenFreeMap) + الكرينات والمحلات بدبابيس، وموقعك بالنقطة الزرقاء.
 // شكل الخريطة (داكن/فاتح) يتبع إعداد «مظهر الخريطة»، والحدود مقفولة على العراق.
-export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRecenter }: { pos: Pos; src: 'default' | 'gps' | 'manual'; cranes: Crane[]; height?: number; recenterKey?: number; onRecenter?: () => void }) {
+export function HomeMap({ pos, src, cranes, height = 260, onRecenter }: { pos: Pos; src: 'default' | 'gps' | 'manual'; cranes: Crane[]; height?: number; recenterKey?: number; onRecenter?: () => void }) {
   const mapDark = usePrefs().mapStyle !== 'light';
   const mapStyle = useMapStyle(mapDark);
   const dark = isDarkTheme();
   const [anchor, setAnchor] = useState<Pos>(pos);
-  const lastKey = useRef(recenterKey);
-  const pending = useRef(false);
   const hasCentered = useRef(false);
   const cam = useRef<React.ElementRef<typeof Camera> | null>(null);
   const [sel, setSel] = useState<{ kind: 'crane'; crane: Crane } | { kind: 'shop'; shop: Shop } | null>(null);
@@ -48,28 +46,27 @@ export function HomeMap({ pos, src, cranes, height = 260, recenterKey = 0, onRec
   }, []);
 
   // زر إعادة التمركز: ضغطة فردية = تمركز والشمال للأعلى، ضغطة زوجية = وضع البوصلة (الخريطة تدور مع الجهاز)
-  const onRecenterPress = () => {
+  // الضغط يقرأ الموقع الحي للجهاز الآن (بدون آخر موقع محفوظ أو إحداثيات افتراضية)
+  const onRecenterPress = async () => {
     tapStep.current += 1;
     if (tapStep.current % 2 === 1) {
       setCompass(false);
-      // نطير لموقعك الحالي فوراً إذا معروف، وإلا نطلب الموقع من جديد
-      if (src === 'gps') cam.current?.flyTo({ center: [pos.longitude, pos.latitude], zoom: ZOOM_GPS, duration: 600 });
-      onRecenter?.();
+      try {
+        const live = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+        cam.current?.flyTo({ center: [live.coords.longitude, live.coords.latitude], zoom: 15, duration: 600 });
+      } catch {
+        onRecenter?.();
+      }
     } else setCompass(true);
   };
 
-  // مركز الكاميرا: يتغيّر عند أول موقع GPS، أو عند الضغط على زر إعادة التمركز
+  // الفتح الأولي فقط: أول موقع متوفر نطير له مرة وحدة، وبعدها الكاميرا ما تقفز مع تحديثات الموقع
   useEffect(() => {
-    if (recenterKey !== lastKey.current) { lastKey.current = recenterKey; pending.current = true; }
-    // ننتظر موقع GPS الحقيقي (ما نستخدم الإحداثي الافتراضي) ثم نطير إليه
-    const first = !hasCentered.current && src === 'gps';
-    if ((pending.current && src === 'gps') || first) {
-      pending.current = false;
-      hasCentered.current = true;
-      setAnchor(pos);
-      cam.current?.flyTo({ center: [pos.longitude, pos.latitude], zoom: ZOOM_GPS, duration: 600 });
-    }
-  }, [recenterKey, src, pos.latitude, pos.longitude]);
+    if (hasCentered.current || src !== 'gps') return;
+    hasCentered.current = true;
+    setAnchor(pos);
+    cam.current?.flyTo({ center: [pos.longitude, pos.latitude], zoom: ZOOM_GPS, duration: 600 });
+  }, [src, pos.latitude, pos.longitude]);
 
   // محلات التصليح القريبة
   useEffect(() => {
