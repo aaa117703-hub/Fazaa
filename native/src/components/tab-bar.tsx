@@ -17,7 +17,7 @@ const TABS: { name: string; label: string }[] = [
   { name: 'index', label: 'الرئيسية' },
   { name: 'orders', label: 'الطلبات' },
   { name: 'request', label: 'اطلب سحب' },
-  { name: 'services', label: 'الخدمات' },
+  { name: 'services', label: 'سند بلس' },
   { name: 'settings', label: 'الإعدادات' },
 ];
 const CENTER = 'request';
