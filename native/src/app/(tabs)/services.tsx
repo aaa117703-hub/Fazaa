@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 
+import { SanadPlusPlansModal } from '@/components/SanadPlusPlansModal';
 import { SanadPlusScreen, type PlusProduct } from '@/components/SanadPlusScreen';
 import { supportWa } from '@/lib/contact';
 import { isDarkTheme } from '@/lib/theme';
@@ -16,12 +17,12 @@ function confirmThen(title: string, message: string, msg: string) {
 }
 
 export default function SanadPlus() {
+  const [plansOpen, setPlansOpen] = useState(false);
   return (
+    <>
     <SanadPlusScreen
       dark={isDarkTheme()}
-      onPressPlans={() =>
-        confirmThen('باقات سند بلس', 'نرسل لك تفاصيل الباقات والاشتراك عبر واتساب الدعم.', 'مرحباً، أريد معرفة باقات سند بلس والاشتراك.')
-      }
+      onPressPlans={() => setPlansOpen(true)}
       onPressBundle={() =>
         confirmThen('بكج الطوارئ الشامل', 'بكج الطوارئ: 35,000 د.ع. نطلب منك التأكيد عبر واتساب الدعم.', 'مرحباً، أريد طلب بكج الطوارئ الشامل للسيارة (35,000 د.ع).')
       }
@@ -32,5 +33,13 @@ export default function SanadPlus() {
         confirmThen('عرض شريك', 'خصم -15% لمشتركي سند بلس عند مركز النخيل للدهون. نرسل لك التفاصيل عبر واتساب الدعم.', 'مرحباً، أريد الاستفادة من عرض مركز النخيل للدهون (-15%) لمشتركي سند بلس.')
       }
     />
+    <SanadPlusPlansModal
+      visible={plansOpen}
+      onClose={() => setPlansOpen(false)}
+      initialAudience="customer"
+      isDark={isDarkTheme()}
+      onSubscribeWhatsApp={(m: string) => { void supportWa(m); }}
+    />
+    </>
   );
 }

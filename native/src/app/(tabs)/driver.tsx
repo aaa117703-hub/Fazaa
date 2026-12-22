@@ -26,6 +26,8 @@ import { report } from '@/lib/report';
 import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
 import { C, fontFor, R, isDarkTheme } from '@/lib/theme';
+import { SanadPlusPlansModal } from '@/components/SanadPlusPlansModal';
+import { supportWa } from '@/lib/contact';
 import { DriverHeroCard } from '@/components/DriverHeroCard';
 import { CARS, CRANE_MAKES } from '@/lib/vehicles';
 
@@ -63,6 +65,7 @@ function OrderPhoto({ path }: { path: string }) {
 
 export default function Driver() {
   const insets = useSafeAreaInsets();
+  const [plusOpen, setPlusOpen] = useState(false);
   const { session } = useAuth();
   const uid = session?.user.id;
   const [loading, setLoading] = useState(true);
@@ -333,6 +336,10 @@ export default function Driver() {
         dark={isDarkTheme()}
         onToggleStatus={(next) => queueStatus(next ? 'available' : 'busy')}
       />
+      <Pressable onPress={() => setPlusOpen(true)} accessibilityRole="button" style={{ paddingHorizontal: 4 }}>
+        <Muted>عضويتك: مجانية · ترقية إلى سند بلس ‹</Muted>
+      </Pressable>
+      <SanadPlusPlansModal visible={plusOpen} onClose={() => setPlusOpen(false)} initialAudience="driver" isDark={isDarkTheme()} memberName={crane.name} onSubscribeWhatsApp={(m: string) => { void supportWa(m); }} />
       <GeoBanner />
     </View>
   );

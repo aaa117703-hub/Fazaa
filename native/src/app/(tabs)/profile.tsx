@@ -18,7 +18,9 @@ import { shrink } from '@/lib/image';
 import { carSpec, carSpecText } from '@/lib/carspecs';
 import { PAGES } from '@/lib/site';
 import { supabase } from '@/lib/supabase';
-import { C, fontFor, R } from '@/lib/theme';
+import { C, fontFor, R, isDarkTheme } from '@/lib/theme';
+import { SanadPlusPlansModal } from '@/components/SanadPlusPlansModal';
+import { supportWa } from '@/lib/contact';
 import { CARS } from '@/lib/vehicles';
 
 type Prof = { full_name: string | null; phone: string | null; car: string | null; governorate: string | null; avatar_path?: string | null; car_weight_kg?: number | null; car_length_m?: number | null };
@@ -39,6 +41,7 @@ const parseCar = (t: string | null): CarVal => {
 const cleanPhone = (s: string) => s.replace(/\D/g, '').replace(/^00964/, '0').replace(/^964/, '0');
 
 export default function Profile() {
+  const [plusOpen, setPlusOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const uid = session?.user.id;
@@ -214,6 +217,8 @@ export default function Profile() {
           <View style={{ position: 'absolute', bottom: 0, left: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name="camera" size={18} mono={C.onAccent} /></View>
         </Pressable>
         <T style={{ fontSize: 22, fontWeight: '700' }}>{p.full_name || 'مستخدم سند جايك'}</T>
+        <Pressable onPress={() => setPlusOpen(true)} accessibilityRole="button"><T style={{ color: C.muted, fontSize: 13 }}>عضويتي (سند بلس) ‹</T></Pressable>
+        <SanadPlusPlansModal visible={plusOpen} onClose={() => setPlusOpen(false)} initialAudience="customer" isDark={isDarkTheme()} memberName={p.full_name ?? undefined} onSubscribeWhatsApp={(m: string) => { void supportWa(m); }} />
         <View style={[rtl.row, { gap: 8, flexWrap: 'wrap', justifyContent: 'center' }]}>
           <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: C.bg, borderWidth: 1, borderColor: C.line }}><View style={[rtl.row, { gap: 4, alignItems: 'center' }]}><Icon name="pin" size={13} mono={C.ok} /><T style={{ color: C.ok, fontSize: 13, fontWeight: '600' }}>{p.governorate || 'المحافظة غير محددة'}</T></View></View>
           {!!p.car && <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: 'rgba(255,201,60,0.08)', borderWidth: 1, borderColor: 'rgba(255,201,60,0.4)' }}><View style={[rtl.row, { gap: 4, alignItems: 'center' }]}><Icon name="tow" size={13} mono={C.accent} /><T style={{ color: C.accent, fontSize: 13, fontWeight: '600' }}>{p.car}</T></View></View>}

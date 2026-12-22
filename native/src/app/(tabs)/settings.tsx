@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { SanadPlusPlansModal } from '@/components/SanadPlusPlansModal';
+import { supportWa } from '@/lib/contact';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
 import { Card, Muted, T, rtl } from '@/components/ui';
 import { useAccount } from '@/lib/owner';
 import { BTN_STEPS, FONT_STEPS, Lang, usePrefs } from '@/lib/prefs';
-import { C } from '@/lib/theme';
+import { C, isDarkTheme } from '@/lib/theme';
 
 const LANG_NAME: Record<Lang, string> = { ar: 'العربية', en: 'English', ckb: 'کوردی' };
 
@@ -48,6 +50,7 @@ function sizeLabel(f: number, b: number): string {
 
 export default function Settings() {
   const insets = useSafeAreaInsets();
+  const [plusOpen, setPlusOpen] = useState(false);
   const p = usePrefs();
   const acct = useAccount();
   return (
@@ -65,7 +68,9 @@ export default function Settings() {
         <Row label="اللغة والمظهر" icon="chat" value={LANG_NAME[p.lang]} onPress={() => router.push('/settings-general' as never)} />
       </Group>
 
+      <SanadPlusPlansModal visible={plusOpen} onClose={() => setPlusOpen(false)} isDark={isDarkTheme()} onSubscribeWhatsApp={(m: string) => { void supportWa(m); }} />
       <Group title="السائق والعضوية">
+        <Row label="عضويتي (سند بلس)" icon="star" value="مجانية" onPress={() => setPlusOpen(true)} />
         <Row label="العضوية" icon="star" onPress={() => router.navigate('/packages')} />
       </Group>
 
