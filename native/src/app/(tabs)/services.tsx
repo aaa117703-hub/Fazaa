@@ -1,8 +1,11 @@
 import { Alert } from 'react-native';
 import React, { useState } from 'react';
 
+import { router } from 'expo-router';
+
 import { SanadPlusPlansModal } from '@/components/SanadPlusPlansModal';
 import { SanadPlusScreen, type PlusProduct } from '@/components/SanadPlusScreen';
+import { DEFAULT_PROMO_BANNERS, PromoBannerCarousel, type BannerActionKey } from '@/components/PromoBannerCarousel';
 import { supportWa } from '@/lib/contact';
 import { isDarkTheme } from '@/lib/theme';
 
@@ -18,10 +21,18 @@ function confirmThen(title: string, message: string, msg: string) {
 
 export default function SanadPlus() {
   const [plansOpen, setPlansOpen] = useState(false);
+  // بنرات الترويج: كل بنر يربط بإجراء واحد واضح
+  const onPromoAction = (action: BannerActionKey) => {
+    if (action === 'plus_plans') setPlansOpen(true);
+    else if (action === 'request_tow') router.push('/request' as never);
+    else if (action === 'store') confirmThen('بكج الطوارئ الشامل', 'بكج الطوارئ: 35,000 د.ع. نطلب منك التأكيد عبر واتساب الدعم.', 'مرحباً، أريد طلب بكج الطوارئ الشامل للسيارة (35,000 د.ع).');
+    else void supportWa('مرحباً، أبغى أتعاقد كشريك (محل زيوت / ورشة) مع سند جايك.');
+  };
   return (
     <>
     <SanadPlusScreen
       dark={isDarkTheme()}
+      topSlot={<PromoBannerCarousel items={DEFAULT_PROMO_BANNERS} isDark={isDarkTheme()} onPressAction={onPromoAction} />}
       onPressPlans={() => setPlansOpen(true)}
       onPressBundle={() =>
         confirmThen('بكج الطوارئ الشامل', 'بكج الطوارئ: 35,000 د.ع. نطلب منك التأكيد عبر واتساب الدعم.', 'مرحباً، أريد طلب بكج الطوارئ الشامل للسيارة (35,000 د.ع).')

@@ -22,6 +22,7 @@ export interface PlusProduct {
 }
 
 interface SanadPlusScreenProps {
+  topSlot?: React.ReactNode;
   dark?: boolean;
   points?: number;
   products?: PlusProduct[];
@@ -159,6 +160,7 @@ function ProductIcon({
 }
 
 export function SanadPlusScreen({
+  topSlot,
   dark = false,
   points = 0,
   products = DEFAULT_PRODUCTS,
@@ -206,6 +208,9 @@ export function SanadPlusScreen({
           </Text>
         </View>
       </View>
+
+      {/* شريط البنرات الترويجية (اختياري) */}
+      {topSlot}
 
       {/* Gold Subscription Hero */}
       <View style={styles.proCard}>

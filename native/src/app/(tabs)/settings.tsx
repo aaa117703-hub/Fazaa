@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SanadPlusPlansModal } from '@/components/SanadPlusPlansModal';
+import { TermsAndConditionsModal } from '@/components/TermsAndConditionsModal';
 import { supportWa } from '@/lib/contact';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -51,6 +52,7 @@ function sizeLabel(f: number, b: number): string {
 export default function Settings() {
   const insets = useSafeAreaInsets();
   const [plusOpen, setPlusOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const p = usePrefs();
   const acct = useAccount();
   return (
@@ -80,7 +82,9 @@ export default function Settings() {
 
       <Group title="عن التطبيق">
         <Row label="عن سند جايك والدعم" icon="other" onPress={() => router.push('/settings-about' as never)} />
+        <Row label="الشروط والأحكام" icon="doc" onPress={() => setTermsOpen(true)} />
       </Group>
+      <TermsAndConditionsModal visible={termsOpen} onClose={() => setTermsOpen(false)} isDark={isDarkTheme()} />
     </ScrollView>
   );
 }
