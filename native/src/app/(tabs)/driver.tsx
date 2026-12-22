@@ -459,7 +459,7 @@ export default function Driver() {
               <View key={l} style={{ flex: 1, backgroundColor: C.surface2, borderRadius: R.md, padding: 8, alignItems: 'center' }}><T style={{ fontSize: 18, fontWeight: '800' }}>{v}</T><Muted style={{ fontSize: 11 }}>{l}</Muted></View>
             ))}
           </View>
-          {wk.locked && <><Muted>هذي مشاهدات واتصالات ملفك. عدد الطلبات اللي وصلتك وقبلتها يظهر بالعضوية الأساسية وأعلى.</Muted><Btn small label="شوف العضوية" onPress={() => router.push('/packages')} /></>}
+          {wk.locked && <><Muted>هذي مشاهدات واتصالات ملفك. عدد الطلبات اللي وصلتك وقبلتها يظهر بالعضوية الأساسية وأعلى.</Muted><Btn small label="شوف العضوية" onPress={() => setPlusOpen(true)} /></>}
         </Card>
       )}
 
@@ -487,7 +487,7 @@ export default function Driver() {
         );
       })()}
 
-      <Card style={[rtl.row, { gap: 8 }]}><View style={{ flex: 1 }}><Muted>عضويتك</Muted><T style={{ fontWeight: '800', fontSize: 17 }}>{pkg.name}</T></View><Btn small kind="ghost" label="العضوية" onPress={() => router.push('/packages')} /></Card>
+      <Card style={[rtl.row, { gap: 8 }]}><View style={{ flex: 1 }}><Muted>عضويتك</Muted><T style={{ fontWeight: '800', fontSize: 17 }}>{pkg.name}</T></View><Btn small kind="ghost" label="العضوية" onPress={() => setPlusOpen(true)} /></Card>
 
       <Btn label="تعديل بياناتي" kind="secondary" onPress={() => setEditing(true)} />
     </>,

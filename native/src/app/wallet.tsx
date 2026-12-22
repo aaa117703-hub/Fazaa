@@ -8,7 +8,9 @@ import { Btn, Card, Muted, T, rtl } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { tierOf } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
-import { C, R } from '@/lib/theme';
+import { C, R, isDarkTheme } from '@/lib/theme';
+import { SanadPlusPlansModal } from '@/components/SanadPlusPlansModal';
+import { supportWa } from '@/lib/contact';
 
 type Plan = { tier: string; price: number; free_period: boolean; free_until: string | null; quota: number | null; unlimited: boolean; used: number; over: number; extra_fee: number; shadow_extra: number; sub_expires_at: string | null; guarantee_eligible: boolean; guarantee_used: boolean };
 type Row = { id: string; price: number | null; amount: number; status: string; created_at: string; requests?: { number: number | null } | null };
@@ -21,6 +23,7 @@ export default function Wallet() {
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const [plan, setPlan] = useState<Plan | null>(null);
+  const [plansOpen, setPlansOpen] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
   const [bal, setBal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -54,6 +57,7 @@ export default function Wallet() {
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 60, gap: 12 }}>
       <BackBar /><T style={{ fontSize: 26, fontWeight: '800' }}>اشتراكي ومحفظتي</T>
+      <SanadPlusPlansModal visible={plansOpen} onClose={() => setPlansOpen(false)} isDark={isDarkTheme()} onSubscribeWhatsApp={(m: string) => { void supportWa(m); }} />
       {loading ? <ActivityIndicator color={C.accent} style={{ marginTop: 30 }} /> : !plan ? (
         <Card style={{ gap: 8 }}><T style={{ fontWeight: '800' }}>سجّل كرينك أولاً</T><Muted>الاشتراك والمحفظة تظهر بعد تسجيل كرين بحسابك.</Muted><Btn label="تسجيل كرين" onPress={() => router.replace('/driver' as never)} /></Card>
       ) : (
@@ -82,7 +86,7 @@ export default function Wallet() {
             )}
             {plan.unlimited && <T style={{ fontWeight: '800' }}>{plan.used} طلب مكتمل هذا الشهر</T>}
             <Muted style={{ fontSize: 12 }}>يُحسب الطلب عند اكتماله وتأكيد الزبون. الطلب الملغي أو المتنازع عليه ما ينحسب.</Muted>
-            <Btn label="شوف الباقات" kind="secondary" onPress={() => router.push('/packages')} />
+            <Btn label="شوف الباقات" kind="secondary" onPress={() => setPlansOpen(true)} />
           </Card>
 
           {plan.guarantee_eligible && (

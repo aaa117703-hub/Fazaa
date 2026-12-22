@@ -46,7 +46,7 @@ export const SANAD_PLUS_PLANS: Record<PlusAudience, PlusPlanContent> = {
     sampleInitial: 'أ',
     sampleName: 'أبو علي',
     sampleVerified: 'موثق ✓',
-    sampleMeta: 'كرين الناصرية · أولوية الطلبات قبل الكل',
+    sampleMeta: 'كرين الناصرية · أولوية قبل الكل',
     sampleId: 'SP-DRV-1042',
     ctaLabel: 'اشترك بسند بلس — لأهل الكرينات',
     monthlyPriceIQD: 15000,

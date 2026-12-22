@@ -123,9 +123,10 @@ export function SanadPlusPlansModal({
           >
             <Text style={[styles.closeBtnText, { color: colors.text }]}>إغلاق</Text>
           </Pressable>
+          {/* ltr مثبّتة: «بلس» يسار و«سند» يمين، فيطلع «سند بلس» دائماً */}
           <View style={styles.brandRow}>
-            <Text style={[styles.brandText, { color: colors.text }]}>سند </Text>
             <Text style={[styles.brandText, { color: GOLD }]}>بلس</Text>
+            <Text style={[styles.brandText, { color: colors.text }]}> سند</Text>
           </View>
         </View>
 
@@ -458,7 +459,7 @@ const styles = StyleSheet.create({
     paddingTop: 52,
     paddingBottom: 12,
   },
-  brandRow: { flexDirection: 'row', alignItems: 'center' },
+  brandRow: { direction: 'ltr', flexDirection: 'row', alignItems: 'center' },
   brandText: { fontFamily: 'Cairo_700Bold', fontSize: 21 },
   closeBtn: {
     paddingHorizontal: 14,
@@ -491,8 +492,8 @@ const styles = StyleSheet.create({
   eyebrowText: { fontFamily: 'Cairo_700Bold', fontSize: 11, color: GOLD },
   heroTitle: {
     fontFamily: 'Cairo_700Bold',
-    fontSize: 20,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 26,
     color: '#F8FAFC',
     textAlign: 'right',
   },

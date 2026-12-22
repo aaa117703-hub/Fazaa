@@ -73,7 +73,6 @@ export default function Settings() {
       <SanadPlusPlansModal visible={plusOpen} onClose={() => setPlusOpen(false)} isDark={isDarkTheme()} onSubscribeWhatsApp={(m: string) => { void supportWa(m); }} />
       <Group title="السائق والعضوية">
         <Row label="عضويتي (سند بلس)" icon="star" value="مجانية" onPress={() => setPlusOpen(true)} />
-        <Row label="العضوية" icon="star" onPress={() => router.navigate('/packages')} />
       </Group>
 
       <Group title="الجهاز">
