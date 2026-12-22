@@ -69,7 +69,7 @@ function ActionBtn({ label, onPress, primary }: { label: string; onPress: () => 
   );
 }
 
-function OrderItem({ o, open, bidOpen, onToggle, onGo, onAct, onBid, onPerson }: {
+function OrderItem({ o, open, bidOpen, onToggle, onGo, onAct, onBid, onPerson, onBidDone }: {
   o: Row; open: boolean; bidOpen: boolean; onToggle: () => void; onGo: () => void;
   onAct: (fn: 'accept_request' | 'decline_request', id: string) => void; onBid: () => void; onPerson: () => void; onBidDone: () => void;
 }) {
