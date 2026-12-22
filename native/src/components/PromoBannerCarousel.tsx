@@ -80,7 +80,7 @@ export function PromoBannerCarousel({
   autoPlayMs = 4500,
   isDark = true,
 }: PromoBannerCarouselProps) {
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const isDraggingRef = useRef(false);
 
