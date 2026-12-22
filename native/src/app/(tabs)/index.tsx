@@ -22,7 +22,8 @@ import { Btn, Card, Muted, T, rtl } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { contact } from '@/lib/contact';
 import { Crane, distKm, fmtDist, GOVS } from '@/lib/data';
-import { C, R } from '@/lib/theme';
+import { C, R, isDarkTheme } from '@/lib/theme';
+import { HomeHeader } from '@/components/HomeHeader';
 import { TOW_ISSUE, TOW_TYPES, TowTypeId, TowTypeSheet } from '@/components/tow-type-sheet';
 
 type Pos = { latitude: number; longitude: number };
@@ -162,9 +163,13 @@ export default function Home() {
 
   const header = (
     <View style={{ gap: 12 }}>
-      <View style={[rtl.row, { gap: 8 }]}>
-        <T style={{ fontSize: 26, fontWeight: '800', color: C.accent, flex: 1 }}>سند جايك</T>
-      </View>
+      <HomeHeader
+        isDark={isDarkTheme()}
+        isDriver={false}
+        nearbyCranesCount={list.length}
+        cityName={gov || null}
+        onPressCustomerChip={() => { setRecenterKey((k) => k + 1); useGps(); }}
+      />
 
       <GeoBanner onRetry={() => useGps()} />
 

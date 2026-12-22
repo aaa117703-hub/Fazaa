@@ -11,7 +11,8 @@ import { useAuth } from '@/lib/auth';
 import { ago } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
 import { useLive } from '@/lib/live';
-import { C, R } from '@/lib/theme';
+import { C, R, isDarkTheme } from '@/lib/theme';
+import { HomeHeader } from '@/components/HomeHeader';
 
 const ISSUE: Record<string, string> = { tow: 'سحب', battery: 'بطارية', tire: 'إطار', fuel: 'وقود', locked: 'مفاتيح مقفلة', accident: 'حادث', other: 'أخرى' };
 type Open = { id: string; number: number | null; issue: string; destination: string | null; note: string | null; distance_km: number; created_at: string; joined: boolean; offers: number };
@@ -53,6 +54,18 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
   // احتياطي فقط: الطلبات القريبة تجي فورياً من realtime (useLive)
   useEffect(() => { load().catch(() => setLoading(false)); const t = setInterval(() => load().catch(() => {}), 120000); return () => clearInterval(t); }, [load]);
 
+  // تغيير حالة الكرين (متاح / مشغول): نفس المسار من الهيدر والبطاقة
+  const [toggling, setToggling] = useState(false);
+  async function toggleCrane() {
+    if (!crane || toggling) return;
+    const next = crane.status === 'available' ? 'busy' : 'available';
+    setToggling(true);
+    const { error } = await supabase.from('cranes').update({ status: next }).eq('id', crane.id);
+    setToggling(false);
+    if (error) { Alert.alert('تعذّر التغيير', 'جرّب مرة ثانية.'); return; }
+    setCrane({ ...crane, status: next });
+  }
+
   async function take(o: Open) {
     if (!crane || busy) return;
     setBusy(o.id);
@@ -71,9 +84,13 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
     <>
     <ScrollView style={{ backgroundColor: C.bg }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={doRefresh} tintColor="transparent" colors={['transparent']} progressBackgroundColor="transparent" />}
       contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 16, paddingBottom: 120, gap: 12 }}>
-      <View style={[rtl.row, { gap: 8 }]}>
-        <T style={{ fontSize: 26, fontWeight: '800', color: C.accent, flex: 1 }}>سند جايك</T>
-      </View>
+      <HomeHeader
+        isDark={isDarkTheme()}
+        isDriver
+        driverAvailable={crane?.status === 'available'}
+        driverToggling={toggling || !crane}
+        onToggleDriverStatus={toggleCrane}
+      />
       {top}
       <Btn label="بحث عن سيارات بحاجة إلى سحب" onPress={doRefresh} style={{ backgroundColor: '#FFC93C' }} textStyle={{ color: '#14171A' }} />
       {!crane && !loading && (
@@ -87,12 +104,7 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
         <Card style={{ gap: 6 }}>
           <View style={[rtl.row, { gap: 8 }]}>
             <T style={{ fontWeight: '800', flex: 1 }}>{crane.name}</T>
-            <Pressable accessibilityRole="button" accessibilityLabel="تبديل الحالة" onPress={async () => {
-              const next = crane.status === 'available' ? 'busy' : 'available';
-              const { error } = await supabase.from('cranes').update({ status: next }).eq('id', crane.id);
-              if (error) { Alert.alert('تعذّر التغيير', 'جرّب مرة ثانية.'); return; }
-              setCrane({ ...crane, status: next });
-            }} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: (crane.status === 'available' ? C.ok : C.warn) + '29' }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="تبديل الحالة" onPress={toggleCrane} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: (crane.status === 'available' ? C.ok : C.warn) + '29' }}>
               <T style={{ color: crane.status === 'available' ? C.ok : C.warn, fontWeight: '800', fontSize: 12.5 }}>{crane.status === 'available' ? 'متاح' : 'مشغول'}</T>
             </Pressable>
           </View>

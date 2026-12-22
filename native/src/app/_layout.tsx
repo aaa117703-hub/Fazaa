@@ -94,7 +94,7 @@ function Shell() {
       <OfflineBar />
       <IncomingBanner />
       <SizePreview />
-      {splash && <Splash ready={ready && (fonts || !!fontErr)} onDone={() => { evt('splash done'); setSplash(false); }} />}
+      {splash && <Splash fontsReady={!!fonts} ready={ready && (fonts || !!fontErr)} onDone={() => { evt('splash done'); setSplash(false); }} />}
       <DebugConsole />
     </View>
   );

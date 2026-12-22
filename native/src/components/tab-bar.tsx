@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, I18nManager, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, I18nManager, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/brand-mark';
@@ -42,7 +42,7 @@ function TabIcon({ name, active, activeColor, inactiveColor }: { name: string; a
   }
 }
 
-function SideTab({ name, label, active, badge, onPress }: { name: string; label: string; active: boolean; badge?: number; onPress: () => void }) {
+function SideTab({ name, label, active, badge, gold, onPress }: { name: string; label: string; active: boolean; badge?: number; gold?: boolean; onPress: () => void }) {
   const t = isDarkTheme() ? THEME.dark : THEME.light;
   const color = active ? t.active : t.inactive;
   return (
@@ -50,7 +50,11 @@ function SideTab({ name, label, active, badge, onPress }: { name: string; label:
       {active && <View style={s.topActiveLine} />}
       <TabIcon name={name} active={active} activeColor={t.active} inactiveColor={t.inactive} />
       <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.tabLabel, { color }]}>{label}</T>
-      {!!badge && <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>}
+      {!!badge && (gold ? (
+        <View style={[s.goldBadge, { borderColor: t.barBg }]}><Text style={s.goldBadgeTxt}>{badge > 9 ? '9+' : String(badge)}</Text></View>
+      ) : (
+        <View style={s.badge}><T style={s.badgeTxt}>{badge > 9 ? '9+' : String(badge)}</T></View>
+      ))}
     </Pressable>
   );
 }
@@ -98,7 +102,7 @@ export function TabBar(props: any) {
           tab.name === CENTER ? (
             <CenterTab key={tab.name} active={activeName === CENTER} driver={driver} onPress={() => go(CENTER)} />
           ) : (
-            <SideTab key={tab.name} name={tab.name} label={tab.label} active={activeName === tab.name} badge={tab.name === 'orders' ? attn : 0} onPress={() => go(tab.name)} />
+            <SideTab key={tab.name} name={tab.name} label={tab.label} active={activeName === tab.name} badge={tab.name === 'orders' ? attn : 0} gold={tab.name === 'orders'} onPress={() => go(tab.name)} />
           ),
         )}
       </View>
@@ -127,4 +131,7 @@ const s = lazyStyles(() => StyleSheet.create({
   },
   badge: { position: 'absolute', top: -2, right: 8, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.bar },
   badgeTxt: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: 13 },
+  // شارة ذهبية حادة للطلبات: cutout بلون خلفية الشريط
+  goldBadge: { position: 'absolute', top: -2, right: 8, minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 4, backgroundColor: '#FFC93C', alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  goldBadgeTxt: { color: '#14171A', fontFamily: 'Cairo_700Bold', fontSize: 10.5, lineHeight: 13 },
 }));

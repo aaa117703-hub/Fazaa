@@ -413,6 +413,14 @@ export function SanadPlusPlansModal({
               <Text style={[styles.planPriceSmall, { color: colors.text }]}>
                 {priceLabel}
               </Text>
+              {billing === 'monthly' && plan.monthlyRegularPriceIQD ? (
+                <Text style={{ fontFamily: 'Cairo_500Medium', fontSize: 11, color: colors.muted, textAlign: 'right', textDecorationLine: 'line-through' }}>
+                  السعر الأساسي: {formatPlusPrice(plan.monthlyRegularPriceIQD, 'monthly')}
+                </Text>
+              ) : null}
+              {billing === 'monthly' && plan.launchNote ? (
+                <Text style={{ fontFamily: 'Cairo_700Bold', fontSize: 11, color: GREEN, textAlign: 'right' }}>{plan.launchNote}</Text>
+              ) : null}
               {plan.plusPerks.map((p, i) => (
                 <View key={i} style={styles.perkRow}>
                   <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">

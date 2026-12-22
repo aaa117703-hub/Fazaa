@@ -24,6 +24,10 @@ export interface PlusPlanContent {
   /** عدّل السعر هنا عند الإطلاق (اتركه null لعرض «سعر مرن») */
   monthlyPriceIQD: number | null;
   yearlyPriceIQD: number | null;
+  /** السعر الأساسي المخطط عليه (يظهر مشطوباً) */
+  monthlyRegularPriceIQD?: number | null;
+  /** سطر العرض (مثلاً خصم لأول 3 أشهر) */
+  launchNote?: string | null;
   freePerks: PlusPerk[];
   plusPerks: PlusPerk[];
 }
@@ -45,8 +49,10 @@ export const SANAD_PLUS_PLANS: Record<PlusAudience, PlusPlanContent> = {
     sampleMeta: 'كرين الناصرية · أولوية الطلبات قبل الكل',
     sampleId: 'SP-DRV-1042',
     ctaLabel: 'اشترك بسند بلس — لأهل الكرينات',
-    monthlyPriceIQD: null,
-    yearlyPriceIQD: null,
+    monthlyPriceIQD: 15000,
+    yearlyPriceIQD: 250000,
+    monthlyRegularPriceIQD: 25000,
+    launchNote: 'خصم 40% لأول 3 أشهر',
     freePerks: [
       { ok: true, text: 'استلام الطلبات العادية' },
       { ok: true, text: 'شارة موثق فقط' },
@@ -74,8 +80,8 @@ export const SANAD_PLUS_PLANS: Record<PlusAudience, PlusPlanContent> = {
     sampleMeta: 'عضو سند بلس · خصومات الورش والمتجر',
     sampleId: 'SP-CST-2048',
     ctaLabel: 'اشترك بسند بلس — للزبائن',
-    monthlyPriceIQD: null,
-    yearlyPriceIQD: null,
+    monthlyPriceIQD: 5000,
+    yearlyPriceIQD: 50000,
     freePerks: [
       { ok: true, text: 'طلب سحب عادي' },
       { ok: true, text: 'نقاط ولاء عادية' },

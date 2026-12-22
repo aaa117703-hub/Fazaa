@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Image, Modal, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -125,6 +125,13 @@ export default function Orders() {
   const [tab, setTab] = useState<'me' | 'job'>('me');
   const [filter, setFilter] = useState<Filter>('live');
   const filterTouched = useRef(false);
+  // «عرض الطلب» من البانر: يفتح شغلي كسائق مباشرة (الجديدة)
+  const params = useLocalSearchParams<{ view?: string; t?: string }>();
+  useEffect(() => {
+    if (params.view !== 'incoming') return;
+    filterTouched.current = false;
+    setTab('job');
+  }, [params.view, params.t]);
   const [q, setQ] = useState('');
   const [mine, setMine] = useState<Row[]>([]);
   const [jobs, setJobs] = useState<Row[]>([]);

@@ -18,11 +18,12 @@ const CX = 50;
 const CY = 44.5;
 const hideNative = () => { SplashScreen.hideAsync().catch(() => {}); };
 
-export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }) {
+export function Splash({ onDone, ready, fontsReady = true }: { onDone: () => void; ready: boolean; fontsReady?: boolean }) {
   const pr = usePrefs();
   const sys = useColorScheme();
   const isDark = pr.theme === 'dark' || (pr.theme === 'auto' && sys !== 'light');
-  const bg = isDark ? '#14171A' : '#FFFFFF';
+  // لحد ما يجهز الخط: الخلفية ثابتة داكنة حتى ما تظهر الكلمة بخط مؤقت
+  const bg = !fontsReady || isDark ? '#14171A' : '#FFFFFF';
   const roadColor = isDark ? '#2C333D' : '#1E242B';
   const sanColor = isDark ? '#F8FAFC' : '#111827';
 
@@ -104,20 +105,6 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
         ]),
       ]),
       Animated.sequence([
-        Animated.delay(1480),
-        Animated.parallel([
-          Animated.timing(sanOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: NATIVE }),
-          Animated.timing(sanX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: NATIVE }),
-        ]),
-      ]),
-      Animated.sequence([
-        Animated.delay(1700),
-        Animated.parallel([
-          Animated.timing(jaekOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: NATIVE }),
-          Animated.timing(jaekX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: NATIVE }),
-        ]),
-      ]),
-      Animated.sequence([
         Animated.delay(2420),
         Animated.parallel([
           Animated.timing(splashOpacity, { toValue: 0, duration: 580, easing: Easing.out(Easing.ease), useNativeDriver: NATIVE }),
@@ -128,7 +115,31 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
 
     anim.start(({ finished }) => { if (finished) setTimeUp(true); });
     return () => anim.stop();
-  }, [roadOffset, dashOpacity, goldOffset, dotScale, dotOpacity, logoBreath, pulse1Scale, pulse1Opacity, pulse2Scale, pulse2Opacity, sanOpacity, sanX, jaekOpacity, jaekX, splashOpacity, splashScale]);
+  }, [roadOffset, dashOpacity, goldOffset, dotScale, dotOpacity, logoBreath, pulse1Scale, pulse1Opacity, pulse2Scale, pulse2Opacity, splashOpacity, splashScale]);
+
+  // كلمة «سند جايك» تبدأ بعد ما يجهز الخط، فما تنقفز من خط مؤقت لخط Cairo
+  useEffect(() => {
+    if (!fontsReady) return;
+    const easeOutCubic = Easing.bezier(0.22, 1, 0.36, 1);
+    const words = Animated.parallel([
+      Animated.sequence([
+        Animated.delay(1480),
+        Animated.parallel([
+          Animated.timing(sanOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
+          Animated.timing(sanX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
+        ]),
+      ]),
+      Animated.sequence([
+        Animated.delay(1700),
+        Animated.parallel([
+          Animated.timing(jaekOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
+          Animated.timing(jaekX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
+        ]),
+      ]),
+    ]);
+    words.start();
+    return () => words.stop();
+  }, [fontsReady, sanOpacity, sanX, jaekOpacity, jaekX]);
 
   useEffect(() => {
     if (timeUp && ready) doneRef.current();
@@ -151,9 +162,10 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
         </Svg>
       </Animated.View>
 
+      {/* ltr مثبّتة: «جايك» يسار و«سند» يمين، فيطلع «سند جايك» دائماً مهما كان RTL بالجهاز */}
       <View style={styles.titleRow}>
-        <Animated.Text style={[styles.title, { color: sanColor, opacity: sanOpacity, transform: [{ translateX: sanX }] }]}>سند</Animated.Text>
         <Animated.Text style={[styles.title, { color: GOLD, opacity: jaekOpacity, transform: [{ translateX: jaekX }] }]}>جايك</Animated.Text>
+        <Animated.Text style={[styles.title, { color: sanColor, opacity: sanOpacity, transform: [{ translateX: sanX }] }]}>سند</Animated.Text>
       </View>
     </Animated.View>
   );
@@ -162,7 +174,7 @@ export function Splash({ onDone, ready }: { onDone: () => void; ready: boolean }
 const styles = StyleSheet.create({
   container: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 999 },
   logoStage: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
-  titleRow: { marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  titleRow: { direction: 'ltr', marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   // lineHeight أكبر من حجم الخط حتى ما تنقصّ نقاط الحروف
   title: { fontFamily: 'Cairo_700Bold', fontSize: 25, lineHeight: 46, paddingVertical: 8, paddingHorizontal: 4, includeFontPadding: true, letterSpacing: 0, textAlign: 'center' },
 });
