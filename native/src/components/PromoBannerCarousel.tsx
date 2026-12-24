@@ -47,6 +47,7 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerItem[] = [
     subtitle: 'أولوية 20 ثانية + خصم 15% من المتجر لأهل الكرينات',
     cta: 'اشترك الآن',
     action: 'plus_plans',
+    image: require('../../assets/banners/banner1.jpg'),
   },
   {
     id: 'emergency-247',
@@ -55,6 +56,7 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerItem[] = [
     subtitle: 'أقرب كرين يوصلك وين ما كنت بأسرع وقت',
     cta: 'اطلب سحب',
     action: 'request_tow',
+    image: require('../../assets/banners/banner2.jpg'),
   },
   {
     id: 'emergency-kit',
@@ -63,6 +65,7 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerItem[] = [
     subtitle: 'وصلة بطارية ومثلث LED ومنفاخ · خصم 15% بلس',
     cta: 'تصفّح المتجر',
     action: 'store',
+    image: require('../../assets/banners/banner3.jpg'),
   },
   {
     id: 'oil-partners',
@@ -71,6 +74,7 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerItem[] = [
     subtitle: 'اعرض خدماتك داخل سند جايك ووصل لآلاف الزبائن',
     cta: 'تعاقد ويانا',
     action: 'partner_wa',
+    image: require('../../assets/banners/banner4.jpg'),
   },
 ];
 
