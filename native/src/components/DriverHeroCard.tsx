@@ -1,3 +1,4 @@
+import { lastUpdatedColor } from '@/lib/status-colors';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -31,9 +32,9 @@ export function DriverHeroCard({
   const borderCol = dark ? 'rgba(255,255,255,0.08)' : '#E5E7EB';
   const textPrimary = dark ? '#F8FAFC' : '#111827';
   const textMuted = dark ? '#94A3B8' : '#64748B';
-  const green = dark ? '#34D399' : '#10B981';
+  const green = dark ? '#34D399' : '#059669';
   const greenBg = dark ? 'rgba(52,211,153,0.14)' : 'rgba(16,185,129,0.12)';
-  const red = dark ? '#EF4444' : '#DC2626';
+  const red = dark ? '#F87171' : '#DC2626';
 
   const stateColor = isAvailable ? green : red;
   const initial = (name || 'س').trim().charAt(0);
@@ -116,7 +117,7 @@ export function DriverHeroCard({
       </View>
 
       {!!lastUpdatedText && (
-        <Text style={[styles.updatedText, { color: textMuted }]}>
+        <Text style={[styles.updatedText, { color: lastUpdatedColor(dark) }]}>
           {lastUpdatedText}
         </Text>
       )}

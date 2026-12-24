@@ -211,6 +211,8 @@ const styles = StyleSheet.create({
   wordmarkText: {
     fontFamily: 'Cairo_700Bold',
     fontSize: 22,
+    lineHeight: 32,
+    paddingHorizontal: 7,
   },
   spacer: {
     flex: 1,

@@ -41,6 +41,8 @@ export default function Home() {
   const prefsNow = usePrefs();
   const [towType, setTowType] = useState<TowTypeId>('flatbed');
   const [sheetOpen, setSheetOpen] = useState(false);
+  // لمس الخريطة يوقف تمرير الصفحة حتى تتحرك الخريطة بدل القائمة
+  const [mapTouching, setMapTouching] = useState(false);
   const [recenterKey, setRecenterKey] = useState(0);
   const [gov, setGov] = useState('');
   const [hasReq, setHasReq] = useState(false);
@@ -174,7 +176,7 @@ export default function Home() {
       <GeoBanner onRetry={() => useGps()} />
 
       {/* الخريطة (زر إعادة التمركز داخلها) */}
-      <View style={{ borderRadius: R.md, overflow: 'hidden' }}>
+      <View style={{ borderRadius: R.md, overflow: 'hidden' }} onTouchStart={() => setMapTouching(true)} onTouchEnd={() => setMapTouching(false)} onTouchCancel={() => setMapTouching(false)}>
         {pos ? <HomeMap pos={pos} src={src} cranes={list.map((x) => x.c).filter((c) => !myCraneIds.includes(c.id))} recenterKey={recenterKey} onRecenter={() => { setRecenterKey((k) => k + 1); useGps(); }} /> : <View style={{ height: 260, backgroundColor: C.surface2 }} />}
       </View>
 
@@ -220,6 +222,8 @@ export default function Home() {
   return (
     <>
     <FlatList
+      scrollEnabled={!mapTouching}
+      nestedScrollEnabled
       style={{ backgroundColor: C.bg }}
       contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 130, gap: 10 }}
       data={list.slice(0, shown)}

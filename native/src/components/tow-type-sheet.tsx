@@ -62,7 +62,7 @@ export function TowTypeSheet({ visible, value, onPick, onClose }: { visible: boo
                   <TypeIcon id={t.id} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <T style={{ fontWeight: '800', fontSize: 15 }}>{t.name}</T>
+                  <T style={{ fontWeight: '800', fontSize: 15, lineHeight: 22, paddingHorizontal: 7, flexShrink: 1 }}>{t.name}</T>
                   <Muted style={{ fontSize: 12.5 }}>{t.desc}</Muted>
                 </View>
               </Pressable>

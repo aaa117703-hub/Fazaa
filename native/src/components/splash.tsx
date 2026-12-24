@@ -176,5 +176,5 @@ const styles = StyleSheet.create({
   logoStage: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
   titleRow: { direction: 'ltr', marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   // lineHeight أكبر من حجم الخط حتى ما تنقصّ نقاط الحروف
-  title: { fontFamily: 'Cairo_700Bold', fontSize: 25, lineHeight: 46, paddingVertical: 8, paddingHorizontal: 4, includeFontPadding: true, letterSpacing: 0, textAlign: 'center' },
+  title: { fontFamily: 'Cairo_700Bold', fontSize: 25, lineHeight: 46, paddingVertical: 8, paddingHorizontal: 7, includeFontPadding: true, letterSpacing: 0, textAlign: 'center' },
 });

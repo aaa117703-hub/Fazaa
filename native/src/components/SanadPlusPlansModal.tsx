@@ -8,7 +8,9 @@ import {
   View,
 } from 'react-native';
 import Svg, { Path, Polyline, Line, Circle } from 'react-native-svg';
+import { supabase } from '@/lib/supabase';
 import {
+  buildSanadPlusWhatsAppMessage,
   SANAD_PLUS_PLANS,
   SANAD_PLUS_PRIORITY_SECONDS,
   formatPlusPrice,
@@ -73,6 +75,23 @@ export function SanadPlusPlansModal({
         muted: '#64748B',
       };
 
+  // بيانات العضو المسجّل (تنجلب تلقائياً لرسالة الاشتراك)
+  const [member, setMember] = useState<{ fullName: string | null; phone: string | null; city: string | null; userId: string | null }>({ fullName: null, phone: null, city: null, userId: null });
+  useEffect(() => {
+    if (!visible) return;
+    let alive = true;
+    (async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user || !alive) return;
+        const { data } = await supabase.from('profiles').select('full_name,phone,governorate').eq('id', user.id).maybeSingle();
+        const pr = data as { full_name?: string | null; phone?: string | null; governorate?: string | null } | null;
+        if (alive) setMember({ fullName: pr?.full_name ?? null, phone: pr?.phone ?? null, city: pr?.governorate ?? null, userId: user.id });
+      } catch { /* ما نوقف المودال إذا فشل الجلب */ }
+    })();
+    return () => { alive = false; };
+  }, [visible]);
+
   const plan = SANAD_PLUS_PLANS[audience];
   const currentPrice =
     billing === 'yearly' ? plan.yearlyPriceIQD : plan.monthlyPriceIQD;
@@ -102,9 +121,15 @@ export function SanadPlusPlansModal({
   };
 
   const handleSubscribe = () => {
-    const roleAr = audience === 'driver' ? 'أهل الكرينات (سائق)' : 'الزبائن';
-    const billAr = billing === 'yearly' ? 'سنوي (مع توفير شهرين)' : 'شهري';
-    const msg = `مرحباً فريق سند جايك، أرغب بالاشتراك في عضوية «سند بلس».\nالفئة: ${roleAr}\nالخطة: ${billAr}`;
+    const msg = buildSanadPlusWhatsAppMessage({
+      fullName: memberName || member.fullName,
+      phone: member.phone,
+      city: member.city,
+      audience,
+      billing,
+      priceLabel,
+      userId: member.userId,
+    });
     onSubscribeWhatsApp(msg);
   };
 

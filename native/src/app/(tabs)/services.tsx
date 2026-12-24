@@ -32,6 +32,7 @@ export default function SanadPlus() {
     <>
     <SanadPlusScreen
       dark={isDarkTheme()}
+      onPressRestaurantPartner={() => { void supportWa('مرحباً، أبغى أسجّل مطعمي / استراحتي كشريك بعروض سند بلس لأهل الكرينات.'); }}
       topSlot={<PromoBannerCarousel items={DEFAULT_PROMO_BANNERS} isDark={isDarkTheme()} onPressAction={onPromoAction} />}
       onPressPlans={() => setPlansOpen(true)}
       onPressBundle={() =>

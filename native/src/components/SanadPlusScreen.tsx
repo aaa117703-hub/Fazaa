@@ -30,6 +30,7 @@ interface SanadPlusScreenProps {
   onPressBundle: () => void;
   onPressProduct: (product: PlusProduct) => void;
   onPressPartnerPerk?: () => void;
+  onPressRestaurantPartner?: () => void;
 }
 
 const GOLD = '#FFC93C';
@@ -168,6 +169,7 @@ export function SanadPlusScreen({
   onPressBundle,
   onPressProduct,
   onPressPartnerPerk,
+  onPressRestaurantPartner,
 }: SanadPlusScreenProps) {
   const [filter, setFilter] = useState<PlusFilter>('all');
 
@@ -356,11 +358,37 @@ export function SanadPlusScreen({
           <Text style={[styles.partnerTagText, { color: goldTagText }]}>-15%</Text>
         </View>
       </TouchableOpacity>
+
+      {/* مطاعم واستراحات الطريق */}
+      <View style={[styles.restSection, { backgroundColor: cardBg, borderColor: 'rgba(255,201,60,0.4)' }]}>
+        <Text style={[styles.restSectionTitle, { color: textPrimary }]}>مطاعم واستراحات الطريق</Text>
+        <Text style={[styles.restSectionSub, { color: textMuted }]}>
+          خصومات خاصة لأهل الكرينات على السريع الدولي — أظهر بطاقة سند بلس عند الدفع.
+        </Text>
+        <View style={[styles.restRow, { backgroundColor: dark ? '#242931' : '#EEF1F5' }]}>
+          <View style={styles.restInfo}>
+            <Text style={[styles.restName, { color: textPrimary }]}>استراحة ومطعم السريع الدولي</Text>
+            <Text style={[styles.restMeta, { color: textMuted }]}>طريق الناصرية ↔ بغداد · خصم يصل إلى 20% لأعضاء بلس</Text>
+          </View>
+        </View>
+        <TouchableOpacity activeOpacity={0.85} onPress={onPressRestaurantPartner} style={styles.restCta}>
+          <Text style={styles.restCtaText}>سجّل مطعمك كشريك</Text>
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  restSection: { borderRadius: 18, borderWidth: 1, padding: 15, gap: 10 },
+  restSectionTitle: { fontFamily: 'Cairo_700Bold', fontSize: 15, textAlign: 'right' },
+  restSectionSub: { fontFamily: 'Cairo_400Regular', fontSize: 12, lineHeight: 19, textAlign: 'right' },
+  restRow: { borderRadius: 14, padding: 12, flexDirection: 'row-reverse' },
+  restInfo: { flex: 1, alignItems: 'flex-end', gap: 3 },
+  restName: { fontFamily: 'Cairo_700Bold', fontSize: 13.5, lineHeight: 20, textAlign: 'right' },
+  restMeta: { fontFamily: 'Cairo_400Regular', fontSize: 11.5, lineHeight: 18, textAlign: 'right' },
+  restCta: { backgroundColor: '#FFC93C', borderRadius: 14, paddingVertical: 12, alignItems: 'center' },
+  restCtaText: { fontFamily: 'Cairo_700Bold', fontSize: 13, color: '#14171A' },
   content: {
     paddingHorizontal: 14,
     paddingTop: 14,

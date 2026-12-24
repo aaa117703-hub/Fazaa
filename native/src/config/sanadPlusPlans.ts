@@ -102,3 +102,27 @@ export function formatPlusPrice(price: number | null, billing: PlusBilling): str
   if (price == null) return `سعر مرن / ${unit}`;
   return `${price.toLocaleString('en-US')} د.ع / ${unit}`;
 }
+
+/** رسالة الاشتراك بالواتساب مع بيانات العضو المسجّل */
+export function buildSanadPlusWhatsAppMessage(params: {
+  fullName?: string | null;
+  phone?: string | null;
+  city?: string | null;
+  audience: 'driver' | 'customer';
+  billing: 'monthly' | 'yearly';
+  priceLabel?: string | null;
+  userId?: string | null;
+}) {
+  const roleAr = params.audience === 'driver' ? 'أهل الكرينات' : 'الزبائن';
+  const billAr = params.billing === 'yearly' ? 'سنوي (وفّر شهرين)' : 'شهري';
+  const lines = [
+    'مرحباً فريق سند جايك، أرغب بالاشتراك في عضوية «سند بلس»:',
+    `• الاسم: ${params.fullName?.trim() || 'غير محدد'}`,
+    `• الهاتف: ${params.phone?.trim() || 'غير محدد'}`,
+    `• المحافظة: ${params.city?.trim() || 'غير محددة'}`,
+    `• الفئة: ${roleAr}`,
+    `• الخطة: ${billAr}${params.priceLabel ? ` (${params.priceLabel})` : ''}`,
+    `• معرّف الحساب: ${params.userId ? params.userId.slice(0, 8) : 'غير متاح'}`,
+  ];
+  return lines.join('\n');
+}

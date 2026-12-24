@@ -10,7 +10,8 @@ const CARD_STALE_MS = 30 * 60 * 1000;
 const RING_GREEN = '#16A34A';
 const RING_AMBER = '#D97706';
 const RING_GRAY = '#9CA3AF';
-import { C, R } from '@/lib/theme';
+import { C, R, isDarkTheme } from '@/lib/theme';
+import { availableColor, busyColor, lastUpdatedColor } from '@/lib/status-colors';
 
 export function Avatar({ c, size = 52, ring, glow = false }: { c: { name: string; avatar?: string | null; verified?: boolean }; size?: number; ring?: string; glow?: boolean }) {
   // الإطار حسب حالة السائق وحداثة التحديث إذا توفّر، وإلا الحالة القديمة (التوثيق)
@@ -25,13 +26,14 @@ export function Avatar({ c, size = 52, ring, glow = false }: { c: { name: string
 }
 
 export function statusOf(c: Crane) {
+  const dark = isDarkTheme();
   if (c.status === 'available') {
     const stale = !c.is_demo && Date.now() - Date.parse(c.updated_at) > CARD_STALE_MS;
     return stale
-      ? { color: RING_AMBER, stale: true, txt: 'متاح • آخر تحديث قديم (' + ago(c.updated_at) + ')' }
-      : { color: RING_GREEN, stale: false, txt: 'متاح • آخر تحديث ' + ago(c.updated_at) };
+      ? { color: RING_AMBER, stale: true, word: 'متاح', wordColor: availableColor(dark), rest: 'آخر تحديث قديم (' + ago(c.updated_at) + ')', restColor: RING_AMBER, txt: 'متاح • آخر تحديث قديم (' + ago(c.updated_at) + ')' }
+      : { color: RING_GREEN, stale: false, word: 'متاح', wordColor: availableColor(dark), rest: 'آخر تحديث ' + ago(c.updated_at), restColor: lastUpdatedColor(dark), txt: 'متاح • آخر تحديث ' + ago(c.updated_at) };
   }
-  return { color: C.danger, stale: false, txt: 'مشغول • آخر تحديث ' + ago(c.updated_at) };
+  return { color: busyColor(dark), stale: false, word: 'مشغول', wordColor: busyColor(dark), rest: 'آخر تحديث ' + ago(c.updated_at), restColor: lastUpdatedColor(dark), txt: 'مشغول • آخر تحديث ' + ago(c.updated_at) };
 }
 
 export function Badge({ txt, color }: { txt: string; color: string }) {
@@ -63,7 +65,7 @@ export function CraneCard({ c, d, onCall, onWa, onRoute, onOpen, onRequest }: { 
           </View>
           <View style={[rtl.row, { gap: 6 }]}>
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: st.color }} />
-            <Muted style={{ flex: 1, color: st.stale ? RING_AMBER : undefined }}>{st.txt}</Muted>
+            <Muted style={{ flex: 1 }}><T style={{ color: st.wordColor, fontWeight: '800' }}>{st.word}</T><T style={{ color: st.restColor }}>{' • ' + st.rest}</T></Muted>
           </View>
         </View>
       </View>

@@ -74,7 +74,7 @@ export function Btn({ label, onPress, kind = 'primary', disabled, style, textSty
         { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.5 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] },
         style,
       ]}>
-      <T style={[{ color: fg, fontWeight: '700', textAlign: 'center' }, textStyle]}>{label}</T>
+      <T style={[{ color: fg, fontWeight: '700', textAlign: 'center', paddingHorizontal: 6, flexShrink: 1, lineHeight: small ? 20 : 23 }, textStyle]}>{label}</T>
     </Pressable>
   );
 }

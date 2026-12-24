@@ -318,8 +318,6 @@ function Legal() {
   return (
     <Card style={{ gap: 8 }}>
       <Btn label="تواصل مع الدعم" kind="secondary" onPress={() => open(PAGES.support)} />
-      <Btn label="سياسة الخصوصية" kind="secondary" onPress={() => open(PAGES.privacy)} />
-      <Btn label="شروط الاستخدام" kind="secondary" onPress={() => open(PAGES.terms)} />
     </Card>
   );
 }

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StripeRing } from '@/components/stripe-ring';
+import { statusColor } from '@/lib/status-colors';
 import { Alert, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -105,7 +106,7 @@ export function OwnerFeed({ top }: { top?: React.ReactNode }) {
           <View style={[rtl.row, { gap: 8 }]}>
             <T style={{ fontWeight: '800', flex: 1 }}>{crane.name}</T>
             <Pressable accessibilityRole="button" accessibilityLabel="تبديل الحالة" onPress={toggleCrane} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.pill, backgroundColor: (crane.status === 'available' ? C.ok : C.warn) + '29' }}>
-              <T style={{ color: crane.status === 'available' ? C.ok : C.warn, fontWeight: '800', fontSize: 12.5 }}>{crane.status === 'available' ? 'متاح' : 'مشغول'}</T>
+              <T style={{ color: statusColor(crane.status === 'available', isDarkTheme()), fontWeight: '800', fontSize: 12.5 }}>{crane.status === 'available' ? 'متاح' : 'مشغول'}</T>
             </Pressable>
           </View>
         </Card>
