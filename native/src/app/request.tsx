@@ -150,7 +150,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
           ))}
         </View>
         <Muted style={{ fontSize: 12.5 }}>{issueName(issue)}</Muted>
-        {!!est && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر تقديري: {est.min.toLocaleString('en-US')} – {est.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>سعر تقديري، والسعر النهائي يتم الاتفاق عليه مع السائق.</Muted></Card>}
+        {!!est && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر تقديري: {est.min.toLocaleString('en-US')} – {est.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>سعر تقديري، والسعر النهائي يتم الاتفاق عليه مع السائق.</Muted></Card>}</View>
       <View style={{ gap: 8 }}>
         <Muted>موقعك</Muted>
         <View style={{ height: 220, borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>
