@@ -195,7 +195,7 @@ export function HomeHeader({
 
 const styles = StyleSheet.create({
   header: {
-    height: 58,
+    minHeight: 58,
     paddingHorizontal: 16,
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -205,14 +205,17 @@ const styles = StyleSheet.create({
   wordmark: {
     direction: 'ltr',
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
+    flexShrink: 0,
     gap: 5,
   },
   wordmarkText: {
     fontFamily: 'Cairo_700Bold',
     fontSize: 22,
-    lineHeight: 32,
-    paddingHorizontal: 7,
+    lineHeight: 34,
+    flexShrink: 0,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
   spacer: {
     flex: 1,

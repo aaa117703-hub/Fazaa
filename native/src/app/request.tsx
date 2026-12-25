@@ -75,8 +75,10 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
   // تحديد سريع وبدون حجب: آخر موقع معروف، ثم قراءة متوازنة بمهلة 9 ثواني، وإذا فشل كله نستخدم بغداد والزبون يحرّك الدبوس
   useEffect(() => {
     let off = false;
+    // آخر إحداثيات وصلت من GPS (أو آخر موقع معروف)، حتى ما يرجع الاحتياطي ويكتب فوقها
+    let chosen: { latitude: number; longitude: number } | null = null;
     const go = (c: { latitude: number; longitude: number }) => {
-      if (off) return; setPin(c); setLocNote('حرّك الخريطة وثبّت الدبوس على موقعك');
+      if (off) return; chosen = c; setPin(c); setLocNote('حرّك الخريطة وثبّت الدبوس على موقعك');
       setAnchor(c);
       setZoom(14);
     };
@@ -97,14 +99,12 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
       // إذا ما وصل GPS: نرجع لآخر محافظة اختارها الزبون، وإلا ذي قار
       let fb = NASIRIYAH;
       try { const raw = await AsyncStorage.getItem(LAST_GOV_KEY); if (raw) { const v = JSON.parse(raw); if (Number.isFinite(v?.latitude) && Number.isFinite(v?.longitude)) fb = v; } } catch { /* ما نوقف الطلب */ }
-      if (!off) { setPin((p) => p ?? fb); setAnchor(pin ?? fb); }
+      if (!off) { const start = chosen ?? fb; setPin((p) => p ?? start); if (!chosen) setAnchor(fb); }
     })();
     return () => { off = true; };
   }, []);
-  const [guide, setGuide] = useState<{ min: number; max: number } | null>(null);
   const [est, setEst] = useState<{ min: number; max: number } | null>(null);
   useEffect(() => { let off = false; supabase.rpc('estimate_price', { p_issue: issue, p_tow_type: null, p_km: null }).then(({ data }) => { if (!off) setEst((data as { min: number; max: number } | null) ?? null); }, () => {}); return () => { off = true; }; }, [issue]);
-  useEffect(() => { let off = false; setGuide(null); supabase.rpc('price_guide', { p_issue: issue }).then((x) => { if (!off && x.data && (x.data as { min?: number }).min) setGuide(x.data as { min: number; max: number }); }, () => {}); return () => { off = true; }; }, [issue]);
   const send = async () => {
     if (busy) return;
     setBusy(true); setErr('');
@@ -150,8 +150,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
           ))}
         </View>
         <Muted style={{ fontSize: 12.5 }}>{issueName(issue)}</Muted>
-        {!guide && !!est && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر تقديري: {est.min.toLocaleString('en-US')} – {est.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>سعر تقديري، والسعر النهائي يتم الاتفاق عليه مع السائق.</Muted></Card>}
-        {!!guide && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر استرشادي: {guide.min.toLocaleString('en-US')} – {guide.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>تقدير من أسعار طلبات سابقة، والسعر النهائي تتفق عليه مع السائق.</Muted></Card>}</View>
+        {!!est && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر تقديري: {est.min.toLocaleString('en-US')} – {est.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>سعر تقديري، والسعر النهائي يتم الاتفاق عليه مع السائق.</Muted></Card>}
       <View style={{ gap: 8 }}>
         <Muted>موقعك</Muted>
         <View style={{ height: 220, borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>

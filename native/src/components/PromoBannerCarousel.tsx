@@ -12,7 +12,7 @@ import {
   type ImageSourcePropType,
 } from 'react-native';
 
-export type BannerActionKey = 'plus_plans' | 'request_tow' | 'store' | 'partner_wa';
+export type BannerActionKey = 'plus_plans' | 'request_tow' | 'store' | 'partner_wa' | 'restaurant_partner';
 
 export interface PromoBannerItem {
   id: string;
@@ -75,6 +75,15 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerItem[] = [
     cta: 'تعاقد ويانا',
     action: 'partner_wa',
     image: require('../../assets/banners/banner4.jpg'),
+  },
+  {
+    id: 'restaurants-road',
+    tag: 'مطاعم واستراحات الطريق',
+    title: 'مطاعم واستراحات الطريق',
+    subtitle: 'خصومات خاصة لأهل الكرينات · أظهر بطاقة سند بلس عند الدفع',
+    cta: 'سجّل مطعمك كشريك',
+    action: 'restaurant_partner',
+    image: require('../../assets/banners/banner5.jpg'),
   },
 ];
 

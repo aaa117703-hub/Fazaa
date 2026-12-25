@@ -26,13 +26,13 @@ export default function SanadPlus() {
     if (action === 'plus_plans') setPlansOpen(true);
     else if (action === 'request_tow') router.push('/request' as never);
     else if (action === 'store') confirmThen('بكج الطوارئ الشامل', 'بكج الطوارئ: 35,000 د.ع. نطلب منك التأكيد عبر واتساب الدعم.', 'مرحباً، أريد طلب بكج الطوارئ الشامل للسيارة (35,000 د.ع).');
+    else if (action === 'restaurant_partner') void supportWa('مرحباً، أبغى أسجّل مطعمي / استراحتي كشريك بعروض سند بلس لأهل الكرينات.');
     else void supportWa('مرحباً، أبغى أتعاقد كشريك (محل زيوت / ورشة) مع سند جايك.');
   };
   return (
     <>
     <SanadPlusScreen
       dark={isDarkTheme()}
-      onPressRestaurantPartner={() => { void supportWa('مرحباً، أبغى أسجّل مطعمي / استراحتي كشريك بعروض سند بلس لأهل الكرينات.'); }}
       topSlot={<PromoBannerCarousel items={DEFAULT_PROMO_BANNERS} isDark={isDarkTheme()} onPressAction={onPromoAction} />}
       onPressPlans={() => setPlansOpen(true)}
       onPressBundle={() =>

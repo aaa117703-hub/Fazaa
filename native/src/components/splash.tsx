@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
-import { Animated, Easing, StyleSheet, View, useColorScheme } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { usePrefs } from '@/lib/prefs';
@@ -25,7 +25,7 @@ export function Splash({ onDone, ready, fontsReady = true }: { onDone: () => voi
   // لحد ما يجهز الخط: الخلفية ثابتة داكنة حتى ما تظهر الكلمة بخط مؤقت
   const bg = !fontsReady || isDark ? '#14171A' : '#FFFFFF';
   const roadColor = isDark ? '#2C333D' : '#1E242B';
-  const sanColor = isDark ? '#F8FAFC' : '#111827';
+  const textColor = isDark ? '#F8FAFC' : '#14171A';
 
   const roadOffset = useRef(new Animated.Value(PATH_LEN)).current;
   const dashOpacity = useRef(new Animated.Value(0.92)).current;
@@ -37,11 +37,9 @@ export function Splash({ onDone, ready, fontsReady = true }: { onDone: () => voi
   const pulse1Opacity = useRef(new Animated.Value(0)).current;
   const pulse2Scale = useRef(new Animated.Value(0.95)).current;
   const pulse2Opacity = useRef(new Animated.Value(0)).current;
-  // «سند» تدخل من اليمين، و«جايك» تدخل من اليسار بعدها، فيلتقون بالوسط
+  // الجملة تظهر بعد الشعار: تلاشي مع انزلاق خفيف من الأسفل
   const sanOpacity = useRef(new Animated.Value(0)).current;
-  const sanX = useRef(new Animated.Value(26)).current;
-  const jaekOpacity = useRef(new Animated.Value(0)).current;
-  const jaekX = useRef(new Animated.Value(-22)).current;
+  const sanX = useRef(new Animated.Value(16)).current;
   const splashOpacity = useRef(new Animated.Value(1)).current;
   const splashScale = useRef(new Animated.Value(1)).current;
 
@@ -117,29 +115,20 @@ export function Splash({ onDone, ready, fontsReady = true }: { onDone: () => voi
     return () => anim.stop();
   }, [roadOffset, dashOpacity, goldOffset, dotScale, dotOpacity, logoBreath, pulse1Scale, pulse1Opacity, pulse2Scale, pulse2Opacity, splashOpacity, splashScale]);
 
-  // كلمة «سند جايك» تبدأ بعد ما يجهز الخط، فما تنقفز من خط مؤقت لخط Cairo
+  // الجملة تبدأ بعد ما يجهز الخط، فما تنقفز من خط مؤقت لخط Cairo
   useEffect(() => {
     if (!fontsReady) return;
     const easeOutCubic = Easing.bezier(0.22, 1, 0.36, 1);
-    const words = Animated.parallel([
-      Animated.sequence([
-        Animated.delay(1480),
-        Animated.parallel([
-          Animated.timing(sanOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
-          Animated.timing(sanX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
-        ]),
-      ]),
-      Animated.sequence([
-        Animated.delay(1700),
-        Animated.parallel([
-          Animated.timing(jaekOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
-          Animated.timing(jaekX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
-        ]),
+    const line = Animated.sequence([
+      Animated.delay(1480),
+      Animated.parallel([
+        Animated.timing(sanOpacity, { toValue: 1, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
+        Animated.timing(sanX, { toValue: 0, duration: 580, easing: easeOutCubic, useNativeDriver: true }),
       ]),
     ]);
-    words.start();
-    return () => words.stop();
-  }, [fontsReady, sanOpacity, sanX, jaekOpacity, jaekX]);
+    line.start();
+    return () => line.stop();
+  }, [fontsReady, sanOpacity, sanX]);
 
   useEffect(() => {
     if (timeUp && ready) doneRef.current();
@@ -162,11 +151,11 @@ export function Splash({ onDone, ready, fontsReady = true }: { onDone: () => voi
         </Svg>
       </Animated.View>
 
-      {/* ltr مثبّتة: «جايك» يسار و«سند» يمين، فيطلع «سند جايك» دائماً مهما كان RTL بالجهاز */}
-      <View style={styles.titleRow}>
-        <Animated.Text style={[styles.title, { color: GOLD, opacity: jaekOpacity, transform: [{ translateX: jaekX }] }]}>جايك</Animated.Text>
-        <Animated.Text style={[styles.title, { color: sanColor, opacity: sanOpacity, transform: [{ translateX: sanX }] }]}>سند</Animated.Text>
-      </View>
+      <Animated.View style={[styles.titleWrap, { opacity: sanOpacity, transform: [{ translateY: sanX }] }]}>
+        <Text style={[styles.title, { color: textColor }]}>
+          سيارتك تعطلت؟ <Text style={{ color: GOLD }}>سند</Text> بصفّك <Text style={{ color: GOLD }}>بثواني.</Text>
+        </Text>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -174,7 +163,8 @@ export function Splash({ onDone, ready, fontsReady = true }: { onDone: () => voi
 const styles = StyleSheet.create({
   container: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 999 },
   logoStage: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
-  titleRow: { direction: 'ltr', marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  // lineHeight أكبر من حجم الخط حتى ما تنقصّ نقاط الحروف
-  title: { fontFamily: 'Cairo_700Bold', fontSize: 25, lineHeight: 46, paddingVertical: 8, paddingHorizontal: 7, includeFontPadding: true, letterSpacing: 0, textAlign: 'center' },
+  // مساحة جانبية كافية حتى الجملة ما تنقص من الأطراف، وبدون numberOfLines
+  titleWrap: { marginTop: 14, paddingHorizontal: 28, alignItems: 'center', alignSelf: 'stretch' },
+  // lineHeight أكبر من حجم الخط حتى ما تنقص نقاط الحروف
+  title: { fontFamily: 'Cairo_700Bold', fontSize: 18, lineHeight: 30, paddingVertical: 4, letterSpacing: 0, textAlign: 'center', writingDirection: 'rtl' },
 });
