@@ -49,7 +49,7 @@ function SideTab({ name, label, active, badge, gold, onPress }: { name: string; 
     <Pressable onPress={onPress} hitSlop={6} style={s.tabItem} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={label}>
       {active && <View style={s.topActiveLine} />}
       <TabIcon name={name} active={active} activeColor={t.active} inactiveColor={t.inactive} />
-      <T numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.tabLabel, { color }]}>{label}</T>
+      <T style={[s.tabLabel, { color }]}>{label}</T>
       {!!badge && (gold ? (
         <View style={[s.goldBadge, { borderColor: t.barBg }]}><Text style={s.goldBadgeTxt}>{badge > 9 ? '9+' : String(badge)}</Text></View>
       ) : (
@@ -67,7 +67,7 @@ function CenterTab({ active, onPress, driver }: { active: boolean; onPress: () =
       <View style={[s.centerCircle, { borderColor: C.bg }]}>
         {driver ? <DriverRoadPinIcon active={active} size={34} /> : <BrandMark size={28} dark />}
       </View>
-      <T numberOfLines={1} style={[s.tabLabel, { color: isDarkTheme() ? '#FFC93C' : t.active, fontWeight: '700' }]}>{driver ? 'لوحة السائق' : 'اطلب سحب'}</T>
+      <T style={[s.tabLabel, { color: isDarkTheme() ? '#FFC93C' : t.active, fontWeight: '700' }]}>{driver ? 'لوحة السائق' : 'اطلب سحب'}</T>
     </Pressable>
   );
 }
@@ -121,7 +121,7 @@ const s = lazyStyles(() => StyleSheet.create({
   tabItem: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 2, position: 'relative' },
   // في وسط الخانة بالضبط (left 50% ناقص نص العرض)
   topActiveLine: { position: 'absolute', top: 0, left: '50%', marginLeft: -12, width: 24, height: 3, backgroundColor: '#FFC93C', borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
-  tabLabel: { fontSize: 11, fontWeight: '600', lineHeight: 14, marginTop: 4, textAlign: 'center' },
+  tabLabel: { fontSize: 11, fontWeight: '600', lineHeight: 16, marginTop: 4, paddingHorizontal: 2, textAlign: 'center' },
   centerSlot: { flex: 1.15, height: 60, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 2, overflow: 'visible' },
   // الدائرة تبرز 12pt فوق الحافة العلوية: أسفلها 2pt فوق التسمية
   centerCircle: {

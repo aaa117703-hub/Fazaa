@@ -168,7 +168,8 @@ export default function Home() {
       <HomeHeader
         isDark={isDarkTheme()}
         isDriver={false}
-        nearbyCranesCount={list.length}
+        nearbyCranesCount={list.filter((x) => x.c.status === 'available').length}
+        nearbyBusyCount={list.filter((x) => x.c.status !== 'available').length}
         cityName={gov || null}
         onPressCustomerChip={() => { setRecenterKey((k) => k + 1); useGps(); }}
       />
@@ -225,7 +226,7 @@ export default function Home() {
       scrollEnabled={!mapTouching}
       nestedScrollEnabled
       style={{ backgroundColor: C.bg }}
-      contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 130, gap: 10 }}
+      contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: insets.top + 12, paddingBottom: 170, gap: 10 }}
       data={list.slice(0, shown)}
       onEndReachedThreshold={0.6}
       onEndReached={() => { if (shown < list.length) setShown((n) => n + 20); }}

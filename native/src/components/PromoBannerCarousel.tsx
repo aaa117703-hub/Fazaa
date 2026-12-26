@@ -87,6 +87,8 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerItem[] = [
   },
 ];
 
+const SCRIM_STEPS = [30, 40, 50, 60, 70, 80, 90];
+
 export function PromoBannerCarousel({
   items,
   onPressAction,
@@ -153,8 +155,9 @@ export function PromoBannerCarousel({
           const content = (
             <View style={styles.overlayWrap}>
               {/* طبقة داكنة ناعمة خلف النص اليمين لضمان وضوح القراءة */}
-              <View style={styles.scrimRight} />
-              <View style={styles.scrimMid} />
+              {SCRIM_STEPS.map((w) => (
+                <View key={w} style={[styles.scrimStep, { width: `${w}%` }]} />
+              ))}
 
               <View style={styles.body}>
                 <View>
@@ -256,21 +259,13 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
   },
-  scrimRight: {
+  // تدرّج ناعم بطبقات متدرجة الطول: كل طبقة أعرض من اللي قبلها بخطوة صغيرة، فما يبين فاصل حاد على الصورة
+  scrimStep: {
     position: 'absolute',
     top: 0,
     bottom: 0,
     right: 0,
-    width: '66%',
-    backgroundColor: 'rgba(12,15,19,0.82)',
-  },
-  scrimMid: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    right: '66%',
-    width: '14%',
-    backgroundColor: 'rgba(12,15,19,0.36)',
+    backgroundColor: 'rgba(12,15,19,0.16)',
   },
   body: {
     flex: 1,

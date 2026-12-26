@@ -56,7 +56,7 @@ export default function Settings() {
   const p = usePrefs();
   const acct = useAccount();
   return (
-    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: 20, paddingBottom: insets.bottom + 40, gap: 18, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
+    <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: Math.max(insets.top, 12) + 8, paddingBottom: insets.bottom + 40, gap: 18, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
       <T style={{ fontSize: 20, fontWeight: '800' }}>الإعدادات</T>
 
       <Group title="الحساب">

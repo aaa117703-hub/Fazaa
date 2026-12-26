@@ -212,7 +212,7 @@ export default function Profile() {
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, backgroundColor: C.accent }} />
         <Pressable onPress={pickAvatar} accessibilityLabel="تغيير الصورة" style={{ width: 108, height: 108, borderRadius: 54, borderWidth: 3, borderColor: C.accent, backgroundColor: C.surface2, alignItems: 'center', justifyContent: 'center' }}>
           <View style={{ width: 102, height: 102, borderRadius: 51, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-            {p.avatar_path ? <Image source={{ uri: avatarUrl(p.avatar_path) + '?v=' + avaV }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <T style={{ fontSize: 42, fontWeight: '700', color: C.accent }}>{(p.full_name || '؟').trim().charAt(0)}</T>}
+            {p.avatar_path ? <Image source={{ uri: avatarUrl(p.avatar_path) + '?v=' + avaV }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <T style={{ fontSize: 42, fontWeight: '700', color: C.accent }}>{(p.full_name || '؟').trim().charAt(0) || '؟'}</T>}
           </View>
           <View style={{ position: 'absolute', bottom: 0, left: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: C.accent, alignItems: 'center', justifyContent: 'center' }}><Icon name="camera" size={18} mono={C.onAccent} /></View>
         </Pressable>

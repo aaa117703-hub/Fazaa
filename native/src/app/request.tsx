@@ -47,7 +47,7 @@ export default function Request() {
   const [active, setActive] = useState<{ id: string; targets: number | null } | null | undefined>(undefined);
   useEffect(() => { AsyncStorage.getItem(AK).then((v) => setActive(v ? JSON.parse(v) : null)).catch(() => setActive(null)); }, []);
   if (active === undefined) return <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center' }}><ActivityIndicator color={C.accent} /></View>;
-  const wrap = (c: React.ReactNode) => <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: 22, paddingBottom: insets.bottom + 30, gap: 12 }} keyboardShouldPersistTaps="handled">{c}</ScrollView>;
+  const wrap = (c: React.ReactNode) => <ScrollView automaticallyAdjustKeyboardInsets style={{ backgroundColor: C.bg }} contentContainerStyle={{ maxWidth: 640, width: '100%', alignSelf: 'center', padding: 16, paddingTop: Math.max(insets.top, 12) + 8, paddingBottom: insets.bottom + 30, gap: 12 }} keyboardShouldPersistTaps="handled">{c}</ScrollView>;
   if (!active) return wrap(<Form craneId={craneId} issueParam={issueParam} onSent={(a) => { AsyncStorage.setItem(AK, JSON.stringify(a)).catch(() => {}); setActive(a); }} />);
   return wrap(<Track a={active} onReset={() => { AsyncStorage.removeItem(AK).catch(() => {}); setActive(null); }} />);
 }
@@ -136,6 +136,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
       <Muted>{craneId ? 'راح يوصل طلبك لهذا الكرين مباشرة، وتتفاوض وياه على السعر داخل التطبيق.' : 'راح نرسل طلبك لأقرب 5 سائقين مناسبين لمشكلتك. أول واحد يقبل يتواصل وياك.'}</Muted>
       <View style={{ gap: 8 }}>
         <Pressable onPress={async () => { const u = await pickOrderPhoto(false); if (u) setPhoto(u); }} accessibilityRole="button" style={{ height: 42, borderRadius: 13, borderWidth: 1, borderStyle: 'dashed', borderColor: C.line, backgroundColor: C.surface2, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12 }}>
+          <Icon name="camera" size={17} />
           <T style={{ fontWeight: '700', fontSize: 14 }}>{photo ? 'غيّر صورة مكان السيارة' : 'أضف صورة لمكان السيارة (اختياري)'}</T>
         </Pressable>
         {photo && <View style={{ gap: 6 }}><Image source={{ uri: photo }} style={{ width: '100%', height: 140, borderRadius: 14 }} resizeMode="cover" /><Btn label="إزالة الصورة" kind="secondary" small onPress={() => setPhoto(null)} /></View>}
@@ -176,7 +177,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
         </View>
         <Muted style={{ fontSize: 12.5 }}>{locNote}</Muted>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexDirection: 'row-reverse' }}>
-          {GOVS.map((g) => (
+          {[...GOVS].sort((x, y) => (x.name.includes('ذي قار') ? -1 : 0) - (y.name.includes('ذي قار') ? -1 : 0)).map((g) => (
             <Pressable key={g.name} accessibilityRole="button" onPress={() => { const c = { latitude: g.lat, longitude: g.lng }; AsyncStorage.setItem(LAST_GOV_KEY, JSON.stringify(c)).catch(() => {}); setPin(c); setPinOk(false); setLocNote('الدبوس على ' + g.name + '. حرّكه لمكانك الدقيق ثم أكّد.'); setAnchor(c); setZoom(11); }} style={{ paddingVertical: 7, paddingHorizontal: 12, borderRadius: 99, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface }}>
               <T style={{ fontSize: 12.5, fontWeight: '700' }}>{g.name}</T>
             </Pressable>
@@ -249,7 +250,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
   const confirmDone = async (id: string, done: boolean) => { const { error } = await supabase.rpc('customer_confirm', { p_request_id: id, p_done: done }); if (error) Alert.alert('خطأ', 'تعذّر تأكيد الطلب.'); };
   const sheet = <CancelSheet visible={askCancel} title="ليش تلغي الطلب؟" reasons={CUSTOMER_REASONS} onClose={() => setAskCancel(false)} onConfirm={cancel} />;
 
-  if (r.status === 'open') return (<>{head}<CustomerOffers requestId={r.id} onAccepted={() => { poll().catch(() => {}); }} /><OrderChat requestId={r.id} role="customer" /><Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>نبحث لك عن كرين…</T><Muted>أرسلنا طلبك إلى {a.targets ?? 'أقرب'} كرين. الطلب ينتهي بعد 15 دقيقة إذا ما انقبل.</Muted><ActivityIndicator color={C.accent} /></Card><Btn label="إلغاء الطلب" kind="danger" onPress={() => setAskCancel(true)} />{sheet}<Btn label="إخفاء (الطلب يبقى شغال)" kind="secondary" onPress={() => router.back()} /></>);
+  if (r.status === 'open') return (<>{head}<CustomerOffers requestId={r.id} onAccepted={() => { poll().catch(() => {}); }} /><OrderChat requestId={r.id} role="customer" /><Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>نبحث لك عن كرين…</T><Muted>{a.targets === 0 ? 'ما لقينا كرين متاح حالياً قريب منك. جرّب بعد شوي أو غيّر موقعك من الخريطة.' : `أرسلنا طلبك إلى ${a.targets ?? 'أقرب'} كرين. الطلب ينتهي بعد 15 دقيقة إذا ما انقبل.`}</Muted><ActivityIndicator color={C.accent} /></Card><Btn label="إلغاء الطلب" kind="danger" onPress={() => setAskCancel(true)} />{sheet}<Btn label="إخفاء (الطلب يبقى شغال)" kind="secondary" onPress={() => router.back()} /></>);
   if (r.status === 'accepted') {
     const me = { latitude: r.lat, longitude: r.lng };
     const has = trk && trk.lat != null && trk.lng != null;

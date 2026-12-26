@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type PlusFilter = 'all' | 'driver' | 'car';
 
@@ -169,6 +170,7 @@ export function SanadPlusScreen({
   onPressProduct,
   onPressPartnerPerk,
 }: SanadPlusScreenProps) {
+  const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<PlusFilter>('all');
 
   const bg = dark ? '#14171A' : '#F6F7F9';
@@ -189,7 +191,7 @@ export function SanadPlusScreen({
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: bg }}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: Math.max(insets.top, 12) + 8 }]}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
@@ -199,7 +201,7 @@ export function SanadPlusScreen({
             سند <Text style={{ color: GOLD }}>بلس</Text>
           </Text>
           <Text style={[styles.headerSub, { color: textMuted }]}>
-            متجر غراض السيارات ومزايا المشتركين
+            متجر مستلزمات السيارات ومزايا المشتركين
           </Text>
         </View>
         <View style={[styles.pointsPill, { backgroundColor: cardBg }]}>
@@ -223,7 +225,7 @@ export function SanadPlusScreen({
         <View style={styles.perksWrap}>
           <Text style={styles.perkLine}>✓ تطلع أول سائق بالخريطة وقائمة العروض</Text>
           <Text style={styles.perkLine}>✓ شارة «مميز» ذهبية ترفع ثقة الزبائن</Text>
-          <Text style={styles.perkLine}>✓ خصم 15% على كل الغراض والورش المتعاقدة</Text>
+          <Text style={styles.perkLine}>✓ خصم 15% على كل المستلزمات والورش المتعاقدة</Text>
         </View>
         <TouchableOpacity
           activeOpacity={0.85}
@@ -377,6 +379,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontFamily: 'Cairo_700Bold',
     lineHeight: 30,
+    marginBottom: 6,
   },
   headerSub: {
     fontSize: 11.5,

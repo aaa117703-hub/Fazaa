@@ -13,6 +13,8 @@ interface HomeHeaderProps {
   isDriver: boolean;
   /** للزبون: عدد الكرينات المتاحة حوله */
   nearbyCranesCount?: number | null;
+  /** للزبون: عدد الكرينات المشغولة القريبة (تظهر إذا ما في متاح) */
+  nearbyBusyCount?: number | null;
   /** للزبون: اسم المحافظة احتياطاً إذا ماكو عدد */
   cityName?: string | null;
   onPressCustomerChip?: () => void;
@@ -26,6 +28,7 @@ export function HomeHeader({
   isDark,
   isDriver,
   nearbyCranesCount,
+  nearbyBusyCount,
   cityName,
   onPressCustomerChip,
   driverAvailable = true,
@@ -35,10 +38,10 @@ export function HomeHeader({
   const pulseScale = useRef(new Animated.Value(1)).current;
   const pulseOpacity = useRef(new Animated.Value(0.75)).current;
 
-  const showCranesChip =
-    !isDriver &&
-    typeof nearbyCranesCount === 'number' &&
-    nearbyCranesCount > 0;
+  const availN = typeof nearbyCranesCount === 'number' ? nearbyCranesCount : 0;
+  const busyN = typeof nearbyBusyCount === 'number' ? nearbyBusyCount : 0;
+  const hasAvail = availN > 0;
+  const showCranesChip = !isDriver && (hasAvail || busyN > 0);
 
   useEffect(() => {
     if (!showCranesChip) return;
@@ -69,6 +72,7 @@ export function HomeHeader({
         chipBg: '#22272F',
         chipText: '#F8FAFC',
         greenText: '#34D399',
+        amberText: '#FBBF24',
         redText: '#F87171',
         pinColor: '#FFC93C',
       }
@@ -80,18 +84,23 @@ export function HomeHeader({
         chipBg: '#EEF1F5',
         chipText: '#111827',
         greenText: '#059669',
+        amberText: '#B45309',
         redText: '#DC2626',
         pinColor: '#D99B00',
       };
 
-  const craneLabel =
-    nearbyCranesCount === 1
-      ? 'كرين واحد قريب'
-      : nearbyCranesCount === 2
-      ? 'كرينين قريبين'
-      : nearbyCranesCount && nearbyCranesCount <= 10
-      ? `${nearbyCranesCount} كرينات قريبة`
-      : `${nearbyCranesCount} كرين قريب`;
+  // المتاحة فقط تنحسب باللون الأخضر؛ إذا كلهم مشغولين نعرض عدد المشغولين بلون برتقالي
+  const craneLabel = hasAvail
+    ? availN === 1
+      ? 'كرين واحد متاح قريب'
+      : availN === 2
+      ? 'كرينين متاحين قريبين'
+      : availN <= 10
+      ? `${availN} كرينات متاحة قريبة`
+      : `${availN} كرين متاح قريب`
+    : busyN === 1
+    ? '1 مشغول قريب · لا يوجد متاح'
+    : `${busyN} مشغولين قريب · لا يوجد متاح`;
 
   return (
     <View
@@ -156,7 +165,7 @@ export function HomeHeader({
             />
             <View style={styles.pulseCore} />
           </View>
-          <Text style={[styles.chipText, { color: colors.greenText }]}>
+          <Text style={[styles.chipText, { color: hasAvail ? colors.greenText : colors.amberText }]}>
             {craneLabel}
           </Text>
         </Pressable>

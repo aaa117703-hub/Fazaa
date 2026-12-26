@@ -170,7 +170,7 @@ export function OrderChat({ requestId, role }: { requestId: string; role: 'custo
           textAlignVertical="center"
           placeholder={left > 0 ? 'اكتب رسالة قصيرة (40 حرف)' : 'انتهى الرصيد'}
           placeholderTextColor={C.muted}
-          style={{ flex: 1, minWidth: 0, backgroundColor: C.surface2, color: C.text, borderRadius: 8, height: 42, paddingHorizontal: 12, borderWidth: 1, borderColor: C.line, fontSize: 15, lineHeight: 22, textAlign: 'right', writingDirection: 'rtl', opacity: left > 0 ? 1 : 0.5 }}
+          style={{ flex: 1, minWidth: 0, backgroundColor: C.surface2, color: C.text, borderRadius: 8, height: 46, paddingHorizontal: 12, borderWidth: 1, borderColor: C.line, fontSize: 15, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl', opacity: left > 0 ? 1 : 0.5 }}
         />
         <Btn small label="إرسال" onPress={sendText} disabled={!text.trim() || left <= 0 || busy} />
       </View>
