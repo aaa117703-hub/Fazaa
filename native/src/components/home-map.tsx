@@ -139,7 +139,7 @@ export function HomeMap({ pos, src, cranes, height = 260, onRecenter }: { pos: P
       </>
 
       {/* إسناد الخريطة: بالحافة السفلية، صغير وشفاف */}
-      <Text pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 2, textAlign: 'center', fontSize: 8, opacity: 0.5, color: mapDark ? '#AEBBCA' : '#3C4753' }}>{CREDIT}</Text>
+      <Text pointerEvents="none" style={{ position: 'absolute', right: 8, bottom: 5, maxWidth: '60%', textAlign: 'right', fontSize: 7, opacity: 0.5, color: dark ? '#AEBBCA' : '#3C4753' }}>{CREDIT}</Text>
     </View>
   );
 }
