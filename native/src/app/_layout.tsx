@@ -3,7 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { wasAsked } from '@/lib/permissions';
 import React, { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold, useFonts } from '@expo-google-fonts/cairo';
+import { Tajawal_400Regular, Tajawal_500Medium, Tajawal_700Bold, Tajawal_800ExtraBold, useFonts } from '@expo-google-fonts/tajawal';
 import { Animated, Appearance, Easing, I18nManager, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -32,7 +32,7 @@ installDebug();
 
 function Shell() {
   const { ready } = useAuth();
-  const [fonts, fontErr] = useFonts({ Cairo_400Regular, Cairo_500Medium, Cairo_600SemiBold, Cairo_700Bold });
+  const [fonts, fontErr] = useFonts({ Tajawal_400Regular, Tajawal_500Medium, Tajawal_700Bold, Tajawal_800ExtraBold });
   const [splash, setSplash] = useState(true);
   const path = usePathname();
   const prefs = usePrefs();
@@ -65,6 +65,8 @@ function Shell() {
       }}>
       <StatusBar style={resolvedTheme === 'light' ? 'dark' : 'light'} />
       <Animated.View style={{ flex: 1, opacity: reveal, transform: [{ scale: reveal.interpolate({ inputRange: [0, 1], outputRange: [0.98, 1] }) }] }}>
+      {/* ما تنعرض أي شاشة قبل ما تنحمّل الخطوط (fontsLoaded) */}
+      {!fonts && !fontErr ? <View style={{ flex: 1, backgroundColor: C.bg }} /> : (
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="login" options={{ presentation: 'modal' }} />
@@ -88,6 +90,7 @@ function Shell() {
         <Stack.Screen name="settings-general" />
         <Stack.Screen name="settings-about" />
       </Stack>
+      )}
       </Animated.View>
       <UpdateGate />
       <VersionGate />

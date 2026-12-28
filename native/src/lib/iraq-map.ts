@@ -1,8 +1,8 @@
 // خرائط «سند جايك»: حدود العراق، الملاحة بـ Google Maps، واتساب، الطقس، وحد السرعة التقديري.
-import { useEffect, useState, type ComponentProps } from 'react';
-import type { Map as MapLibreMap } from '@maplibre/maplibre-react-native';
 import { Linking, Platform } from 'react-native';
 import { GOVS, distKm } from '@/lib/data';
+import { usePrefs } from '@/lib/prefs';
+import { resolveMapStyleUrl } from '@/config/mapStyles';
 
 export const IRAQ_BOUNDS = {
   southWest: { latitude: 29.06, longitude: 38.79 },
@@ -78,123 +78,18 @@ export async function fetchRouteWeatherAlert(lat: number, lng: number): Promise<
 
 // ===== MapLibre (OpenFreeMap) =====
 // الستايلات مفتوحة بدون مفاتيح. الإسناد يظهر تلقائياً (attribution مفعّل).
+// مرجع قديم (غير مستخدم): الستايلات الفعلية في src/config/mapStyles.ts
 export const IRAQ_MAP_STYLES = {
   light: 'https://tiles.openfreemap.org/styles/liberty',
   minimal: 'https://tiles.openfreemap.org/styles/positron',
   dark: 'https://tiles.openfreemap.org/styles/dark',
 } as const;
 
-// ===== هوية الخريطة: نعدّل ستايل OpenFreeMap وقت التشغيل (بدون سيرفر) =====
-// نجيب JSON الستايل الأصلي ونغيّر ألوان الطرق وتسميات الشوارع. إذا فشل التحميل نرجع للرابط الأصلي.
-// ملاحظة: أسماء الطبقات حسب مخطط OpenMapTiles (highway_* / road_*)، والتحقق النهائي على الجهاز.
-type MapStyleJson = { layers: Record<string, unknown>[]; [k: string]: unknown };
-// نفس نوع prop mapStyle في MapLibre (بدون ما نستورد اسم نوع غير مؤكد)
-type MapStyleProp = NonNullable<ComponentProps<typeof MapLibreMap>['mapStyle']>;
-
-function patchStyle(json: MapStyleJson, dark: boolean): MapStyleJson {
-  const C_MAJOR = dark ? '#262B33' : '#3F4752';
-  const C_MAJOR_CASING = dark ? '#1A1E24' : '#2A3038';
-  const C_MINOR = dark ? '#4B5563' : '#B6BFC9';
-  const C_BG = '#14181E';
-  const C_HALO = dark ? '#0F1216' : '#FFFFFF';
-  const out: Record<string, unknown>[] = [];
-  for (const layer of json.layers) {
-    const id = String(layer.id ?? '');
-    const type = layer.type;
-    const srcLayer = layer['source-layer'];
-    const paint = { ...((layer.paint as Record<string, unknown>) ?? {}) };
-    const layout = (layer.layout as Record<string, unknown>) ?? {};
-
-    // المياه والأنهار بالأزرق الواضح (وأسماؤها سماوي فاتح بالداكن)
-    if (srcLayer === 'water' && type === 'fill') {
-      out.push({ ...layer, paint: { ...paint, 'fill-color': dark ? '#1D72C8' : '#60A5FA' } });
-      continue;
-    }
-    if (srcLayer === 'waterway' && type === 'line') {
-      out.push({ ...layer, paint: { ...paint, 'line-color': dark ? '#1D72C8' : '#60A5FA' } });
-      continue;
-    }
-    if (srcLayer === 'water_name' && type === 'symbol' && dark) {
-      out.push({ ...layer, paint: { ...paint, 'text-color': '#93C5FD' } });
-      continue;
-    }
-
-    // خلفية الأرض الداكنة
-    if (type === 'background' && dark) {
-      out.push({ ...layer, paint: { ...paint, 'background-color': C_BG } });
-      continue;
-    }
-
-    // تصنيف الطريق من اسم الطبقة والفلتر معاً (أسماء الطبقات ما نقدر نتحقق منها هنا)
-    const text = `${id} ${JSON.stringify(layer.filter ?? '')}`;
-    const isRoad = type === 'line' && (srcLayer === 'transportation' || /highway|road|street|tunnel|bridge/.test(id));
-    if (isRoad && !/rail|ferry|aerialway|bridleway|pipeline/.test(text)) {
-      const major = /motorway|trunk|primary|secondary/.test(text);
-      // كل الشوارع أسفلتية: الرئيسية داكنة، والباقي رصاصي متصل (بدون ترابي)
-      const casing = id.includes('casing');
-      paint['line-color'] = major ? (casing ? C_MAJOR_CASING : C_MAJOR) : C_MINOR;
-      out.push({ ...layer, paint });
-      // خط متقطع ذهبي بالمنتصف للطرق الرئيسية (الطبقة الأصلية بدون casing)
-      if (major && !casing) {
-        out.push({
-          id: `${id}-dash`,
-          type: 'line',
-          source: layer.source,
-          'source-layer': srcLayer,
-          filter: layer.filter,
-          minzoom: 11,
-          layout: { 'line-cap': 'butt', 'line-join': 'round' },
-          paint: { 'line-color': '#FFC93C', 'line-width': 1.3, 'line-dasharray': [4, 4] },
-        });
-      }
-      continue;
-    }
-
-    if (type === 'symbol' && layout['text-field'] !== undefined) {
-      // العربية أولاً ثم الاسم العام، بدون تكرار الإنكليزي
-      const newLayout = { ...layout, 'text-field': ['coalesce', ['get', 'name:ar'], ['get', 'name']] };
-      paint['text-halo-color'] = C_HALO;
-      paint['text-halo-width'] = 1.5;
-      // الوضع الداكن: المدن ذهبية فاتحة، وأسماء الشوارع بيضاء ناعمة
-      if (dark && srcLayer === 'place') paint['text-color'] = '#FFE082';
-      if (dark && srcLayer === 'transportation_name') { paint['text-color'] = '#E2E8F0'; paint['text-halo-width'] = 1.2; }
-      out.push({ ...layer, layout: newLayout, paint });
-      continue;
-    }
-
-    out.push({ ...layer, paint });
-  }
-  return { ...json, layers: out };
-}
-
-const styleCache = new Map<string, Promise<MapStyleProp>>();
-
-/** يرجّع ستايل الخريطة المعدّل (أو الرابط الأصلي عند الفشل) */
-export function loadMapStyle(dark: boolean): Promise<MapStyleProp> {
-  const url = dark ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light;
-  const key = dark ? 'dark' : 'light';
-  let p = styleCache.get(key);
-  if (!p) {
-    p = fetch(url)
-      .then((r) => (r.ok ? (r.json() as Promise<MapStyleJson>) : Promise.reject(new Error('style'))))
-      .then((json) => patchStyle(json, dark) as unknown as MapStyleProp)
-      .catch(() => url as MapStyleProp);
-    styleCache.set(key, p);
-  }
-  return p;
-}
-
-/** Hook: يبدأ بالرابط الأصلي ويتبدّل للستايل المعدّل لما يجهز */
-export function useMapStyle(dark: boolean): MapStyleProp {
-  const url = dark ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light;
-  const [style, setStyle] = useState<MapStyleProp>(url);
-  useEffect(() => {
-    let off = false;
-    setStyle(url);
-    loadMapStyle(dark).then((s) => { if (!off) setStyle(s); });
-    return () => { off = true; };
-  }, [dark, url]);
-  return style;
+// الستايل: ألوان OpenFreeMap الأصلية بدون أي تعديل على الطرق (لا خطوط صفراء ولا خلفية سوداء).
+// الفاتح والداكن والتلقائي (يتبع التطبيق) في src/config/mapStyles.ts
+export function useMapStyle(appIsDark: boolean): string {
+  const mode = usePrefs().mapStyle;
+  return resolveMapStyleUrl(appIsDark, mode);
 }
 
 // حدود العراق بصيغة MapLibre: [lng, lat] للزاوية الجنوبية الغربية والشمالية الشرقية

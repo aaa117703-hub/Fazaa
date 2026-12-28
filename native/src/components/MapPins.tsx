@@ -13,7 +13,7 @@ export const PIN_COLORS: Record<
   crane: { bg: '#10B981', icon: '#FFFFFF' },
   broken: { bg: '#EF4444', icon: '#FFFFFF' },
   fuel: { bg: '#0EA5E9', icon: '#FFFFFF' },
-  repair: { bg: '#FFC93C', icon: '#14171A' },
+  repair: { bg: '#8B5CF6', icon: '#FFFFFF' },
   oil: { bg: '#F97316', icon: '#FFFFFF' },
 };
 
@@ -250,12 +250,11 @@ export function MapCredit() {
       pointerEvents="none"
       style={{
         position: 'absolute',
-        alignSelf: 'center',
-        bottom: 4,
-        left: 0,
-        right: 0,
-        textAlign: 'center',
-        fontSize: 8,
+        bottom: 5,
+        right: 8,
+        maxWidth: '60%',
+        textAlign: 'right',
+        fontSize: 7,
         opacity: 0.5,
         color: dark ? '#AEBBCA' : '#3C4753',
       }}>

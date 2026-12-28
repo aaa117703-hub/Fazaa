@@ -377,13 +377,13 @@ const styles = StyleSheet.create({
   },
   brand: {
     fontSize: 22,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 30,
     marginBottom: 6,
   },
   headerSub: {
     fontSize: 11.5,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 17,
   },
   pointsPill: {
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   },
   pointsText: {
     fontSize: 11.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 17,
   },
   proCard: {
@@ -414,13 +414,13 @@ const styles = StyleSheet.create({
   proTagText: {
     color: GOLD,
     fontSize: 10.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 16,
   },
   proTitle: {
     color: INK,
     fontSize: 16.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 24,
   },
   perksWrap: {
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
   perkLine: {
     color: 'rgba(20,23,26,0.88)',
     fontSize: 11.5,
-    fontFamily: 'Cairo_600SemiBold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 18,
   },
   proBtn: {
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   proBtnText: {
     color: GOLD,
     fontSize: 12.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 19,
   },
   bundleCard: {
@@ -468,12 +468,12 @@ const styles = StyleSheet.create({
   },
   bundleTitle: {
     fontSize: 13.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 20,
   },
   bundleSub: {
     fontSize: 11,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 16,
   },
   bundlePriceRow: {
@@ -484,12 +484,12 @@ const styles = StyleSheet.create({
   },
   newPrice: {
     fontSize: 13,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 19,
   },
   oldPrice: {
     fontSize: 11,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 16,
     textDecorationLine: 'line-through',
   },
@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
   },
   filterText: {
     fontSize: 12,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 18,
   },
   grid: {
@@ -539,17 +539,17 @@ const styles = StyleSheet.create({
   },
   discText: {
     fontSize: 9.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 14,
   },
   productTitle: {
     fontSize: 12.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 18,
   },
   productSub: {
     fontSize: 10.5,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 15,
   },
   productBot: {
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
   },
   productPrice: {
     fontSize: 12.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 18,
   },
   addBtn: {
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
   addBtnText: {
     color: INK,
     fontSize: 16,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 20,
   },
   partnerCard: {
@@ -595,12 +595,12 @@ const styles = StyleSheet.create({
   },
   partnerTitle: {
     fontSize: 12.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 18,
   },
   partnerSub: {
     fontSize: 11,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 16,
   },
   partnerTag: {
@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
   },
   partnerTagText: {
     fontSize: 11,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 16,
   },
 });

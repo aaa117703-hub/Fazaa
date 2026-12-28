@@ -92,15 +92,15 @@ export function HomeHeader({
   // المتاحة فقط تنحسب باللون الأخضر؛ إذا كلهم مشغولين نعرض عدد المشغولين بلون برتقالي
   const craneLabel = hasAvail
     ? availN === 1
-      ? 'كرين واحد متاح قريب'
+      ? 'كرين متاح الآن'
       : availN === 2
       ? 'كرينين متاحين قريبين'
       : availN <= 10
       ? `${availN} كرينات متاحة قريبة`
       : `${availN} كرين متاح قريب`
     : busyN === 1
-    ? '1 مشغول قريب · لا يوجد متاح'
-    : `${busyN} مشغولين قريب · لا يوجد متاح`;
+    ? '1 مشغول · لا متاح'
+    : `${busyN} مشغولين · لا متاح`;
 
   return (
     <View
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   wordmarkText: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 22,
     lineHeight: 34,
     flexShrink: 0,
@@ -241,10 +241,15 @@ const styles = StyleSheet.create({
   cranesChip: {
     backgroundColor: 'rgba(16,185,129,0.13)',
     borderColor: 'rgba(16,185,129,0.36)',
+    maxWidth: '56%',
+    flexShrink: 1,
   },
   chipText: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 12,
+    lineHeight: 18,
+    paddingHorizontal: 4,
+    flexShrink: 1,
   },
   pulseWrap: {
     width: 10,
@@ -289,7 +294,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   statusText: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 12.5,
   },
 });

@@ -14,7 +14,7 @@ import { getFix } from '@/lib/geo';
 import { useLive } from '@/lib/live';
 import { supabase } from '@/lib/supabase';
 import { C, isDarkTheme, R } from '@/lib/theme';
-import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, lngLat, pointsGeo } from '@/lib/iraq-map';
+import { IRAQ_MAX_BOUNDS, lngLat, pointsGeo, useMapStyle } from '@/lib/iraq-map';
 import { MapCredit } from '@/components/MapPins';
 
 type LL = { latitude: number; longitude: number };
@@ -30,6 +30,7 @@ function km(a: LL, b: LL) {
 
 /** وضع التوجيه للسائق: خريطة للزبون، «وصلت»، «تم الإنجاز»، وبعدها ملخص يومك. */
 export default function Job() {
+  const mapStyleUrl = useMapStyle(isDarkTheme());
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const [r, setR] = useState<Req | null>(null);
@@ -144,7 +145,7 @@ export default function Job() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <MapLibre
         style={{ flex: 1 }}
-        mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
+        mapStyle={mapStyleUrl}
         attribution={false}
         logo={false}
         compass={false}>

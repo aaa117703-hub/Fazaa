@@ -115,7 +115,7 @@ export function Splash({ onDone, ready, fontsReady = true }: { onDone: () => voi
     return () => anim.stop();
   }, [roadOffset, dashOpacity, goldOffset, dotScale, dotOpacity, logoBreath, pulse1Scale, pulse1Opacity, pulse2Scale, pulse2Opacity, splashOpacity, splashScale]);
 
-  // الجملة تبدأ بعد ما يجهز الخط، فما تنقفز من خط مؤقت لخط Cairo
+  // الجملة تبدأ بعد ما يجهز الخط، فما تنقفز من خط مؤقت لخط Tajawal
   useEffect(() => {
     if (!fontsReady) return;
     const easeOutCubic = Easing.bezier(0.22, 1, 0.36, 1);
@@ -152,8 +152,22 @@ export function Splash({ onDone, ready, fontsReady = true }: { onDone: () => voi
       </Animated.View>
 
       <Animated.View style={[styles.titleWrap, { opacity: sanOpacity, transform: [{ translateY: sanX }] }]}>
-        <Text style={[styles.title, { color: textColor }]}>
-          سيارتك تعطلت؟ <Text style={{ color: GOLD }}>سند</Text> بصفّك <Text style={{ color: GOLD }}>بثواني.</Text>
+        <Text
+          textBreakStrategy="simple"
+          style={{
+            fontFamily: 'Tajawal_800ExtraBold',
+            fontSize: 22,
+            lineHeight: 36,
+            textAlign: 'center',
+            color: isDark ? '#F8FAFC' : '#14171A',
+            paddingHorizontal: 8,
+            width: '100%',
+          }}
+        >
+          {'سيارتك تعطلت؟ '}
+          <Text style={{ color: GOLD, fontFamily: 'Tajawal_800ExtraBold' }}>سند</Text>
+          {' بصفّك '}
+          <Text style={{ color: GOLD, fontFamily: 'Tajawal_800ExtraBold' }}>بثواني.</Text>
         </Text>
       </Animated.View>
     </Animated.View>
@@ -164,7 +178,7 @@ const styles = StyleSheet.create({
   container: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', zIndex: 999 },
   logoStage: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
   // مساحة جانبية كافية حتى الجملة ما تنقص من الأطراف، وبدون numberOfLines
-  titleWrap: { marginTop: 14, paddingHorizontal: 28, alignItems: 'center', alignSelf: 'stretch' },
+  titleWrap: { marginTop: 14, paddingHorizontal: 24, alignItems: 'center', alignSelf: 'stretch', flexWrap: 'wrap' },
   // lineHeight أكبر من حجم الخط حتى ما تنقص نقاط الحروف
-  title: { fontFamily: 'Cairo_700Bold', fontSize: 18, lineHeight: 30, paddingVertical: 4, letterSpacing: 0, textAlign: 'center', writingDirection: 'rtl' },
+  title: { fontFamily: 'Tajawal_700Bold', fontSize: 18, lineHeight: 30, paddingVertical: 4, letterSpacing: 0, textAlign: 'center', writingDirection: 'rtl' },
 });

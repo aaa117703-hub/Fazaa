@@ -71,9 +71,10 @@ export function CraneCard({ c, d, onCall, onWa, onRoute, onOpen, onRequest }: { 
       </View>
       {!!onRequest && !c.is_demo && <Btn label="اطلب هذا الكرين" onPress={onRequest} small />}
       <View style={[rtl.row, { gap: 8 }]}>
-        <Btn label="اتصال" onPress={onCall} style={{ flex: 2, backgroundColor: C.ok }} small />
-        {!c.is_demo && <Btn label="واتساب" kind="secondary" onPress={onWa} style={{ flex: 1.4 }} small />}
-        <Btn label="طريق" kind="secondary" onPress={onRoute} style={{ flex: 1.2 }} small />
+        {/* أزرار بارتفاع واحد ومتساوٍ (flex: 1) */}
+        <Btn label="اتصال" onPress={onCall} style={{ flex: 1, minHeight: 42, paddingHorizontal: 6, backgroundColor: C.ok }} small />
+        {!c.is_demo && <Btn label="واتساب" kind="secondary" onPress={onWa} style={{ flex: 1, minHeight: 42, paddingHorizontal: 6 }} small />}
+        <Btn label="طريق" kind="secondary" onPress={onRoute} style={{ flex: 1, minHeight: 42, paddingHorizontal: 6 }} small />
       </View>
     </Pressable>
   );

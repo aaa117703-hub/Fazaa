@@ -287,12 +287,12 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   tagText: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 9.5,
     color: GOLD,
   },
   title: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 15,
     lineHeight: 21,
     color: '#FFFFFF',
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   subtitle: {
-    fontFamily: 'Cairo_400Regular',
+    fontFamily: 'Tajawal_400Regular',
     fontSize: 10.5,
     lineHeight: 15.5,
     color: '#CBD5E1',
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   ctaText: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 11.5,
     lineHeight: 16,
     color: INK_ON_GOLD,

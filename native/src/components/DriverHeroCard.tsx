@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   avatarInitial: {
     color: '#FFC93C',
     fontSize: 28,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 38,
   },
   statusDot: {
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 19,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 28,
   },
   verifiedBadge: {
@@ -190,12 +190,12 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 11,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 16,
   },
   submeta: {
     fontSize: 12,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 18,
     marginTop: 2,
   },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   statusTitle: {
     fontSize: 13.5,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 20,
     marginBottom: 8,
   },
@@ -225,12 +225,12 @@ const styles = StyleSheet.create({
   },
   toggleText: {
     fontSize: 14,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 22,
   },
   updatedText: {
     fontSize: 11,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 16,
     marginTop: 8,
   },

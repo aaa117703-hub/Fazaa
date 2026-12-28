@@ -440,12 +440,12 @@ export function SanadPlusPlansModal({
                 {priceLabel}
               </Text>
               {billing === 'monthly' && plan.monthlyRegularPriceIQD ? (
-                <Text style={{ fontFamily: 'Cairo_500Medium', fontSize: 11, color: colors.muted, textAlign: 'right', textDecorationLine: 'line-through' }}>
+                <Text style={{ fontFamily: 'Tajawal_500Medium', fontSize: 11, color: colors.muted, textAlign: 'right', textDecorationLine: 'line-through' }}>
                   السعر الأساسي: {formatPlusPrice(plan.monthlyRegularPriceIQD, 'monthly')}
                 </Text>
               ) : null}
               {billing === 'monthly' && plan.launchNote ? (
-                <Text style={{ fontFamily: 'Cairo_700Bold', fontSize: 11, color: GREEN, textAlign: 'right' }}>{plan.launchNote}</Text>
+                <Text style={{ fontFamily: 'Tajawal_700Bold', fontSize: 11, color: GREEN, textAlign: 'right' }}>{plan.launchNote}</Text>
               ) : null}
               {plan.plusPerks.map((p, i) => (
                 <View key={i} style={styles.perkRow}>
@@ -485,14 +485,14 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   brandRow: { direction: 'ltr', flexDirection: 'row', alignItems: 'center' },
-  brandText: { fontFamily: 'Cairo_700Bold', fontSize: 21 },
+  brandText: { fontFamily: 'Tajawal_700Bold', fontSize: 21 },
   closeBtn: {
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 1,
   },
-  closeBtnText: { fontFamily: 'Cairo_600SemiBold', fontSize: 13 },
+  closeBtnText: { fontFamily: 'Tajawal_700Bold', fontSize: 13 },
   scrollContent: { paddingHorizontal: 14, paddingBottom: 34, gap: 13 },
 
   heroBanner: {
@@ -514,16 +514,16 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     marginBottom: 7,
   },
-  eyebrowText: { fontFamily: 'Cairo_700Bold', fontSize: 11, color: GOLD },
+  eyebrowText: { fontFamily: 'Tajawal_700Bold', fontSize: 11, color: GOLD },
   heroTitle: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 18,
     lineHeight: 26,
     color: '#F8FAFC',
     textAlign: 'right',
   },
   heroSub: {
-    fontFamily: 'Cairo_400Regular',
+    fontFamily: 'Tajawal_400Regular',
     fontSize: 12.5,
     lineHeight: 20,
     color: '#CBD5E1',
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,201,60,0.22)',
   },
-  heroProofText: { fontFamily: 'Cairo_700Bold', fontSize: 12, color: '#FFE494' },
+  heroProofText: { fontFamily: 'Tajawal_700Bold', fontSize: 12, color: '#FFE494' },
 
   segment: {
     flexDirection: 'row-reverse',
@@ -558,10 +558,10 @@ const styles = StyleSheet.create({
   },
   segmentBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center' },
   segmentBtnActive: { backgroundColor: GOLD },
-  segmentText: { fontFamily: 'Cairo_700Bold', fontSize: 13 },
+  segmentText: { fontFamily: 'Tajawal_700Bold', fontSize: 13 },
 
   sectionLabel: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 12.5,
     textAlign: 'right',
     marginBottom: -5,
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mcAvatarText: { fontFamily: 'Cairo_700Bold', fontSize: 18, color: GOLD },
+  mcAvatarText: { fontFamily: 'Tajawal_700Bold', fontSize: 18, color: GOLD },
   mcOnlineDot: {
     position: 'absolute',
     bottom: -1,
@@ -608,7 +608,7 @@ const styles = StyleSheet.create({
   },
   mcNameBlock: { flex: 1, alignItems: 'flex-end' },
   mcBadgesRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
-  mcName: { fontFamily: 'Cairo_700Bold', fontSize: 15.5, color: '#FFFFFF' },
+  mcName: { fontFamily: 'Tajawal_700Bold', fontSize: 15.5, color: '#FFFFFF' },
   verifiedBadge: {
     backgroundColor: 'rgba(16,185,129,0.18)',
     borderColor: 'rgba(16,185,129,0.45)',
@@ -617,15 +617,15 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
     borderRadius: 999,
   },
-  verifiedText: { fontFamily: 'Cairo_700Bold', fontSize: 10, color: '#34D399' },
+  verifiedText: { fontFamily: 'Tajawal_700Bold', fontSize: 10, color: '#34D399' },
   plusBadge: {
     backgroundColor: GOLD,
     paddingHorizontal: 8,
     paddingVertical: 1,
     borderRadius: 999,
   },
-  plusBadgeText: { fontFamily: 'Cairo_700Bold', fontSize: 10, color: INK_ON_GOLD },
-  mcMeta: { fontFamily: 'Cairo_400Regular', fontSize: 11, color: '#CBD5E1', marginTop: 2 },
+  plusBadgeText: { fontFamily: 'Tajawal_700Bold', fontSize: 10, color: INK_ON_GOLD },
+  mcMeta: { fontFamily: 'Tajawal_400Regular', fontSize: 11, color: '#CBD5E1', marginTop: 2 },
   discountBox: {
     backgroundColor: 'rgba(255,201,60,0.14)',
     borderColor: 'rgba(255,201,60,0.45)',
@@ -635,8 +635,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     alignItems: 'center',
   },
-  discountBig: { fontFamily: 'Cairo_700Bold', fontSize: 16, color: GOLD },
-  discountSmall: { fontFamily: 'Cairo_600SemiBold', fontSize: 10, color: '#FFE494' },
+  discountBig: { fontFamily: 'Tajawal_700Bold', fontSize: 16, color: GOLD },
+  discountSmall: { fontFamily: 'Tajawal_700Bold', fontSize: 10, color: '#FFE494' },
   mcFooter: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
@@ -645,8 +645,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.09)',
   },
-  mcValidity: { fontFamily: 'Cairo_400Regular', fontSize: 11, color: '#CBD5E1' },
-  mcId: { fontFamily: 'Cairo_700Bold', fontSize: 11, color: GOLD },
+  mcValidity: { fontFamily: 'Tajawal_400Regular', fontSize: 11, color: '#CBD5E1' },
+  mcId: { fontFamily: 'Tajawal_700Bold', fontSize: 11, color: GOLD },
 
   priorityBox: { borderRadius: 16, borderWidth: 1, padding: 13 },
   priorityTop: {
@@ -655,16 +655,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  priorityTitle: { fontFamily: 'Cairo_700Bold', fontSize: 13.5 },
+  priorityTitle: { fontFamily: 'Tajawal_700Bold', fontSize: 13.5 },
   simBtn: {
     borderRadius: 10,
     borderWidth: 1,
     paddingHorizontal: 11,
     paddingVertical: 5,
   },
-  simBtnText: { fontFamily: 'Cairo_700Bold', fontSize: 11.5 },
+  simBtnText: { fontFamily: 'Tajawal_700Bold', fontSize: 11.5 },
   priorityDesc: {
-    fontFamily: 'Cairo_400Regular',
+    fontFamily: 'Tajawal_400Regular',
     fontSize: 11.5,
     lineHeight: 18,
     textAlign: 'right',
@@ -678,8 +678,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 7,
   },
-  priorityStatus: { fontFamily: 'Cairo_700Bold', fontSize: 11 },
-  priorityTimer: { fontFamily: 'Cairo_700Bold', fontSize: 11.5, color: GOLD },
+  priorityStatus: { fontFamily: 'Tajawal_700Bold', fontSize: 11 },
+  priorityTimer: { fontFamily: 'Tajawal_700Bold', fontSize: 11.5, color: GOLD },
 
   billingRow: {
     flexDirection: 'row-reverse',
@@ -696,14 +696,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,201,60,0.45)',
   },
-  billBtnText: { fontFamily: 'Cairo_700Bold', fontSize: 12.5 },
+  billBtnText: { fontFamily: 'Tajawal_700Bold', fontSize: 12.5 },
   saveBadge: {
     backgroundColor: 'rgba(16,185,129,0.14)',
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  saveBadgeText: { fontFamily: 'Cairo_700Bold', fontSize: 10.5, color: GREEN },
+  saveBadgeText: { fontFamily: 'Tajawal_700Bold', fontSize: 10.5, color: GREEN },
 
   planGrid: { flexDirection: 'row-reverse', gap: 9 },
   planCard: {
@@ -727,14 +727,14 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 999,
   },
-  bestTagText: { fontFamily: 'Cairo_700Bold', fontSize: 10, color: INK_ON_GOLD },
-  planName: { fontFamily: 'Cairo_700Bold', fontSize: 14, textAlign: 'right' },
-  planPrice: { fontFamily: 'Cairo_700Bold', fontSize: 16, textAlign: 'right' },
-  planPriceSmall: { fontFamily: 'Cairo_700Bold', fontSize: 12.5, textAlign: 'right' },
+  bestTagText: { fontFamily: 'Tajawal_700Bold', fontSize: 10, color: INK_ON_GOLD },
+  planName: { fontFamily: 'Tajawal_700Bold', fontSize: 14, textAlign: 'right' },
+  planPrice: { fontFamily: 'Tajawal_700Bold', fontSize: 16, textAlign: 'right' },
+  planPriceSmall: { fontFamily: 'Tajawal_700Bold', fontSize: 12.5, textAlign: 'right' },
   perkRow: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: 5 },
   perkText: {
     flex: 1,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     fontSize: 11.2,
     lineHeight: 16,
     textAlign: 'right',
@@ -748,5 +748,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 2,
   },
-  ctaText: { fontFamily: 'Cairo_700Bold', fontSize: 15, color: INK_ON_GOLD },
+  ctaText: { fontFamily: 'Tajawal_700Bold', fontSize: 15, color: INK_ON_GOLD },
 });

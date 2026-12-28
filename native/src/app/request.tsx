@@ -10,8 +10,9 @@ import { dial } from '@/lib/contact';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Linking, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
 import { Camera, GeoJSONSource, Layer, Map as MapLibre } from '@maplibre/maplibre-react-native';
-import { IRAQ_MAP_STYLES, IRAQ_MAX_BOUNDS, lngLat, pointsGeo, toLatLng, zoomForSpan } from '@/lib/iraq-map';
+import { IRAQ_MAX_BOUNDS, lngLat, pointsGeo, toLatLng, useMapStyle, zoomForSpan } from '@/lib/iraq-map';
 import { MapCredit } from '@/components/MapPins';
+import { AutoLocationCard } from '@/components/AutoLocationCard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -56,6 +57,7 @@ export default function Request() {
 const newKey = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16); });
 
 function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: string; onSent: (a: { id: string; targets: number | null }) => void }) {
+  const mapStyleUrl = useMapStyle(isDarkTheme());
   const [photo, setPhoto] = useState<string | null>(null);
   const [issue, setIssue] = useState(ISSUES.some((i) => i[0] === issueParam) ? String(issueParam) : 'tow');
   const [dest, setDest] = useState('');
@@ -66,6 +68,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
   const [pin, setPin] = useState<{ latitude: number; longitude: number } | null>(null);
   const [pinOk, setPinOk] = useState(false);
   const [locNote, setLocNote] = useState('جاري تحديد موقعك…');
+  const [mapOpen, setMapOpen] = useState(false);
   // الخريطة: الكاميرا تتحرك بـ anchor (عند أول موقع/الاحتياطي)، والدبوس يتبع مركز الخريطة بعد كل تحريك
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const mapObj = useRef<any>(null);
@@ -78,7 +81,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
     // آخر إحداثيات وصلت من GPS (أو آخر موقع معروف)، حتى ما يرجع الاحتياطي ويكتب فوقها
     let chosen: { latitude: number; longitude: number } | null = null;
     const go = (c: { latitude: number; longitude: number }) => {
-      if (off) return; chosen = c; setPin(c); setLocNote('حرّك الخريطة وثبّت الدبوس على موقعك');
+      if (off) return; chosen = c; setPin(c); setPinOk(true); setLocNote('حرّك الخريطة وثبّت الدبوس على موقعك');
       setAnchor(c);
       setZoom(14);
     };
@@ -154,11 +157,14 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
         {!!est && <Card style={{ gap: 2 }}><T style={{ fontWeight: '800' }}>سعر تقديري: {est.min.toLocaleString('en-US')} – {est.max.toLocaleString('en-US')} د.ع</T><Muted style={{ fontSize: 12 }}>سعر تقديري، والسعر النهائي يتم الاتفاق عليه مع السائق.</Muted></Card>}</View>
       <View style={{ gap: 8 }}>
         <Muted>موقعك</Muted>
+        <AutoLocationCard isDark={isDarkTheme()} locationLabel={pinOk ? 'الدبوس على موقعك الحالي' : null} loading={!pin} onEditPress={() => setMapOpen((v) => !v)} />
+        {mapOpen && (
+          <View style={{ gap: 8 }}>
         <View style={{ height: 220, borderRadius: R.md, overflow: 'hidden', borderWidth: 1, borderColor: C.line }}>
           <MapLibre
             ref={mapObj}
             style={{ flex: 1 }}
-            mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
+            mapStyle={mapStyleUrl}
             attribution={false}
             logo={false}
             compass={false}
@@ -183,7 +189,9 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
             </Pressable>
           ))}
         </ScrollView>
-        <Btn label={pinOk ? 'تم تأكيد الموقع ✓' : 'تأكيد الموقع'} kind="secondary" onPress={() => setPinOk(true)} />
+            <Btn label={pinOk ? 'تم تأكيد الموقع ✓' : 'تأكيد الموقع'} kind="secondary" onPress={() => setPinOk(true)} />
+          </View>
+        )}
       </View>
       <View style={{ gap: 6 }}><Muted>وين تريد توصل؟ (اختياري)</Muted><TextInput value={dest} onChangeText={setDest} maxLength={80} placeholder="مثال: ورشة بالحي الصناعي" placeholderTextColor={C.muted} style={inp} /></View>
       <View style={{ gap: 6 }}><Muted>ملاحظة (اختياري)</Muted><TextInput value={note} onChangeText={setNote} maxLength={140} placeholder="مثال: السيارة على الطريق الدولي" placeholderTextColor={C.muted} style={inp} /></View>
@@ -195,6 +203,7 @@ function Form({ craneId, issueParam, onSent }: { craneId?: string; issueParam?: 
 }
 
 function Track({ a, onReset }: { a: { id: string; targets: number | null }; onReset: () => void }) {
+  const mapStyleUrl = useMapStyle(isDarkTheme());
   const [r, setR] = useState<Req | null>(null);
   const [crane, setCrane] = useState<Info | null>(null);
   const [trk, setTrk] = useState<Trk>(null);
@@ -250,7 +259,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
   const confirmDone = async (id: string, done: boolean) => { const { error } = await supabase.rpc('customer_confirm', { p_request_id: id, p_done: done }); if (error) Alert.alert('خطأ', 'تعذّر تأكيد الطلب.'); };
   const sheet = <CancelSheet visible={askCancel} title="ليش تلغي الطلب؟" reasons={CUSTOMER_REASONS} onClose={() => setAskCancel(false)} onConfirm={cancel} />;
 
-  if (r.status === 'open') return (<>{head}<CustomerOffers requestId={r.id} onAccepted={() => { poll().catch(() => {}); }} /><OrderChat requestId={r.id} role="customer" /><Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>نبحث لك عن كرين…</T><Muted>{a.targets === 0 ? 'ما لقينا كرين متاح حالياً قريب منك. جرّب بعد شوي أو غيّر موقعك من الخريطة.' : `أرسلنا طلبك إلى ${a.targets ?? 'أقرب'} كرين. الطلب ينتهي بعد 15 دقيقة إذا ما انقبل.`}</Muted><ActivityIndicator color={C.accent} /></Card><Btn label="إلغاء الطلب" kind="danger" onPress={() => setAskCancel(true)} />{sheet}<Btn label="إخفاء (الطلب يبقى شغال)" kind="secondary" onPress={() => router.back()} /></>);
+  if (r.status === 'open') return (<>{head}<CustomerOffers requestId={r.id} onAccepted={() => { poll().catch(() => {}); }} /><OrderChat requestId={r.id} role="customer" orderNumber={r.number ?? undefined} /><Card style={{ gap: 6 }}><T style={{ fontWeight: '800', fontSize: 17 }}>نبحث لك عن كرين…</T><Muted>{a.targets === 0 ? 'ما لقينا كرين متاح حالياً قريب منك. جرّب بعد شوي أو غيّر موقعك من الخريطة.' : `أرسلنا طلبك إلى ${a.targets ?? 'أقرب'} كرين. الطلب ينتهي بعد 15 دقيقة إذا ما انقبل.`}</Muted><ActivityIndicator color={C.accent} /></Card><Btn label="إلغاء الطلب" kind="danger" onPress={() => setAskCancel(true)} />{sheet}<Btn label="إخفاء (الطلب يبقى شغال)" kind="secondary" onPress={() => router.back()} /></>);
   if (r.status === 'accepted') {
     const me = { latitude: r.lat, longitude: r.lng };
     const has = trk && trk.lat != null && trk.lng != null;
@@ -269,7 +278,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
               <View style={{ height: 200, borderRadius: R.md, overflow: 'hidden' }}>
                 <MapLibre
                   style={{ flex: 1 }}
-                  mapStyle={isDarkTheme() ? IRAQ_MAP_STYLES.dark : IRAQ_MAP_STYLES.light}
+                  mapStyle={mapStyleUrl}
                   attribution={false}
                   logo={false}
                   compass={false}>
@@ -303,7 +312,7 @@ function Track({ a, onReset }: { a: { id: string; targets: number | null }; onRe
             </>
           )}
         </Card>
-        <OrderChat requestId={r.id} role="customer" />
+        <OrderChat requestId={r.id} role="customer" orderNumber={r.number ?? undefined} />
         <Btn label="شارك تفاصيل الكرين" kind="secondary" onPress={() => shareCrane(r, crane, trk)} />
         <Btn label="تمت الخدمة ✓" onPress={() => confirmDone(r.id, true)} />
         <Btn label="إبلاغ عن مشكلة" kind="secondary" onPress={() => report({ craneId: r.accepted_crane_id, requestId: r.id })} />

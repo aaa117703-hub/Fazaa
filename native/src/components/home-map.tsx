@@ -8,7 +8,6 @@ import { MapPin, UserLocationMarker, type CraneStatus } from '@/components/MapPi
 import { Crane, distKm, fmtDist } from '@/lib/data';
 import { IRAQ_MAX_BOUNDS, useMapStyle } from '@/lib/iraq-map';
 import { shopsIn, type Shop } from '@/lib/shops';
-import { usePrefs } from '@/lib/prefs';
 import { C, R, fontFor, isDarkTheme } from '@/lib/theme';
 
 type Pos = { latitude: number; longitude: number };
@@ -20,8 +19,7 @@ const ZOOM_DEFAULT = 6;
 // الخريطة الرئيسية: MapLibre (OpenFreeMap) + الكرينات والمحلات بدبابيس، وموقعك بالنقطة الزرقاء.
 // شكل الخريطة (داكن/فاتح) يتبع إعداد «مظهر الخريطة»، والحدود مقفولة على العراق.
 export function HomeMap({ pos, src, cranes, height = 260, onRecenter }: { pos: Pos; src: 'default' | 'gps' | 'manual'; cranes: Crane[]; height?: number; recenterKey?: number; onRecenter?: () => void }) {
-  const mapDark = usePrefs().mapStyle !== 'light';
-  const mapStyle = useMapStyle(mapDark);
+  const mapStyle = useMapStyle(isDarkTheme());
   const dark = isDarkTheme();
   const [anchor, setAnchor] = useState<Pos>(pos);
   const hasCentered = useRef(false);

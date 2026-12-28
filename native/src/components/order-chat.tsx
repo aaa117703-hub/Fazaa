@@ -1,5 +1,6 @@
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
+import { FullOrderChatModal } from './FullOrderChatModal';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, TextInput, View } from 'react-native';
 
@@ -9,7 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { C, R, isDarkTheme } from '@/lib/theme';
 
-// المحادثة الخفيفة أسفل المزايدة: 5 رسائل نصية لكل طرف، 40 حرف للرسالة، وإرسال الموقع ما ينخصم.
+// المحادثة الخفيفة أسفل المزايدة: 5 رسائل نصية لكل طرف، 40 حرف للرسالة، وإرسال الموقع لا يستهلك الرصيد.
 const MAX_TEXT = 5;
 const MAX_CHARS = 40;
 
@@ -31,7 +32,8 @@ function quotaColor(left: number) {
   return '#EF4444';
 }
 
-export function OrderChat({ requestId, role }: { requestId: string; role: 'customer' | 'crane' }) {
+export function OrderChat({ requestId, role, orderNumber }: { requestId: string; role: 'customer' | 'crane'; orderNumber?: string | number }) {
+  const [fullOpen, setFullOpen] = useState(false);
   const { session } = useAuth();
   const me = session?.user.id ?? '';
   const dark = isDarkTheme();
@@ -80,16 +82,22 @@ export function OrderChat({ requestId, role }: { requestId: string; role: 'custo
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50);
   };
 
-  const sendText = async () => {
-    const t = text.trim();
+  // يرسل نص محدد (من الردود السريعة أو من حقل المحادثة)، بدون ما يعتمد على حالة قديمة
+  const sendBody = async (raw: string) => {
+    const t = raw.trim();
     if (!t || left <= 0 || busy) return;
     setBusy(true);
     await insertRow({ kind: 'text', body: t.slice(0, MAX_CHARS) });
-    setText('');
     setBusy(false);
   };
+  const sendText = async () => {
+    const t = text;
+    if (!t.trim()) return;
+    await sendBody(t);
+    setText('');
+  };
 
-  // زر إرسال الموقع: ما ينخصم من رصيد الرسائل
+  // زر إرسال الموقع (لا يستهلك رصيد الرسائل النصية)
   const sendLocation = async () => {
     if (busy) return;
     setBusy(true);
@@ -134,47 +142,37 @@ export function OrderChat({ requestId, role }: { requestId: string; role: 'custo
     );
   };
 
+  const chatItems = msgs.map((m) => ({
+    id: m.id,
+    text: m.kind === 'location' ? 'موقع مرسل' : (m.body ?? ''),
+    isMe: m.sender_id === me,
+    isLocation: m.kind === 'location',
+  }));
   return (
-    <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: R.md, backgroundColor: C.surface, overflow: 'hidden' }}>
-      <View style={[rtl.row, { justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, backgroundColor: C.surface2 }]}>
-        <T style={{ fontSize: 12, fontWeight: '800' }}>محادثة سريعة</T>
-        <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 6, backgroundColor: left > 0 ? qColor : '#EF4444' }}>
-          <T style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>{left > 0 ? `متبقي: ${left}/${MAX_TEXT}` : 'انتهى رصيد الرسائل النصية (0/5)'}</T>
+    <>
+      <View style={{ borderWidth: 1, borderColor: C.line, borderRadius: R.md, backgroundColor: C.surface, overflow: 'hidden' }}>
+        <View style={[rtl.row, { justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, backgroundColor: C.surface2 }]}>
+          <T style={{ fontSize: 13, fontWeight: '800' }}>محادثة الطلب</T>
+          <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 6, backgroundColor: left > 0 ? quotaColor(left) : '#EF4444' }}>
+            <T style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }}>{left > 0 ? `متبقي: ${left}/${MAX_TEXT}` : 'انتهت الرسائل النصية'}</T>
+          </View>
         </View>
-      </View>
-      <FlatList
-        ref={listRef}
-        data={msgs}
-        keyExtractor={(m) => m.id}
-        renderItem={renderItem}
-        style={{ minHeight: 230, maxHeight: 420, paddingHorizontal: 10 }}
-        nestedScrollEnabled
-        contentContainerStyle={{ paddingVertical: 8 }}
-        ListEmptyComponent={<Muted style={{ textAlign: 'center', padding: 10 }}>ما فيه رسائل بعد.</Muted>}
-        onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-      />
-      <View style={[rtl.row, { gap: 6, padding: 8, borderTopWidth: 1, borderTopColor: C.line, alignItems: 'center' }]}>
-        <Pressable onPress={sendLocation} disabled={busy} accessibilityRole="button" accessibilityLabel="إرسال الموقع" style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 5, height: 42, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface2, opacity: busy ? 0.5 : 1 }}>
-          <Icon name="pin" size={16} />
-          <T style={{ fontSize: 12.5, fontWeight: '800' }}>الموقع</T>
+        <Pressable onPress={() => setFullOpen(true)} accessibilityRole="button" style={{ margin: 10, height: 44, borderRadius: 12, backgroundColor: '#FFC93C', alignItems: 'center', justifyContent: 'center' }}>
+          <T style={{ color: '#14171A', fontWeight: '800', fontSize: 14 }}>فتح المحادثة</T>
         </Pressable>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          maxLength={MAX_CHARS}
-          editable={left > 0}
-          returnKeyType="send"
-          blurOnSubmit={false}
-          onSubmitEditing={sendText}
-          autoCorrect
-          textAlignVertical="center"
-          placeholder={left > 0 ? 'اكتب رسالة قصيرة (40 حرف)' : 'انتهى الرصيد'}
-          placeholderTextColor={C.muted}
-          style={{ flex: 1, minWidth: 0, backgroundColor: C.surface2, color: C.text, borderRadius: 8, height: 46, paddingHorizontal: 12, borderWidth: 1, borderColor: C.line, fontSize: 15, lineHeight: 24, textAlign: 'right', writingDirection: 'rtl', opacity: left > 0 ? 1 : 0.5 }}
-        />
-        <Btn small label="إرسال" onPress={sendText} disabled={!text.trim() || left <= 0 || busy} />
       </View>
-      <Muted style={{ fontSize: 10, paddingHorizontal: 10, paddingBottom: 6 }}>{role === 'customer' ? 'الزبون' : 'السائق'}: رسايلك النصية 5 بس، والموقع ما ينخصم.</Muted>
-    </View>
+      <FullOrderChatModal
+        visible={fullOpen}
+        onClose={() => setFullOpen(false)}
+        orderNumber={orderNumber ?? '—'}
+        statusLabel="محادثة مباشرة مع الطرف الثاني"
+        remaining={left}
+        maxMessages={MAX_TEXT}
+        messages={chatItems}
+        onSendText={(t) => { void sendBody(t); }}
+        onSendLocation={() => { sendLocation(); }}
+        isDark={dark}
+      />
+    </>
   );
 }

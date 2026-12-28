@@ -300,9 +300,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
-  headerBtnText: { fontFamily: 'Cairo_600SemiBold', fontSize: 13 },
+  headerBtnText: { fontFamily: 'Tajawal_700Bold', fontSize: 13 },
   titleRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
-  title: { fontFamily: 'Cairo_700Bold', fontSize: 18 },
+  title: { fontFamily: 'Tajawal_700Bold', fontSize: 18 },
 
   viewport: {
     flex: 1,
@@ -318,11 +318,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   brandWord: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 28,
   },
   brandSub: {
-    fontFamily: 'Cairo_600SemiBold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 13,
     marginTop: 4,
   },
@@ -333,18 +333,18 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   secTitle: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 15.5,
     textAlign: 'right',
   },
   secBody: {
-    fontFamily: 'Cairo_400Regular',
+    fontFamily: 'Tajawal_400Regular',
     fontSize: 14,
     lineHeight: 24,
     textAlign: 'right',
   },
   footerNote: {
-    fontFamily: 'Cairo_600SemiBold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 12.5,
     textAlign: 'center',
     paddingVertical: 20,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     alignItems: 'center',
   },
-  ctrlSecondaryText: { fontFamily: 'Cairo_700Bold', fontSize: 13.5 },
+  ctrlSecondaryText: { fontFamily: 'Tajawal_700Bold', fontSize: 13.5 },
   ctrlPrimary: {
     flex: 1.4,
     borderRadius: 14,
@@ -373,5 +373,5 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     alignItems: 'center',
   },
-  ctrlPrimaryText: { fontFamily: 'Cairo_700Bold', fontSize: 14, color: INK_ON_GOLD },
+  ctrlPrimaryText: { fontFamily: 'Tajawal_700Bold', fontSize: 14, color: INK_ON_GOLD },
 });

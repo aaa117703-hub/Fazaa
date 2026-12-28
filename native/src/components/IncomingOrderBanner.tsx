@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   avatarText: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 17,
     color: GOLD,
   },
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 13.5,
     color: '#FFFFFF',
     textAlign: 'right',
@@ -243,12 +243,12 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   plusTagText: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 9.5,
     color: GOLD,
   },
   subtitle: {
-    fontFamily: 'Cairo_400Regular',
+    fontFamily: 'Tajawal_400Regular',
     fontSize: 11,
     color: '#CBD5E1',
     textAlign: 'right',
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   openBtnText: {
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     fontSize: 11.5,
     color: INK_ON_GOLD,
   },

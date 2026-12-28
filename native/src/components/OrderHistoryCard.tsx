@@ -90,7 +90,7 @@ export function OrderHistoryCard({
         </View>
 
         <Text style={[styles.subtitle, { color: textMuted }]} numberOfLines={1}>
-          <Text style={{ color: goldText, fontFamily: 'Cairo_700Bold' }}>{'#' + orderNumber}</Text>
+          <Text style={{ color: goldText, fontFamily: 'Tajawal_700Bold' }}>{'#' + orderNumber}</Text>
           {` · ${serviceLabel} · ${timeAgoLabel}`}
         </Text>
 
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   avatarText: {
     color: '#FFFFFF',
     fontSize: 18,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
   },
   info: {
     flex: 1,
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   name: {
     flex: 1,
     fontSize: 15,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 22,
     textAlign: 'right',
   },
@@ -160,12 +160,12 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 11,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 16,
   },
   subtitle: {
     fontSize: 11.5,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 17,
     textAlign: 'right',
   },
@@ -179,12 +179,12 @@ const styles = StyleSheet.create({
   },
   priceLabel: {
     fontSize: 11,
-    fontFamily: 'Cairo_500Medium',
+    fontFamily: 'Tajawal_500Medium',
     lineHeight: 16,
   },
   price: {
     fontSize: 13,
-    fontFamily: 'Cairo_700Bold',
+    fontFamily: 'Tajawal_700Bold',
     lineHeight: 19,
   },
 });

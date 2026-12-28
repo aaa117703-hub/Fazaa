@@ -10,8 +10,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, Muted, T, rtl } from '@/components/ui';
 import { fmtDist } from '@/lib/data';
 import { fetchInAppRoute } from '@/lib/osrm-routing';
-import { C, R } from '@/lib/theme';
+import { C, R, isDarkTheme } from '@/lib/theme';
 import { usePrefs } from '@/lib/prefs';
+import { getRoutePaint } from '@/config/mapStyles';
 import {
   estimatedSpeedLimit, fetchRouteWeatherAlert, IRAQ_MAX_BOUNDS, useMapStyle,
   openGoogleMapsNavigation, RouteWeatherAlert,
@@ -94,7 +95,9 @@ export default function RouteScreen() {
     return { type: 'FeatureCollection' as const, features: pts.length > 1 ? [{ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: pts.map((p) => [p.longitude, p.latitude]) } }] : [] };
   }, [line, me?.latitude, me?.longitude, dest.latitude, dest.longitude]);
 
-  const mapStyle = useMapStyle(usePrefs().mapStyle !== 'light');
+  const mapPref = usePrefs().mapStyle;
+  const mapStyle = useMapStyle(isDarkTheme());
+  const routePaint = getRoutePaint(isDarkTheme(), mapPref);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Map
@@ -105,10 +108,11 @@ export default function RouteScreen() {
         compass={false}>
         <Camera center={[center.longitude, center.latitude]} zoom={me ? 11 : 13} maxBounds={IRAQ_MAX_BOUNDS} duration={400} />
         <GeoJSONSource id="route" data={routeGeo}>
-          <Layer id="route-line" type="line" style={{ lineColor: C.accent, lineWidth: 5, lineCap: 'round', lineJoin: 'round' }} />
+          <Layer id="route-casing" type="line" style={routePaint.casing} />
+          <Layer id="route-line" type="line" style={routePaint.core} />
         </GeoJSONSource>
         <GeoJSONSource id="dest" data={destGeo}>
-          <Layer id="dest-circle" type="circle" style={{ circleRadius: 9, circleColor: C.accent, circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
+          <Layer id="dest-circle" type="circle" style={{ circleRadius: 9, circleColor: '#3B82F6', circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />
         </GeoJSONSource>
         <GeoJSONSource id="me" data={meGeo}>
           <Layer id="me-circle" type="circle" style={{ circleRadius: 7, circleColor: '#2563EB', circleStrokeWidth: 3, circleStrokeColor: '#FFFFFF' }} />

@@ -20,7 +20,7 @@ function trChildren(c: React.ReactNode, lang: 'ar' | 'en' | 'ckb'): React.ReactN
   return c;
 }
 
-// خط Cairo يطلع أكبر بالعين من نفس الرقم، فنصغّره شوي حتى «صغير» و«عادي» يطلعون بحجمهم الصحيح
+// خط Tajawal يطلع أكبر بالعين من نفس الرقم، فنصغّره شوي حتى «صغير» و«عادي» يطلعون بحجمهم الصحيح
 const CAIRO_ADJ = 0.9;
 
 export function T({ style, children, ...p }: TextProps) {
@@ -31,7 +31,7 @@ export function T({ style, children, ...p }: TextProps) {
   const lh = f?.lineHeight ? f.lineHeight * k : size * 1.45;
   const en = pr.lang === 'en';
   return (
-    <Text {...p} style={[{ color: C.text }, rtl.text, style, { fontSize: size, lineHeight: lh, fontFamily: fontFor(f?.fontWeight), fontWeight: 'normal' }, en && { textAlign: 'left', writingDirection: 'ltr' }]}>
+    <Text {...p} textBreakStrategy="simple" style={[{ color: C.text }, rtl.text, style, { fontSize: size, lineHeight: lh, fontFamily: fontFor(f?.fontWeight), fontWeight: 'normal' }, en && { textAlign: 'left', writingDirection: 'ltr' }]}>
       {trChildren(children, pr.lang)}
     </Text>
   );

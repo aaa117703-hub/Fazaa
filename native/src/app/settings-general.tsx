@@ -11,7 +11,7 @@ import { C } from '@/lib/theme';
 
 const LANGS: [Lang, string][] = [['ar', 'العربية'], ['en', 'English'], ['ckb', 'کوردی']];
 const THEMES: [('auto' | 'dark' | 'light'), string][] = [['auto', 'تلقائي'], ['dark', 'داكن'], ['light', 'فاتح']];
-const MAP_THEMES: [('dark' | 'light'), string][] = [['dark', 'داكن'], ['light', 'فاتح']];
+const MAP_THEMES: [('auto' | 'dark' | 'light'), string][] = [['auto', 'تلقائي مع المظهر'], ['light', 'فاتح'], ['dark', 'داكن']];
 
 function Toggle({ title, sub, value, onChange }: { title: string; sub?: string; value: boolean; onChange: (v: boolean) => void }) {
   return (

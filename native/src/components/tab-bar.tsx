@@ -133,5 +133,5 @@ const s = lazyStyles(() => StyleSheet.create({
   badgeTxt: { color: '#fff', fontSize: 10.5, fontWeight: '800', lineHeight: 13 },
   // شارة ذهبية حادة للطلبات: cutout بلون خلفية الشريط
   goldBadge: { position: 'absolute', top: -2, right: 8, minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 4, backgroundColor: '#FFC93C', alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
-  goldBadgeTxt: { color: '#14171A', fontFamily: 'Cairo_700Bold', fontSize: 10.5, lineHeight: 13 },
+  goldBadgeTxt: { color: '#14171A', fontFamily: 'Tajawal_700Bold', fontSize: 10.5, lineHeight: 13 },
 }));
